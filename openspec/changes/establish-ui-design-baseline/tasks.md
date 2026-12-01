@@ -38,6 +38,10 @@
 - [ ] 4.2 将原型、规格与自检记录进行交叉核对，逐条执行 V01–V06 并记录缺口或冲突；检查桌面/窄屏、键盘、保存失败与恢复，不以按钮可点击代替通过；不得修改既有产品范围以掩盖缺口
 - [ ] 4.3 提交 UI 设计基线给用户人工验收；仅在用户明确通过后标记基线冻结，并另行规划生产实现 OpenSpec change
 
+## 5. 项目完成后的验证资料清理（后置任务）
+
+- [ ] 5.1 仅在项目整体完成、相关 OpenSpec change 已按生命周期归档且用户再次明确授权后，移除本仓库中的个人阶段 0 验证记录：`docs/validation/stage-0-real-models/candidate-qualification-2026-11-21.md`、`dual-track-call-plan-2026-11-21.md`、`fengbo-readonly-asset-manifest.md`、`final-report-2026-11-24.md`；同步清理不再有效的引用，保留可复用的验证协议、模板和必要的产品设计资料，完成链接与 OpenSpec 校验后单独提交。本任务不属于当前 UI 设计验收，不得提前执行。
+
 ## Workflow follow-up
 
 - 每次只实施用户明确授权的一个未完成任务项，完成必要验证后停止并汇报。
