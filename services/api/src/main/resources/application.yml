@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: narrapanel-api
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+
+server:
+  port: ${SERVER_PORT:8080}
+

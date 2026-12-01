@@ -1,0 +1,36 @@
+schema: spec-driven
+
+context: |
+  Language: zh-CN
+  All artifacts must be written in zh-CN.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Product: 叙漫 Narrapanel is one cloud product with a full Web creator and Flutter iOS/Android app.
+  Web owns complete creation and permission-gated operations; do not create a separate admin product.
+  Phase 1 must include Web, iOS and Android in the same acceptance scope.
+  Treat the 4-8 panel and single-main-character limits as Quick Create MVP constraints, never as long-term domain-model limits.
+  App reads explicitly published reading releases; in-progress Web edits must not silently replace App reading content.
+  Preserve source text, adaptation, assets, storyboard, image versions, bubble layers and reading releases as separate concepts.
+
+rules:
+  proposal:
+    - Always state Web and Flutter impact when a change affects user workflow.
+    - Always state what is out of scope for the current phase without redefining the long-term product ceiling.
+  design:
+    - Separate cross-device source-of-truth, editing ownership and reading-release behavior.
+    - Do not introduce an independent admin frontend; use permission-gated pages in the Web product.
+  tasks:
+    - Keep one checkbox independently implementable and verifiable.
+    - Stop after the specifically authorized checkbox and report verification before continuing.
+    - Include Web, iOS and Android acceptance where Phase 1 behavior crosses clients.
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing

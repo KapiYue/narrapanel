@@ -1,0 +1,25 @@
+.DS_Store
+.idea/
+.vscode/
+**/target/
+**/.dart_tool/
+**/build/
+**/.flutter-plugins*
+**/GeneratedPluginRegistrant.*
+*.iml
+.env
+.env.*
+!.env.example
+
+# 阶段 0 固定原文选段与提示词只供本地非生产调用，不提交。
+/docs/validation/stage-0-real-models/input/
+
+# 阶段 0 真实模型验证的本地脱敏运行记录与产物。
+/docs/validation/stage-0-real-models/runs/
+
+# 个人验证素材与本地产物，不进入项目仓库。
+/docs/raw/initvideo.mov
+/docs/validation/stage-0-real-models/input/
+/assets/ui-validation/stage0-reading-release/
+
+

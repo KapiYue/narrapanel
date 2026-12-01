@@ -1,0 +1,9 @@
+{
+  "scenes": [{"id": "S01", "sourceAnchor": "临河的土场上"}],
+  "beats": [{"id": "B01", "sourceAnchor": "面河的农家的烟突里"}],
+  "characters": [{"id": "CHAR-FB-01", "name": "七斤"}],
+  "storyboard": [
+    {"panelId": "P01"}, {"panelId": "P02"}, {"panelId": "P03"},
+    {"panelId": "P04"}
+  ]
+}

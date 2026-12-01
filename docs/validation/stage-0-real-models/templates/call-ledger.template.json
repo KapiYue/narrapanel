@@ -1,0 +1,49 @@
+{
+  "runId": "S0-YYYYMMDD-provider-01",
+  "callId": "CALL-001",
+  "step": "text_analysis",
+  "evidenceEligibility": "eligible",
+  "provider": {
+    "track": "A",
+    "name": "待填供应商名称",
+    "region": "待填地域",
+    "officialEvidenceRef": "SUP-001"
+  },
+  "model": {
+    "plannedId": "待填计划模型ID",
+    "actualId": "待填实际模型ID",
+    "version": "待填执行日版本",
+    "substitution": { "used": false, "reason": null }
+  },
+  "input": {
+    "assetVersion": "ASSET-001",
+    "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "promptVersion": "PROMPT-001",
+    "panelId": null
+  },
+  "request": {
+    "submittedAt": "2026-11-20T00:00:00Z",
+    "redactedRequestRef": "runs/S0-YYYYMMDD-provider-01/requests/CALL-001.json",
+    "vendorRequestId": null
+  },
+  "response": {
+    "receivedAt": null,
+    "redactedResponseRef": "runs/S0-YYYYMMDD-provider-01/responses/CALL-001.json",
+    "errorClass": null
+  },
+  "retryOfCallId": null,
+  "outputArtifactIds": ["ART-001"],
+  "timing": { "elapsedMs": null },
+  "cost": {
+    "currency": "CNY",
+    "amount": null,
+    "cnyAmount": null,
+    "pricingEvidenceRef": "PRICE-001"
+  },
+  "result": "pending",
+  "humanReview": {
+    "reviewer": "待填",
+    "conclusion": "pending",
+    "notes": "此为模板；不得填写密钥、完整授权URL或未脱敏正文。"
+  }
+}

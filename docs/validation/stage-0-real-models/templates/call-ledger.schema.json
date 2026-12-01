@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Narrapanel 阶段0脱敏调用台账",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "runId",
+    "callId",
+    "step",
+    "evidenceEligibility",
+    "provider",
+    "model",
+    "input",
+    "request",
+    "response",
+    "outputArtifactIds",
+    "timing",
+    "cost",
+    "result",
+    "humanReview"
+  ],
+  "properties": {
+    "runId": { "type": "string", "pattern": "^S0-[0-9]{8}-[a-z0-9-]+-[0-9]{2}$" },
+    "callId": { "type": "string", "pattern": "^CALL-[0-9]{3}$" },
+    "step": {
+      "type": "string",
+      "enum": ["text_analysis", "storyboard", "character_setup", "image_generation", "single_panel_retry", "layout_release"]
+    },
+    "evidenceEligibility": { "type": "string", "enum": ["eligible", "not_eligible"] },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["track", "name", "region", "officialEvidenceRef"],
+      "properties": {
+        "track": { "type": "string", "enum": ["A", "B"] },
+        "name": { "type": "string" },
+        "region": { "type": "string" },
+        "officialEvidenceRef": { "type": "string" }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plannedId", "actualId", "version", "substitution"],
+      "properties": {
+        "plannedId": { "type": "string" },
+        "actualId": { "type": "string" },
+        "version": { "type": "string" },
+        "substitution": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["used", "reason"],
+          "properties": {
+            "used": { "type": "boolean" },
+            "reason": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assetVersion", "sha256", "promptVersion", "panelId"],
+      "properties": {
+        "assetVersion": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[A-Fa-f0-9]{64}$" },
+        "promptVersion": { "type": "string" },
+        "panelId": { "type": ["string", "null"] }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["submittedAt", "redactedRequestRef", "vendorRequestId"],
+      "properties": {
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "redactedRequestRef": { "type": "string" },
+        "vendorRequestId": { "type": ["string", "null"] }
+      }
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["receivedAt", "redactedResponseRef", "errorClass"],
+      "properties": {
+        "receivedAt": { "type": ["string", "null"], "format": "date-time" },
+        "redactedResponseRef": { "type": "string" },
+        "errorClass": { "type": ["string", "null"], "enum": [null, "provider", "rate_limit", "timeout", "validation_tool", "manual_retry_marker", "content_review", "other"] }
+      }
+    },
+    "retryOfCallId": { "type": ["string", "null"] },
+    "outputArtifactIds": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["elapsedMs"],
+      "properties": { "elapsedMs": { "type": ["integer", "null"], "minimum": 0 } }
+    },
+    "usage": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["prompt_tokens", "completion_tokens", "total_tokens"],
+      "properties": {
+        "prompt_tokens": { "type": "integer", "minimum": 0 },
+        "completion_tokens": { "type": "integer", "minimum": 0 },
+        "total_tokens": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactId", "fileRef", "sha256", "version"],
+      "properties": {
+        "artifactId": { "type": "string" },
+        "fileRef": { "type": ["string", "null"] },
+        "sha256": { "type": ["string", "null"], "pattern": "^[A-Fa-f0-9]{64}$" },
+        "version": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["currency", "amount", "cnyAmount", "pricingEvidenceRef"],
+      "properties": {
+        "currency": { "type": "string" },
+        "amount": { "type": ["number", "null"], "minimum": 0 },
+        "cnyAmount": { "type": ["number", "null"], "minimum": 0 },
+        "pricingEvidenceRef": { "type": "string" },
+        "calculation": { "type": "string" }
+      }
+    },
+    "result": { "type": "string", "enum": ["success", "failed", "blocked", "pending"] },
+    "humanReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewer", "conclusion", "notes"],
+      "properties": {
+        "reviewer": { "type": "string" },
+        "conclusion": { "type": "string", "enum": ["pass", "fail", "needs_revision", "not_applicable", "pending"] },
+        "notes": { "type": "string" }
+      }
+    }
+  }
+}

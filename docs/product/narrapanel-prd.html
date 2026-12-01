@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>叙漫 Narrapanel｜跨端产品需求与阶段规划</title>
+  <style>
+    :root{--ink:#231f2b;--muted:#706a78;--brand:#744fc6;--soft:#f5f1fc;--line:#ded8e8;--ok:#147a55;--warn:#a35b00;--bg:#fbfafc}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}header{padding:54px max(24px,calc((100vw - 1120px)/2));background:linear-gradient(135deg,#f0e9ff,#fff8f0)}h1{font-size:42px;line-height:1.15;margin:8px 0 16px}.eyebrow{color:var(--brand);font-weight:700;letter-spacing:.08em}.lead{font-size:18px;max-width:880px}.badges{display:flex;gap:8px;flex-wrap:wrap}.badge{padding:5px 10px;border:1px solid #cfc2e8;border-radius:999px;background:#fff}nav{position:sticky;top:0;z-index:2;display:flex;gap:18px;overflow:auto;padding:12px max(24px,calc((100vw - 1120px)/2));background:#fffffff2;border-bottom:1px solid var(--line)}nav a{white-space:nowrap;color:var(--ink);text-decoration:none;font-size:13px}main{max-width:1120px;margin:auto;padding:28px 24px 80px}section{margin:18px 0;padding:30px;background:white;border:1px solid var(--line);border-radius:16px}h2{margin-top:0;font-size:27px}h3{margin-top:28px;font-size:19px}table{width:100%;border-collapse:collapse;margin:14px 0}th,td{padding:11px 12px;border:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--soft)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{padding:18px;border:1px solid var(--line);border-radius:12px;background:#fff}.card b{display:block;margin-bottom:7px}.yes{color:var(--ok);font-weight:650}.no{color:#9c3a45}.note{padding:14px 16px;border-left:4px solid var(--brand);background:var(--soft)}.warn{border-left-color:var(--warn);background:#fff7e8}.flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.flow span{padding:7px 10px;border-radius:8px;background:var(--soft)}.small{font-size:13px;color:var(--muted)}code{background:#f0edf4;padding:2px 5px;border-radius:4px}footer{padding:30px;text-align:center;color:var(--muted)}@media(max-width:800px){h1{font-size:34px}.grid{grid-template-columns:1fr}section{padding:20px}table{font-size:13px;display:block;overflow:auto}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">PRODUCT REQUIREMENTS · REBASELINE v1.1</div>
+  <h1>叙漫 Narrapanel</h1>
+  <p class="lead">将用户有权使用的小说内容，转化为可编辑、可发布、可跨端阅读的竖屏漫画。Web 是完整创作与管理端；Flutter App（iOS / Android）是轻量建项、任务跟踪与阅读端。</p>
+  <div class="badges"><span class="badge">更新：2026-11-25</span><span class="badge">Web + iOS + Android</span><span class="badge">中国大陆首发</span><span class="badge">第一阶段范围已确认</span></div>
+  <p class="small" style="margin-bottom:0">唯一正式 Web 交互原型：<a href="ui/web-prototype.html">web-prototype.html</a>（六条核心操作链已于 2026-11-24 经用户人工验证通过；交互模拟原型）</p>
+</header>
+<nav>
+  <a href="#definition">01 产品定义</a><a href="#principles">02 统一决策</a><a href="#full-web">03 Web 全量</a><a href="#full-app">04 App 全量</a><a href="#mvp">05 第一阶段</a><a href="#pages">06 页面清单</a><a href="#sync">07 跨端规则</a><a href="#states">08 状态与成本</a><a href="#roadmap">09 路线图</a><a href="#acceptance">10 验收</a><a href="#workbench-baseline">11 工作台规则</a>
+</nav>
+<main>
+<section id="definition">
+  <h2>01 产品定义与长期方向</h2>
+  <div class="grid">
+    <div class="card"><b>核心用户</b>希望把小说片段、章节或长期作品视觉化的个人创作者。</div>
+    <div class="card"><b>核心结果</b>从原文到漫画项目、可修正创作稿、明确阅读版本与稳定导出物。</div>
+    <div class="card"><b>产品护城河</b>可控改编、角色/资产复用、版本可追溯和跨端稳定协作。</div>
+  </div>
+  <h3>产品不是“一键出几张图”</h3>
+  <p>长期产品必须表达原文、改写稿、角色与服装、场景与道具、分镜、图片版本、气泡图层和阅读发布版本。第一阶段只开放少量能力以验证闭环，但数据模型不得把 4–8 格或一个主要角色写成永久上限。</p>
+  <h3>三类使用角色</h3>
+  <table><thead><tr><th>角色</th><th>主要目标</th><th>主要终端</th></tr></thead><tbody>
+    <tr><td>创作者</td><td>导入、改写、设计角色、制作分镜、生成、编辑、发布和导出</td><td>Web 为主，App 辅助</td></tr>
+    <tr><td>移动用户</td><td>随手创建草稿、看任务、阅读和管理个人数据</td><td>Flutter App</td></tr>
+    <tr><td>运营人员</td><td>处理用户、任务、模型配置、投诉、限制和审计</td><td>同一 Web 产品的权限页面</td></tr>
+  </tbody></table>
+  <div class="note">不建设独立 Web 管理后台。运营入口和创作者入口属于同一个 Web 产品，由 RBAC 控制页面和服务端 API 权限。</div>
+</section>
+
+<section id="principles">
+  <h2>02 已统一的产品决策</h2>
+  <table><thead><tr><th>冲突项</th><th>统一结论</th></tr></thead><tbody>
+    <tr><td>终端</td><td>第一阶段必须同时包含 Web、iOS、Android，三端共享账户、项目和任务状态。</td></tr>
+    <tr><td>产品范围</td><td>M1 的主路径是“完整 TXT 小说 → 自动规划整部漫画 → 按章节/批次持续生成 → 组装发布”，用户不需要手工选择 1,000–5,000 字片段作为每次创作输入。系统可在后台按可恢复的连续生产批次处理，避免全书图片任务同时失控；M1 的“一名主要角色”仅指一名可深度编辑的一致性锚点，所有识别人物仍须有基础可见设定并可正常进入画格。</td></tr>
+    <tr><td>漫画结构</td><td><b>分镜页</b>是用户在工作台中浏览、编辑与阅读定位的纵向连续漫画容器；一张分镜页包含多个上下关联的<b>画格</b>。画格是独立生成、版本保留和单格重试的最小单位，每个画格对应一张无字图；镜头描述是画格的字段，不是额外的用户导航层级。场景、情节点与生产批次仅用于后台规划、覆盖检查与失败恢复，默认不构成左侧主导航。</td></tr>
+    <tr><td>全书生成与确认</td><td>完整 TXT 导入后，系统自动解析章节并规划全书分镜页；默认创作范围为整部作品，不要求用户逐章或逐片段选择。首次创建会产生费用的图片任务前，系统须展示全书/当前批次范围、预计额度与成本，并由用户一次确认；之后按顺序或可恢复批次持续生成，用户可随时查看、调整、重试或暂停未开始的部分。</td></tr>
+    <tr><td>画风、资产与批量</td><td>M1 在作品设定中选择受控画风预设（如写实摄影感、叙事插画、水彩感），同一连续创作单元保持一致，不开放逐格自由混用画风或任意画风提示词；每个已识别人物保留名称、角色、性别、外观与默认造型等基础设定，一名锚点角色可编辑参考图和当前造型。M2 再提供完整多角色服装/场景/道具资产库、反向使用映射、跨章节资产一致性管理及依赖范围重绘。</td></tr>
+    <tr><td>剧情引子</td><td>“提取剧情引子”属于 M2：文本模型读取开篇约 2 万字或前三章，最多 4 次短请求形成可审核草稿；用户确认后才作为封面或首个分镜插入，取消或失败不得改变项目。</td></tr>
+    <tr><td>App 定位</td><td>第一阶段支持轻量创建云端草稿、查看任务与阅读，不承担完整创作编辑；底部导航固定为“书架 / 新建 / 任务 / 我的”，不提供搜索与筛选。</td></tr>
+    <tr><td>同步</td><td>所有项目保存到同一云端，不提供手工上传/拉取按钮。编辑事务须区分未保存与已保存，取消或离开不得暗中提交。</td></tr>
+    <tr><td>编辑归属</td><td>正式创作前，Web 与 App 均可编辑项目名和原始输入文本；Web 开始正式创作后，App 不得覆盖创作字段。Web 对原始输入的后续修改必须创建新原文版本并提示其影响，不能静默覆盖既有改写、分镜或画面。</td></tr>
+    <tr><td>阅读边界</td><td>只有 Web 显式发布的阅读版本进入 App；未发布修改不会污染阅读端。Web 与 App 的连续、整页、逐格聚焦阅读使用同一发布快照；分镜页网格用于定位，不作为第四种阅读模式。按发布版本记录分镜页/画格位置，切换模式保持位置，继续阅读回到对应版本；新版本提示与切换不得覆盖旧版内容或进度。</td></tr>
+    <tr><td>生成与文字</td><td>默认生成无字图；对白、旁白、气泡作为独立可编辑图层。</td></tr>
+    <tr><td>导出</td><td>导出绑定用户选择的已发布阅读版本，确保结果与用户所读一致。M1 图片包为按阅读顺序编号的 ZIP 下载；M2 将其扩展为包含清单、封面、版本信息及更多资源的结构化 ZIP。</td></tr>
+    <tr><td>资金来源</td><td>长期为平台体验额度、平台积分/付费额度、BYOK；单任务只用一种。第一阶段只开放体验额度。</td></tr>
+    <tr><td>删除</td><td>作品回收站、本地缓存清理和账户注销是三种不同动作。M1 支持移入回收站、查看、恢复与永久删除；恢复保留原项目及其云端数据。</td></tr>
+    <tr><td>阅读权限</td><td>M1 仅允许当前登录账户阅读自己的已发布版本，不提供私有分享链接；M2 才评估可撤销、可设置期限与权限的分享能力。</td></tr>
+    <tr><td>模型维护</td><td>同一 Web 产品的受权管理页展示真实生效的供应商、模型、备案/上线编号、商用授权状态、启停状态与更新时间。仅有权限人员可维护公开配置和启停已配置模型；密钥和完整凭据不得在前端展示或编辑。</td></tr>
+    <tr><td>模型验证</td><td>生产接入前必须以固定真实材料完成独立模型验证，记录供应商、模型/版本、输入输出、耗时、费用、失败恢复及人工结论；至少覆盖文本解析、4–8 格分镜覆盖、人物基础设定、锚点一致性、无字单格出图、失败格单独重试、排版与发布快照。UI 原型的模拟状态或既有图片不得作为模型已通过的证据。</td></tr>
+  </tbody></table>
+</section>
+
+<section id="full-web">
+  <h2>03 Web 端完整功能规划</h2>
+  <table><thead><tr><th>模块</th><th>长期完整能力</th><th>第一阶段</th></tr></thead><tbody>
+    <tr><td>首页与账户</td><td>品牌介绍、案例、登录、个人资料、套餐/额度、隐私与注销</td><td class="yes">首页、示例、手机号登录、体验额度、设置与注销</td></tr>
+    <tr><td>项目</td><td>新建、复制、搜索、筛选、封面、回收站、项目设置、协作</td><td class="yes">新建、列表、状态、封面、回收站</td></tr>
+    <tr><td>导入与改写</td><td>TXT/更多格式、章节、批量章节、原文与多版改写、对照恢复</td><td class="yes">完整 TXT 导入、章节解析/检查、全书漫画规划、原文/改写分离</td></tr>
+    <tr><td>角色与资产</td><td>多角色、人物参考板、服装、表情、场景、道具、跨项目复用</td><td class="yes">所有识别人物的基础设定与默认造型；一名一致性锚点角色的名称、描述、参考图与当前造型</td></tr>
+    <tr><td>故事与分镜</td><td>剧情引子候选、章节结构、多页故事板、专业镜头字段、来源追溯</td><td class="yes">自动生成全书分镜页；分镜页内画格可编辑、排序、增删、确认并做情节覆盖检查</td></tr>
+    <tr><td>图片生成</td><td>提示词、批量生成、多参考图、多版本比较、局部重绘、供应商切换</td><td class="yes">作品级受控画风预设、画格无字图、按章节/批次的可恢复全书生成、真实任务状态、单格重试、版本保留</td></tr>
+    <tr><td>气泡编辑</td><td>对白/旁白图层、拖拽、缩放、样式、撤销、模板与自动排版</td><td class="yes">典型气泡拖入、文字编辑、移动缩放、样式、撤销重做与保存预览一致</td></tr>
+    <tr><td>发布与阅读</td><td>发布历史、版本回滚、封面、多阅读模式和分享权限</td><td class="yes">显式阅读版本；连续、整页、逐格聚焦三模式；分镜页网格定位与页/格进度</td></tr>
+    <tr><td>导出</td><td>图片包、长图、PDF、印刷规格和平台适配</td><td class="yes">选择已发布版本，导出编号图片 ZIP 与 Webtoon 长图</td></tr>
+    <tr><td>Web 内管理</td><td>用户、任务、模型、投诉、账户限制、审计与运营数据</td><td class="yes">真实模型配置与授权状态、获权维护操作、必要列表、RBAC 和审计</td></tr>
+  </tbody></table>
+</section>
+
+<section id="full-app">
+  <h2>04 Flutter App（iOS / Android）完整功能规划</h2>
+  <table><thead><tr><th>模块</th><th>第一阶段</th><th>后续增强</th></tr></thead><tbody>
+    <tr><td>账户</td><td>手机号登录、恢复会话、隐私、模型信息、注销</td><td>更多登录方式、设备与安全管理</td></tr>
+    <tr><td>导航与书架</td><td>“书架 / 新建 / 任务 / 我的”底部导航；项目封面、状态、最近阅读</td><td>搜索、筛选、收藏、分组</td></tr>
+    <tr><td>轻量新建</td><td>项目名、粘贴文本/选择 TXT、固定风格，创建云端草稿；短文本可保存草稿，但正式全书漫画规划与生成在 Web 完成</td><td>更多项目参数、角色/资产速记</td></tr>
+    <tr><td>任务</td><td>真实进度、部分失败、重试状态和行动提示</td><td>通知、审批、批量任务管理</td></tr>
+    <tr><td>创作查看</td><td>只读分镜与结果摘要，提示前往 Web 编辑</td><td>轻量改字、换图、重绘和批注</td></tr>
+    <tr><td>阅读</td><td>连续（默认）、整页、逐格聚焦三模式；分镜页网格定位、页/格阅读进度、基础缓存、版本更新提示</td><td>完整离线下载、更多阅读偏好与分享</td></tr>
+    <tr><td>数据操作</td><td>作品移入回收站、查看与恢复、永久删除、缓存清理、投诉与注销</td><td>批量管理和更细存储策略</td></tr>
+  </tbody></table>
+</section>
+
+<section id="mvp">
+  <h2>05 第一阶段 MVP 冻结范围</h2>
+  <div class="flow"><span>App 或 Web 建项</span><i>→</i><span>Web 导入完整 TXT</span><i>→</i><span>自动规划全书分镜页</span><i>→</i><span>按批次生成画格无字图</span><i>→</i><span>气泡编辑</span><i>→</i><span>发布版本</span><i>→</i><span>Web/App 阅读</span></div>
+  <h3>已发布版本的阅读方式</h3>
+  <table><thead><tr><th>方式</th><th>M1 行为（Web 与 App）</th></tr></thead><tbody>
+    <tr><td>连续阅读（默认）</td><td>按已发布顺序向下阅读画格；每格呈现无字底图与独立气泡文字，保留相邻画格的阅读节奏。</td></tr>
+    <tr><td>整页阅读</td><td>将同一分镜页的多个画格组成完整漫画页；支持上一页、下一页和放大查看，文字放大后仍清楚可读。</td></tr>
+    <tr><td>逐格聚焦阅读（PanelView 式）</td><td>一次聚焦一个已发布画格，上一格、下一格依既定顺序跨分镜页衔接；文字随画格清晰呈现，不重新裁剪或生成另一张图。</td></tr>
+    <tr><td>分镜页网格（定位入口）</td><td>以阅读顺序编号选择分镜页，并可定位到页内画格；它是导航，不是另一种阅读模式。</td></tr>
+  </tbody></table>
+  <p>三模式读取同一个不可变的 ReadingRelease，切换模式保留对应的页/格位置；按发布版本分别保存进度，书架“继续阅读”回到所选版本的该位置。切换到新发布版本时提示位置处理，不改变旧版本进度。底图与气泡保持独立，窄屏下文字应可读。</p>
+  <h3>必须包含</h3>
+  <ul>
+    <li>Web 完整快速创作闭环和同一 Web 内的必要运营权限页面。</li>
+    <li>Flutter iOS / Android 同一套功能范围：固定四栏底部导航、轻量建项、任务、书架、阅读、设置；M1 不提供搜索筛选或私有分享链接。</li>
+    <li>服务端可恢复任务、体验额度、成本熔断、审核、私有存储、AIGC 标识和删除流程。</li>
+    <li>真实 TXT 跨端验收：App 草稿可由 Web 接续，Web 发布可由两端阅读。</li>
+  </ul>
+  <h3>明确不在第一阶段交付</h3>
+  <p class="no">完整多角色服装/场景/道具资产库与反向映射、跨项目资产库、专业自由画布、社区/公开广场、支付订阅、完整 BYOK、第二模型自动容灾、多人协作。</p>
+  <div class="note warn">这些能力是延后，不是从长期产品中删除。生产数据模型和 API 设计不得因为第一阶段 UI 未开放而排除它们。</div>
+</section>
+
+<section id="pages">
+  <h2>06 第一阶段页面与工作区清单</h2>
+  <h3>Web</h3>
+  <table><thead><tr><th>ID</th><th>页面/工作区</th><th>关键状态</th></tr></thead><tbody>
+    <tr><td>W01</td><td>首页与示例</td><td>游客、已登录、无网络</td></tr><tr><td>W02</td><td>手机号登录</td><td>发送中、倒计时、错误、成功返回</td></tr>
+    <tr><td>W03</td><td>项目列表</td><td>空态、草稿、生成中、待发布、已发布、失败、回收站</td></tr><tr><td>W04</td><td>新建/导入</td><td>选择文件、解析、章节检查、选段、权利确认、失败</td></tr>
+    <tr><td>W05</td><td>原文与改写</td><td>原文锁定、生成中、对照、版本、失败</td></tr><tr><td>W06</td><td>角色参考</td><td>空态、编辑、上传、保存、审核失败</td></tr>
+    <tr><td>W07</td><td>统一分镜工作台：分镜页浏览与画格编辑</td><td>选择画格、编辑、未保存、保存失败、规划变更、覆盖检查</td></tr><tr><td>W08</td><td>工作台内图片任务与版本操作</td><td>范围确认、排队、生成中、部分完成、候选待采用、单格重试、历史、失败、熔断</td></tr>
+    <tr><td>W09</td><td>气泡编辑器</td><td>加载、编辑、保存、未保存离开、失败</td></tr><tr><td>W10</td><td>发布与导出</td><td>预览、发布中、已发布、导出中、失败</td></tr>
+    <tr><td>W11</td><td>阅读页</td><td>连续、整页、逐格聚焦；分镜页网格定位、页/格位置、加载失败、版本信息</td></tr><tr><td>W12</td><td>个人设置/投诉</td><td>编辑、提交、处理状态、注销确认</td></tr>
+    <tr><td>W13</td><td>权限管理区</td><td>用户、任务、模型、投诉、审计；无权限 403</td></tr>
+  </tbody></table>
+  <p class="small">W07–W09 是统一工作台及其编辑器中的职责分区，不要求独立页面或四阶段 Tab；发布前检查定位问题，修复后再显式发布。</p>
+  <h3>Flutter App</h3>
+  <table><thead><tr><th>ID</th><th>页面</th><th>关键状态</th></tr></thead><tbody>
+    <tr><td>A01</td><td>启动/会话恢复</td><td>启动、恢复、深链路、网络异常</td></tr><tr><td>A02</td><td>登录</td><td>发送、倒计时、错误、成功</td></tr>
+    <tr><td>A03</td><td>书架</td><td>空态、同步、各项目状态、版本更新</td></tr><tr><td>A04</td><td>轻量新建</td><td>粘贴/文件、校验、创建、冲突、失败</td></tr>
+    <tr><td>A05</td><td>项目与任务</td><td>草稿、只读创作摘要、排队、部分完成、失败</td></tr><tr><td>A06</td><td>阅读器</td><td>连续、整页、逐格聚焦；分镜页网格定位、页/格进度、缓存、离线不可用、更新提示</td></tr>
+    <tr><td>A07</td><td>设置与数据</td><td>缓存、投诉、模型信息、删除作品、注销</td></tr>
+  </tbody></table>
+</section>
+
+<section id="sync">
+  <h2>07 项目、版本与跨端规则</h2>
+  <ol>
+    <li><b>单一事实源：</b>服务端云端项目是唯一事实源，客户端缓存不是项目副本。</li>
+    <li><b>原文不可覆盖：</b>完整原文、章节结构、AI 改写、分镜页/画格规划、图片和气泡分层保存。短文本可作为草稿保存；完整 TXT 经章节解析与全书漫画规划后方可进入正式生成。</li>
+    <li><b>编辑所有权：</b>正式创作前，Web 与 App 都可编辑项目名和原始输入；第一阶段 Web 正式创作后，App 只读创作字段。Web 修改原文必须新建版本并提示下游影响。</li>
+    <li><b>并发控制：</b>每次写操作携带服务端版本；过期写入返回冲突，不静默覆盖。</li>
+    <li><b>图片版本：</b>重绘新增版本；已被阅读版本引用的图片不能被原地替换。</li>
+    <li><b>发布快照：</b>发布固定顺序、图片版本、气泡图层和封面；历史发布不可变。</li>
+    <li><b>App 更新：</b>仅当新阅读版本发布后提示更新，未发布内容不可见；切换版本时明确告知阅读位置的处理，不以新版本覆盖旧版本的进度。</li>
+    <li><b>快速转正式：</b>升级项目时保留全部历史，不复制成断开关联的新项目。</li>
+  </ol>
+</section>
+
+<section id="states">
+  <h2>08 全局状态、成本与合规</h2>
+  <h3>异步与失败</h3>
+  <ul><li>进度必须来自服务端真实状态，允许离开页面并在换端后恢复。</li><li>创建任务使用幂等键；可重试错误最多自动重试 2 次。</li><li>部分成功保留已生成图片并允许单格处理。</li><li>错误必须说明发生了什么、额度是否处理、下一步是什么。</li></ul>
+  <h3>成本与资金来源</h3>
+  <table><tbody><tr><th>成本目标</th><td>单个成功快速作品平均直接 AI 成本 ≤ 3 元</td></tr><tr><th>硬熔断</th><td>单任务预计或累计达到 5 元前停止新调用</td></tr><tr><th>额度</th><td>预占—成功核销—永久失败/系统取消释放</td></tr><tr><th>第一阶段</th><td>每个新手机号 1 次体验；不展示支付或 BYOK 假入口</td></tr></tbody></table>
+  <h3>数据与合规</h3>
+  <ul><li>内容默认私有，未经单独同意不用于模型训练。</li><li>TXT、参考图和生成物私有存储，使用短时授权地址。</li><li>输入和输出审核；生成过程、阅读和导出包含适用 AIGC 标识。</li><li>公示真实模型、服务商、备案号或上线编号；提供投诉编号和处理状态。</li><li>日志不记录正文、验证码、完整手机号、签名地址和模型密钥。</li></ul>
+</section>
+
+<section id="roadmap">
+  <h2>09 阶段路线图</h2>
+  <table><thead><tr><th>阶段</th><th>目标</th><th>核心产物</th></tr></thead><tbody>
+    <tr><td>阶段 0 技术门槛</td><td>以固定真实材料证明真实文本、模型质量、成本与合规材料可行；不以 UI 模拟原型替代</td><td>TXT 分析、改写/分镜、角色一致性、无字图、成本/失败记录、供应商材料和独立模型验证报告</td></tr>
+    <tr><td>第一阶段 MVP</td><td>Web + iOS + Android 完成同一跨端闭环</td><td>快速创作、气泡、发布、导出、App 草稿/任务/阅读、同 Web 权限管理</td></tr>
+    <tr><td>第二阶段</td><td>完整项目制创作</td><td>跨章节资产一致性、多角色/服装/资产、完整版本、BYOK、双供应商、App 离线与轻编辑</td></tr>
+    <tr><td>后续阶段</td><td>商业化和规模生产</td><td>积分/订单/订阅、规模化批量重绘、资产复用、自动质检、效率分析</td></tr>
+    <tr><td>机会池</td><td>验证后择机进入</td><td>协作、社区、模板市场、直接发布、动画视频、桌面端、海外、自由画布</td></tr>
+  </tbody></table>
+</section>
+
+<section id="acceptance">
+  <h2>10 第一阶段 MVP 验收标准</h2>
+  <ol>
+    <li>完整 TXT 可在 Web 正确解析章节并自动形成全书分镜页规划；用户无需逐章或逐片段选择，且原文、章节与改写稿可独立追溯。</li>
+    <li>Web 可展示所有已识别人物的基础设定，并为一名一致性锚点角色建立可编辑参考；分镜页内画格可编辑、可追溯，并由系统按章节/批次持续生成。</li>
+    <li>画格无字图片任务具备真实状态、部分结果、版本、单格重试、额度、成本熔断、暂停与恢复能力。</li>
+    <li>Web 可编辑基础气泡，发布不可变阅读版本，并从所选发布版本导出一致的编号图片 ZIP 与长图。</li>
+    <li>App 创建的云端草稿能由 Web 继续；Web 正式创作后 App 不可覆盖创作字段。</li>
+    <li>Web 发布后 iOS / Android 可看到同一阅读版本；未发布修改不可见。</li>
+    <li>Web 与 App 的三种阅读模式读取同一发布版本；分镜页网格和页内画格可定位，模式切换及继续阅读保留对应版本的页/格位置；整页放大与移动窄屏的文字可读，旧版不被工作区或新版覆盖。</li>
+    <li>刷新、退出、换端和服务重启后任务与已完成结果可恢复。</li>
+    <li>普通用户无权访问 Web 管理页面；运营动作有服务端权限和审计。</li>
+    <li>作品回收站、缓存清理和账户注销入口与结果互不混淆；M1 可查看并恢复回收站项目。</li>
+    <li>iOS 与华为 Android 真机通过；腾讯云测试环境、审核账号、截图、备案与 AIGC 材料齐备。</li>
+  </ol>
+  <p class="small">实现顺序与单任务停止点以 <code>openspec/changes/bootstrap-narrapanel-mvp/tasks.md</code> 为准。</p>
+</section>
+<section id="workbench-baseline">
+  <h2>11 工作台结构、操作边界与六条规则</h2>
+  <p>以已确认的 V7 交互为整合依据，<a href="ui/web-prototype.html">web-prototype.html</a> 是唯一正式 Web 交互原型。默认从分镜页浏览进入画格编辑，不再使用“剧情解析 / 分镜规划 / 画面生成 / 漫画排版”四阶段 Tab 或强制阶段导航。剧情场景、情节点和来源关系继续用于审核、覆盖检查与追溯。</p>
+  <h3>工作台结构</h3>
+  <ul>
+    <li>作品级入口提供作品设定、已发布版本和发布前检查；默认浏览分镜页及其纵向排列的画格，每个画格对应独立无字图。</li>
+    <li>人物、服装造型、场景与道具通过独立入口管理，画格编辑引用相应对象；入口中的完整资产能力仍按 M1／M2 边界交付。</li>
+    <li>漫画编辑采用三栏布局：工具与图层、漫画画面、当前选中对象属性；图片与气泡文字分层编辑，保存后进入阅读预览。</li>
+    <li>界面使用“作品设定”“已发布版本”等产品文案；M1、M2、V7 和验收编号用于需求与验证记录，不作为用户必须理解的操作概念。具体版本号在版本选择、历史及详情中按需展示。</li>
+  </ul>
+  <h3>全局、任务与画格设置边界</h3>
+  <table><thead><tr><th>层级</th><th>设置与操作</th><th>影响及保存规则</th></tr></thead><tbody>
+    <tr><td>整部漫画设定</td><td>画风、画面比例、世界设定、分镜方式与页面切格规则；人物及默认造型基线通过相应人物/素材入口管理。</td><td>选中画格不改变全局值。变更先说明受影响范围，经确认保存新设定版本；已有图保留并标记不匹配或待重绘，不自动重绘，不改历史发布版本。</td></tr>
+    <tr><td>本次生成</td><td>选择待处理格、失败格、指定分镜页或整部漫画范围；检查目标画格、适用设定及预计额度与成本，再确认提交。</td><td>仅改变本次任务目标，不改全局设定或画格内容。成功格不因重试失败格而重复提交；明确选择重绘范围时保留旧图，新结果作为候选。全书范围由后台按可恢复批次执行，不改变 4–8 格连续创作单元约束。</td></tr>
+    <tr><td>当前画格</td><td>画面描述、人物造型与场景/道具引用、图片候选、选用版本、历史及文字层。</td><td>保存语义或引用变更只标记受影响旧图待重绘；不修改共享人物/素材本身，不改变其他画格或全局画风。新候选须人工采用，采用后旧图仍可查。</td></tr>
+    <tr><td>共享人物与素材</td><td>管理人物身份/性格、默认造型与参考资料；画格只保存对它们的引用。</td><td>编辑共享对象与替换某格引用是不同动作。共享变更须说明引用影响并保留旧图；完整引用追踪、跨格全局替换与依赖范围重绘属于 M2。</td></tr>
+  </tbody></table>
+  <h3>六条核心操作规则</h3>
+  <table><thead><tr><th>编号</th><th>操作链</th><th>必须保持的结果与恢复规则</th></tr></thead><tbody>
+    <tr><td>V01</td><td>修改画格描述/造型 → 保存 → 旧图待重绘 → 生成候选 → 人工采用 → 查看历史</td><td>保存失败保留输入；生成不自动覆盖当前选图，采用后旧图仍保留；仅影响目标画格及明确关联的范围。</td></tr>
+    <tr><td>V02</td><td>单格生成失败 → 仅重试该格 → 查看新候选</td><td>任务只包含失败目标；其他画格、已选图片版本及成功结果不变，旧版本不覆盖。</td></tr>
+    <tr><td>V03</td><td>拖入典型气泡 → 编辑文字 → 移动/缩放/调整样式 → 撤销/重做 → 保存 → 阅读预览</td><td>工具所示形状与拖入结果一致；预览保持保存后的文字、形状、位置和尺寸；底图保持无字，气泡与文字独立可编辑。</td></tr>
+    <tr><td>V04</td><td>修改后取消、关闭或离开 → 选择保存并离开、放弃修改或继续编辑</td><td>取消不暗中保存；放弃恢复到已保存状态；继续编辑保留输入；保存失败仍停留并保留输入，可重试。</td></tr>
+    <tr><td>V05</td><td>发布前检查 → 定位缺图、未采用图片或文字溢出 → 修复 → 复检 → 显式发布</td><td>问题定位到具体分镜页/画格/图层；未解决问题阻止发布，封面、AIGC 标识及既有审核条件仍须满足；检查通过不自动发布。</td></tr>
+    <tr><td>V06</td><td>发布 R1 → 继续编辑工作区 → 再次发布 R2 → 选择阅读版本</td><td>发布固定顺序、选用图片、文字图层、封面及关联设定；工作区和 R2 均不覆盖 R1。App 仅接收显式发布版本。</td></tr>
+  </tbody></table>
+  <h3>范围与验证结论</h3>
+  <p>六条操作链均属于 M1 必验范围。用户于 2026-11-24 明确确认正式原型六链全部人工验证通过，其中气泡编辑与预览一致、取消与离开保护已确认通过。本结论覆盖 Web 模拟原型交互，不代表生产后端、真实模型、App 同步或整个 UI change 已验收归档。</p>
+  <p>M1 保留全部识别人物的基础可见设定及一名一致性锚点深度编辑。完整多角色三视图/多造型资产库、反向映射、全局替换、剧情引子与高级批量重绘仍归 M2；原型出现这些演示入口不改变阶段归属。分镜页是浏览容器，4–8 格约束用于连续创作单元，不是整部漫画的画格上限。</p>
+  <p class="small">相关索引：<a href="product-roadmap.md">产品路线图</a>、<a href="ui/product-feature-map.md">全貌功能地图</a>、<a href="ui/ui-interaction-spec.md">交互规格</a>。上述文档的本轮同步按用户逐项确认执行。</p>
+</section>
+<section><h2>剧情引子与封面</h2><p>剧情引子是 M2 的开篇内容用途，可用于封面或经确认编入正文。封面是特殊阅读展示项，可置于阅读首位，不属于正文分镜页，不计入正文画格或 4–8 格约束；正文仍遵守分镜规则。发布固定封面内容与位置，后续编辑不改变历史发布版本。</p></section></main>
+<footer>叙漫 Narrapanel · 跨端 PRD v1.1 · 2026-11-24</footer>
+</body>
+</html>

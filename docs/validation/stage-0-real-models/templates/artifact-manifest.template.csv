@@ -1,0 +1,8 @@
+run_id,artifact_id,step,artifact_type,evidence_eligibility,source_or_call_id,sha256,version_or_panel_id,redacted_location,created_at,retention_note
+S0-YYYYMMDD-provider-01,ART-001,text_analysis,input_snapshot,eligible,ASSET-001,REPLACE_WITH_SHA256,PROMPT-001,runs/S0-YYYYMMDD-provider-01/artifacts/ART-001.txt,YYYY-MM-DDTHH:MM:SSZ,脱敏输入快照
+S0-YYYYMMDD-provider-01,ART-002,storyboard,model_output,eligible,CALL-001,REPLACE_WITH_SHA256,SB-001,runs/S0-YYYYMMDD-provider-01/artifacts/ART-002.json,YYYY-MM-DDTHH:MM:SSZ,脱敏模型输出
+S0-YYYYMMDD-provider-01,ART-002A,character_setup,character_sheet,eligible,CALL-002,REPLACE_WITH_SHA256,CHARACTER-SET-V1,runs/S0-YYYYMMDD-provider-01/artifacts/ART-002A.json,YYYY-MM-DDTHH:MM:SSZ,四名人物基础设定与七斤锚点引用
+S0-YYYYMMDD-provider-01,ART-003,image_generation,image_version,eligible,CALL-010,REPLACE_WITH_SHA256,PANEL-01-V1,runs/S0-YYYYMMDD-provider-01/artifacts/ART-003.png,YYYY-MM-DDTHH:MM:SSZ,无字画面版本
+S0-YYYYMMDD-provider-01,ART-004,single_panel_retry,image_version,eligible,CALL-011,REPLACE_WITH_SHA256,PANEL-01-V2,runs/S0-YYYYMMDD-provider-01/artifacts/ART-004.png,YYYY-MM-DDTHH:MM:SSZ,单格重试新版本
+S0-YYYYMMDD-provider-01,ART-005,layout_release,release_snapshot,eligible,REL-001,REPLACE_WITH_SHA256,READING-001,runs/S0-YYYYMMDD-provider-01/artifacts/ART-005.json,YYYY-MM-DDTHH:MM:SSZ,不可变发布快照
+S0-YYYYMMDD-provider-01,REF-001,image_generation,existing_reference_image,not_eligible,LIBRARY-REFERENCE,REPLACE_WITH_SHA256,REFERENCE-ONLY,runs/S0-YYYYMMDD-provider-01/references/REF-001.png,YYYY-MM-DDTHH:MM:SSZ,仅参考，不可作为通过证据

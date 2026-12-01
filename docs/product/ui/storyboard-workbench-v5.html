@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>叙漫｜人物造型分组验证</title>
+  <style>
+    :root { font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif; color:#2c253a; background:#f8f6fb; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f8f6fb; }
+    button { font:inherit; cursor:pointer; }
+    header { height:66px; padding:0 28px; display:flex; align-items:center; justify-content:space-between; background:#fff; border-bottom:1px solid #ece7f2; }
+    header strong { color:#6044ae; font-size:21px; }
+    header span { color:#90869f; font-size:13px; }
+    .shell { width:min(1440px, calc(100% - 48px)); margin:0 auto; padding:30px 0 80px; }
+    .crumb { color:#8874b4; font-size:13px; font-weight:750; }
+    h1 { margin:7px 0 8px; font-size:27px; letter-spacing:-.4px; }
+    .intro { margin:0; color:#7e758c; line-height:1.65; font-size:14px; }
+    .tip { margin:22px 0 28px; padding:13px 16px; border:1px solid #e6def4; background:#f3effb; color:#675686; border-radius:12px; font-size:13px; }
+    .person-group { margin:22px 0 36px; padding:20px; border:1px solid #e8e2ef; border-radius:18px; background:#fff; box-shadow:0 10px 30px #4435650b; }
+    .person-header { display:flex; align-items:center; gap:14px; padding-bottom:17px; margin-bottom:17px; border-bottom:1px solid #eee9f3; }
+    .avatar { width:54px; height:54px; border-radius:14px; overflow:hidden; background:#ebe2da; flex:0 0 auto; }
+    .person-header h2 { margin:0 0 4px; font-size:19px; }
+    .person-header p { margin:0; color:#8b8298; font-size:12px; }
+    .count { margin-left:auto; padding:7px 10px; border-radius:999px; background:#f2eef9; color:#654aab; font-size:12px; white-space:nowrap; }
+    .looks-grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:14px; }
+    .look-card { display:block; padding:0; overflow:hidden; text-align:left; color:inherit; border:1px solid #e8e2ef; border-radius:12px; background:#fff; transition:.18s ease; }
+    .look-card:hover, .look-card:focus-visible { border-color:#7655c5; transform:translateY(-2px); box-shadow:0 9px 20px #6845ad21; outline:none; }
+    .look-art { position:relative; display:block; aspect-ratio:1.04; overflow:hidden; background:#efe9e4; }
+    .look-art svg { width:100%; height:100%; display:block; }
+    .look-copy { display:grid; gap:4px; padding:11px 12px 12px; }
+    .look-copy b { font-size:13px; line-height:1.35; }
+    .look-copy span { color:#93899e; font-size:11px; }
+    dialog { width:min(760px, calc(100% - 30px)); border:0; padding:0; border-radius:18px; box-shadow:0 26px 90px #29194c55; color:#2c253a; }
+    dialog::backdrop { background:#21133375; }
+    .modal { padding:24px; }
+    .modal-top { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+    .modal h2 { margin:0 0 5px; font-size:21px; }
+    .modal p { margin:0; color:#867c93; font-size:13px; }
+    .close { border:0; padding:8px 12px; border-radius:8px; background:#f2eef8; color:#634bb0; }
+    .views { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:23px 0 16px; }
+    .view { margin:0; overflow:hidden; border:1px solid #e9e3ef; border-radius:12px; background:#faf8fc; }
+    .view svg { display:block; width:100%; aspect-ratio:1; }
+    figcaption { padding:9px 11px; color:#756a82; font-size:12px; text-align:center; }
+    .used { border-top:1px solid #eee9f3; padding-top:16px; color:#6c607a; font-size:13px; }
+    .used b { color:#463954; }
+    @media (max-width:1180px) { .looks-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+    @media (max-width:880px) { .shell { width:min(100% - 36px, 900px); } .looks-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+    @media (max-width:610px) { header { padding:0 18px; } header span { display:none; } .shell { width:calc(100% - 28px); padding-top:22px; } .person-group { padding:14px; } .looks-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; } .person-header { gap:10px; } .count { padding:6px 8px; } }
+    @media (max-width:360px) { .looks-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header><strong>叙漫 ·《风波》</strong><span>分镜工作台 / 人物与造型</span></header>
+  <main class="shell">
+    <div class="crumb">素材设置 · 临时交互验证</div>
+    <h1>人物与造型</h1>
+    <p class="intro">先按人物浏览，再为该人物选择本幕需要的造型。卡片下方只显示造型名；它所属的人物由上方分组明确表达。</p>
+    <div class="tip">画格编辑时将显示“七斤 · 归村·粗布短衫”这类完整绑定。点击任意造型卡片，可查看正面、侧面、背面参考与使用画格。</div>
+    <section id="groups" aria-label="按人物分组的造型卡片"></section>
+  </main>
+  <dialog id="detail"><div class="modal" id="modalBody"></div></dialog>
+  <script>
+    const people = [
+      { name:'七斤', note:'光头，常持湘妃竹长烟管。', looks:[
+        ['归村·粗布短衫','当前默认 · 用于 6 格','sand'],
+        ['村口·赶路长衫','傍晚外出 · 用于 3 格','slate'],
+        ['雨天·雨披与斗笠','雨幕赶路 · 尚未使用','rain'],
+        ['饭桌·深褐棉袄','入夜用餐 · 用于 2 格','brown'],
+        ['院中·青灰便衣','白日家中 · 尚未使用','blue']
+      ]},
+      { name:'七斤嫂', note:'村中人，性格直率。', looks:[
+        ['日常·围裙与布衣','家务日常 · 用于 4 格','apron'],
+        ['秋日·披肩','秋风场景 · 用于 1 格','wine']
+      ]}
+    ];
+    const palettes = { sand:['#f0d7b6','#7a5947','#c58d62'], slate:['#dce0e7','#504b5e','#686e82'], rain:['#c7d6dd','#394f62','#5f7f84'], brown:['#e5c5a8','#513c3b','#805945'], blue:['#d3dde5','#4b596b','#6f8393'], apron:['#efd7cb','#665057','#9c6a5b'], wine:['#e6cdd6','#654254','#9b6270'] };
+    function figure(theme, view='front') {
+      const [sky,cloth,accent]=palettes[theme]; const flip=view==='side'; const back=view==='back';
+      const face=back?'#744f42':'#d8a07e'; const hair=back?'#594238':'#4a3940';
+      return `<svg viewBox="0 0 240 230" role="img" aria-label="${view}造型示意"><rect width="240" height="230" fill="${sky}"/><circle cx="190" cy="45" r="25" fill="#fff1c8" opacity=".8"/><path d="M0 172 Q50 124 104 160 T240 141V230H0Z" fill="#9b9b8d" opacity=".45"/><ellipse cx="120" cy="205" rx="52" ry="9" fill="#504656" opacity=".18"/><path d="M${flip?110:91} 103 L${flip?144:149} 103 L${flip?164:164} 192 L${flip?76:76} 192 Z" fill="${cloth}"/><path d="M${flip?99:84} 116 L${flip?72:64} 163" fill="none" stroke="${cloth}" stroke-width="17" stroke-linecap="round"/><path d="M${flip?153:156} 118 L${flip?177:180} 163" fill="none" stroke="${cloth}" stroke-width="17" stroke-linecap="round"/><rect x="112" y="82" width="17" height="27" rx="8" fill="${face}"/><ellipse cx="120" cy="66" rx="29" ry="34" fill="${face}"/><path d="M91 62 Q95 29 120 31 Q148 33 149 63 ${back?'L145 82 Q120 97 94 80Z':''}" fill="${hair}"/>${back?'':`<circle cx="${flip?132:109}" cy="64" r="3" fill="#49373a"/><path d="M110 84 Q120 89 130 84" stroke="#a66361" fill="none" stroke-width="2"/>`}<path d="M120 111V187" stroke="${accent}" opacity=".8" stroke-width="3"/>${theme==='rain'?'<path d="M73 70 Q120 15 168 70" fill="none" stroke="#526979" stroke-width="10"/>':''}${theme==='apron'?'<path d="M90 125H150V190H90Z" fill="#f0e1d8" opacity=".9"/>':''}</svg>`;
+    }
+    function avatar(theme) { return figure(theme).replace('viewBox="0 0 240 230"','viewBox="58 20 125 170"'); }
+    function render(){
+      groups.innerHTML = people.map((person,p) => `<section class="person-group"><div class="person-header"><div class="avatar">${avatar(person.looks[0][2])}</div><div><h2>${person.name}</h2><p>${person.note}</p></div><span class="count">${person.looks.length} 套造型</span></div><div class="looks-grid">${person.looks.map((look,i)=>`<button class="look-card" onclick="showDetail(${p},${i})"><span class="look-art">${figure(look[2])}</span><span class="look-copy"><b>${look[0]}</b><span>${look[1]}</span></span></button>`).join('')}</div></section>`).join('');
+    }
+    function showDetail(personIndex, lookIndex) {
+      const person=people[personIndex], look=person.looks[lookIndex], modal=document.getElementById('detail');
+      modalBody.innerHTML = `<div class="modal-top"><div><h2>${person.name} · ${look[0]}</h2><p>${look[1]}</p></div><button class="close" onclick="detail.close()">关闭</button></div><div class="views"><figure class="view">${figure(look[2],'front')}<figcaption>正面</figcaption></figure><figure class="view">${figure(look[2],'side')}<figcaption>侧面</figcaption></figure><figure class="view">${figure(look[2],'back')}<figcaption>背面</figcaption></figure></div><div class="used"><b>画格绑定示例：</b>第 01 页 #01、#02；第 02 页 #05。实际编辑画格时，可从“${person.name}”下选择此造型。</div>`;
+      modal.showModal();
+    }
+    render();
+  </script>
+</body>
+</html>
