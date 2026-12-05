@@ -118,8 +118,10 @@ function saveSettings(){const before=config.style;Object.keys(config).forEach(k=
 function batch(){dlg('批量生成（模拟）','<select id="scope"><option value="pending">待生成与失败画格</option>'+pages.map((p,i)=>'<option value="'+i+'">第 '+(i+1)+' 页</option>').join('')+'</select>'+buttons('开始生成','startBatch()'))}
 function startBatch(){const s=by('scope').value;run((s==='pending'?all().filter(c=>!c.image):pages[+s].cells).map(c=>c.id));modal.close()}
 function person(i){const p=people[i];dlg('人物设定',field('姓名','name',p.name)+field('性别','gender',p.gender)+field('人物介绍 / 性格','bio',p.bio)+reference(p)+buttons('保存人物','savePerson('+i+')'))}
-function reference(obj){return '<p>参考图</p><img id="ref" src="'+esc(obj.ref||'')+'" style="max-height:180px"><input type="file" accept="image/*" onchange="loadImage(this,url=>by(\'ref\').setAttribute(\'src\',url))">'}
-function savePerson(i){Object.assign(people[i],{name:by('name').value,gender:by('gender').value,bio:by('bio').value,ref:by('ref').getAttribute('src')});modal.close();refresh()}
+const emptyReferenceImage='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+function refValue(){const img=by('ref');return img?.dataset.empty==='true'?'':img?.getAttribute('src')||''}
+function reference(obj){const missing=!obj.ref;return '<p>参考图</p><img id="ref" src="'+esc(obj.ref||emptyReferenceImage)+'" data-empty="'+missing+'" alt="'+(missing?'参考图未制作':'当前参考图')+'" style="max-height:180px;'+(missing?'display:none':'')+'">'+(missing?'<p id="refPlaceholder" class="muted">参考图未制作，可上传图片。</p>':'')+'<input type="file" accept="image/*" onchange="loadImage(this,url=>{by(\'ref\').setAttribute(\'src\',url);by(\'ref\').dataset.empty=\'false\';by(\'ref\').style.display=\'block\';by(\'refPlaceholder\')?.remove()})">'}
+function savePerson(i){Object.assign(people[i],{name:by('name').value,gender:by('gender').value,bio:by('bio').value,ref:refValue()});modal.close();refresh()}
 function wardrobe(open){
  const pending=looks.filter(l=>!l.ready).length;
  const groups=people.map((p,owner)=>{
@@ -141,7 +143,7 @@ function look(i){
   field('造型名称','name',l.name)+reference(l)+buttons('保存','saveLook('+i+')')+buttons('预览替换范围','impact('+i+')'));
 }
 function saveLook(i){
- const ref=by('ref').getAttribute('src');
+ const ref=refValue();
  Object.assign(looks[i],{name:by('name').value,ref,ready:Boolean(ref)});
  modal.close();refresh();
 }
@@ -150,7 +152,7 @@ function prepareLooks(){looks.forEach((l,i)=>{if(!l.ready)Object.assign(l,{ready
 function impact(i){dlg('替换造型 · 影响范围','<p>引用该造型：'+(all().filter(c=>c.look===i).map(c=>'#'+c.id).join('、')||'暂无')+'</p><select id="newLook">'+options(looks.map(l=>l.name),i)+'</select>'+buttons('确认替换引用','applyImpact('+i+')'))}
 function applyImpact(i){const next=+by('newLook').value;all().filter(c=>c.look===i&&i!==next).forEach(c=>{c.look=next;if(c.image)c.status='造型已变更 · 待重绘'});modal.close();refresh()}
 function asset(i){const a=assets[i]||{};dlg('场景 / 道具',field('名称','name',a.name)+field('说明','bio',a.bio)+reference(a)+buttons('保存素材','saveAsset('+i+')'))}
-function saveAsset(i){assets[i]={name:by('name').value,bio:by('bio').value,ref:by('ref').getAttribute('src')};modal.close();refresh()}
+function saveAsset(i){assets[i]={name:by('name').value,bio:by('bio').value,ref:refValue()};modal.close();refresh()}
 function hook(){dlg('提取剧情引子','<p>从正文开头提取第一分镜页草稿。</p>'+buttons('查看模拟草稿','hookDraft()'))}
 function hookDraft(){dlg('剧情引子草稿',field('开场描述','hookText','村口一句话，让七斤突然停下。')+buttons('插入作品开头','insertHook()'))}
 function insertHook(){const desc=by('hookText').value,id=Math.max(...all().map(c=>c.id))+1;activeChapter=0;pages.unshift({title:'剧情引子',chapter:0,cells:[{id,title:desc,desc,look:0,asset:0,status:'待生成',image:'',versions:[],bubbles:[]}]});modal.close();refresh()}
@@ -232,8 +234,8 @@ wardrobe=function(open){let html=v6wardrobe(open);html=html.replace(/<label>人�
 const v6person=person;
 person=function(i){v6person(i);modal.insertAdjacentHTML('beforeend',buttons('复制为新人物','cloneCharacter('+i+')'))};
 function cloneCharacter(i){const p=structuredClone(people[i]);p.name+='（二创）';people.push(p);refresh();person(people.length-1)}
-look=function(i){const l=looks[i];dlg(esc(people[l.owner].name)+' · '+esc(l.name),'<p>继承人物身份：'+esc(people[l.owner].name)+'。在这里调整衣服、发型、配饰与适用剧情。</p>'+uploadViews('look',i)+field('造型名称','name',l.name)+field('适用剧情 / 介绍','lookIntro',l.intro)+field('衣服 / 发型 / 配饰描述','lookDesc',l.desc)+'<div class="actions">'+buttons('保存造型','saveLook('+i+')')+buttons('生成新候选','simulateReference(\'look\','+i+')')+buttons('复制为新造型','cloneAppearance('+i+')')+buttons('预览替换范围','impact('+i+')')+'</div>'+note())};
-saveLook=function(i){Object.assign(looks[i],{name:by('name').value,intro:by('lookIntro').value,desc:by('lookDesc').value});modal.close();refresh()};
+look=function(i){lookEditor(i)};
+saveLook=function(i){if(saveFault)return persist();const l=looks[i];Object.assign(l,{name:by('name').value.trim()||l.name,intro:by('lookIntro').value,desc:by('lookDesc').value});if(by('view0')){l.views=[0,1,2].map(v=>by('view'+v)?.src||'').filter(src=>src&&!src.startsWith('data:image/gif;base64,R0lGODlhAQABAAD/'));if(l.views.length){l.ref=l.views[0];l.ready=true}}markReference('look',i);if(persist()){discardDialog();refresh()}};
 function cloneAppearance(i){const l=structuredClone(looks[i]);l.name+='（二创）';looks.push(l);refresh();look(looks.length-1)}
 simulateReference=function(type,i){const obj=type==='person'?people[i]:looks[i];if(type==='person'&&by('personDesc'))Object.assign(obj,{name:by('name').value,gender:by('gender').value,bio:by('bio').value,desc:by('personDesc').value});if(type==='look'&&by('lookDesc'))Object.assign(obj,{name:by('name').value,intro:by('lookIntro').value,desc:by('lookDesc').value});const seed=i+(obj.candidate||0)*4+4;obj.candidate=(obj.candidate||0)+1;const candidate=[0,1,2].map(v=>paint(type==='person'?'person':'look',seed,v));window.pendingReference={type,i,candidate};dlg('模拟生成中','<p>正在结合描述与三视图生成新候选……</p>'+note());setTimeout(()=>{dlg('新候选 · 原图已保留','<div class="candidate">'+candidate.map((src,v)=>'<figure><img style="width:100%" src="'+esc(src)+'"><figcaption>'+['正面','侧面','背面'][v]+'</figcaption></figure>').join('')+'</div>'+buttons('采用此候选','adoptReference()')+buttons('保留原图','returnReference()')+note())},650)};
 function returnReference(){const p=window.pendingReference;(p.type==='person'?person:look)(p.i)}
@@ -316,10 +318,9 @@ const nativeClose=modal.close.bind(modal);let formInitial='',formSave=null;
 function formData(){return JSON.stringify([...modal.querySelectorAll('input,textarea,select')].map(e=>[e.id,e.value,e.checked]))}
 function trackForm(save){formSave=save;formInitial=formData()}
 function discardDialog(){formSave=null;nativeClose()}
-modal.close=function(){if(editor)return closeEditor(false);if(formSave&&formData()!==formInitial){if(confirm('有未保存修改。确定保存并离开？取消后可选择放弃或继续。')){formSave();return}if(!confirm('放弃未保存修改并离开？取消将继续编辑。'))return}discardDialog()};
-modal.addEventListener('cancel',e=>{e.preventDefault();modal.close()});
-window.addEventListener('beforeunload',e=>{if(dirty||editor||formSave&&formData()!==formInitial){e.preventDefault();e.returnValue=''}});
-const baseDlg=dlg;dlg=function(t,h){formSave=null;baseDlg(t,h)};
+modal.close=function(){if(editor)return closeEditor(false);if(formSave&&formData()!==formInitial){if(confirm('有未保存修改。确定保存并离开？取消后可选择放弃或继续。')){const save=formSave;save();if(modal.open)return;return}if(!confirm('放弃未保存修改并离开？取消将继续编辑。'))return}discardDialog()};
+window.addEventListener('beforeunload',e=>{if(!modal.open&&(dirty||editor)){e.preventDefault();e.returnValue=''}});
+const baseDlg=dlg;dlg=function(t,h){formSave=null;baseDlg(t,h);formInitial=formData()};
 function note(){return '<p class="sim-note">交互原型 · 本浏览器保存 · 不调用模型、不产生费用。素材缩略图为示意，不作为模型验证证据。</p>'}
 refresh=function(){completeV7Refresh();renderGlobal()};
 function renderGlobal(){let host=by('global');if(!host){host=document.createElement('section');host.id='global';host.className='global-settings';by('boards').before(host)}host.innerHTML='<h2>本次生成</h2><p>使用画风：'+esc(config.style)+' · 画面比例：'+esc(config.ratio)+'</p><label>本次生成范围 <select id="generationScope"><option value="pending">全部待处理格</option><option value="failed">仅失败格</option><option value="all">当前分镜页全部画格</option></select></label><div class="actions">'+buttons('检查范围','batch()')+buttons('生成选中范围','batch()')+'<label><input type="checkbox" style="width:auto" '+(saveFault?'checked':'')+' onchange="saveFault=this.checked">模拟保存失败</label></div><p class="statusline">'+(dirty?'未保存，请重试保存':'编辑通过明确保存提交；已发布版本独立保留')+'</p>'+note()}
@@ -359,7 +360,7 @@ refresh();
 <script>
 // Restore reference-workbench entry points without replacing generation controls.
 // V7 owns the page and asset presentation; unified controls only add functionality.
-refresh=function(){completeV7Refresh();renderGlobal();by('people').querySelectorAll('input').forEach((input,i)=>{if(input.parentElement.textContent.startsWith('名字')){const owner=Math.floor(i/1);input.onchange=()=>{const card=input.closest('.asset-person');const index=[...by('people').querySelectorAll('.asset-person')].indexOf(card);updatePerson(index,'name',input.value);refresh()}}});};
+refresh=function(){completeV7Refresh();renderGlobal();by('people').querySelectorAll('input').forEach((input,i)=>{if(input.parentElement.textContent.startsWith('名字')){input.onchange=()=>{const card=input.closest('.asset-person');const index=[...by('people').querySelectorAll('.asset-person')].indexOf(card);updatePerson(index,'name',input.value);refresh()}}});by('people').querySelectorAll('.asset-person').forEach((card,i)=>{const button=card.querySelector('.person-image');if(!button)return;button.querySelector('img')?.remove();let empty=button.querySelector('.reference-missing');if(!people[i]?.ref){if(!empty){empty=document.createElement('span');empty.className='reference-missing wardrobe-pending';empty.setAttribute('role','img');empty.setAttribute('aria-label',people[i].name+'人物参考图待补充');empty.textContent='人物参考图待补充';button.prepend(empty)}}else if(empty)empty.remove();const name=button.querySelector('.person-name');if(name)name.textContent=people[i].name;});};
 showPeople=function(){jump('people')};showAssets=function(){jump('props')};
 const referencePerson=person,referenceLook=look;
 person=function(i){referencePerson(i);trackForm(()=>savePerson(i))};
@@ -370,13 +371,13 @@ saveLook=function(i){if(saveFault)return persist();Object.assign(looks[i],{name:
 // Reference uploads stay in the form until explicitly saved.
 const referenceFormData=formData;
 formData=function(){return JSON.stringify([referenceFormData(),[...modal.querySelectorAll('img[id^="view"],img#ref')].map(e=>e.src)])};
-setReference=function(type,i,v,url){by('view'+v).src=url};
+setReference=function(type,i,v,url){const target=by('view'+v);if(target)target.src=url;const status=modal.querySelector('[data-reference-status]');if(status)status.textContent='参考图已载入，点击保存后写入此造型。'};
 const savePersonFields=savePerson,saveLookFields=saveLook;
 function commitViews(obj){if(by('view0')){obj.views=[0,1,2].map(v=>by('view'+v).src);obj.ref=obj.views[0];obj.ready=true}}
 savePerson=function(i){if(saveFault)return persist();commitViews(people[i]);savePersonFields(i)};
 saveLook=function(i){if(saveFault)return persist();commitViews(looks[i]);saveLookFields(i)};
-asset=function(i){const a=assets[i]||{};dlg('场景 / 道具',field('名称','name',a.name)+field('说明','bio',a.bio)+reference(a)+buttons('保存素材','saveAsset('+i+')'));trackForm(()=>saveAsset(i))};
-saveAsset=function(i){if(saveFault)return persist();assets[i]={name:by('name').value,bio:by('bio').value,ref:by('ref').getAttribute('src')};all().filter(c=>c.asset===i&&c.image).forEach(c=>c.status='素材已变更 · 待重绘');if(persist()){discardDialog();refresh()}};
+asset=function(i){const a=assets[i]||{};dlg((a.type||'素材')+' · '+esc(a.name||'新素材'),field('名称','name',a.name)+field('说明','bio',a.bio)+'<p class="muted">类型：'+esc(a.type||'待分类')+' · 仅记录本项目中的当前引用；M2 才提供完整资产库与反向使用映射。</p>'+reference(a)+buttons('保存素材','saveAsset('+i+')'));trackForm(()=>saveAsset(i))};
+saveAsset=function(i){if(saveFault)return persist();assets[i]={...assets[i],name:by('name').value,bio:by('bio').value,ref:refValue()};all().filter(c=>c.asset===i&&c.image).forEach(c=>c.status='素材已变更 · 待重绘');if(persist()){discardDialog();refresh()}};
 const referencePick=pickPageLooks;
 pickPageLooks=function(i){referencePick(i);trackForm(()=>savePageLooks(i))};
 savePageLooks=function(i){if(saveFault)return persist();const p=pages[i],chosen=[...modal.querySelectorAll('input[name=chosenLook]:checked')].map(e=>+e.value);p.boundLooks=chosen;if(chosen.length)p.cells.forEach(c=>{if(c.look!==chosen[0]){c.look=chosen[0];if(c.image)c.status='造型已变更 · 待重绘'}});if(persist()){discardDialog();refresh()}};
@@ -390,7 +391,7 @@ removePicture=function(i,id){if(pages[i].cells.length<=1)return alert('漫画至
 // All navigation out of an edited form uses one explicit three-choice guard.
 let pendingNavigation=null;
 const navigateDialog=dlg;
-function guardNavigation(next){if(formSave&&formData()!==formInitial){pendingNavigation=next;by('leaveGuard')?.remove();modal.insertAdjacentHTML('afterbegin','<section id="leaveGuard" class="issue" role="alert"><b>有未保存修改</b><div class="actions">'+buttons('保存并离开','resolveLeave("save")')+buttons('放弃修改','resolveLeave("discard")')+buttons('继续编辑','resolveLeave("stay")')+'</div></section>');return false}next();return true}
+function guardNavigation(next){if(formData()!==formInitial){pendingNavigation=next;by('leaveGuard')?.remove();modal.insertAdjacentHTML('afterbegin','<section id="leaveGuard" class="issue" role="alert"><b>有未保存修改</b><div class="actions">'+(formSave?buttons('保存并离开','resolveLeave("save")'):'')+buttons('放弃修改','resolveLeave("discard")')+buttons('继续编辑','resolveLeave("stay")')+'</div></section>');return false}next();return true}
 function resolveLeave(choice){const next=pendingNavigation;by('leaveGuard')?.remove();pendingNavigation=null;if(choice==='stay')return;if(choice==='save'){formSave();if(formSave)return}else formSave=null;next?.()}
 dlg=function(t,h){if(editor)return;guardNavigation(()=>navigateDialog(t,h))};
 modal.close=function(){if(editor)return closeEditor(false);guardNavigation(discardDialog)};
@@ -507,16 +508,16 @@ const fengboTrace={
 };
 function stageImage(call){return '../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/'+call+'.png'}
 people.splice(0,people.length,
- {name:'七斤',gender:'男',bio:'撑航船者、六斤之父。',desc:'光头；象牙嘴白铜斗的湘妃竹长烟管；粗布短衫；傍晚归村时神情忧虑。',ref:stageImage('CALL-052'),views:[stageImage('CALL-052'),paint('person',0,1),paint('person',0,2)]},
- {name:'九斤老太',gender:'女',bio:'79 岁曾祖母。',desc:'年迈，持大芭蕉扇，坐矮凳；说话愤怒、不平。',ref:paint('person',2),views:[0,1,2].map(v=>paint('person',2,v))},
- {name:'七斤嫂',gender:'女',bio:'七斤之妻、六斤之母。',desc:'家常衣着、提饭篮；听闻消息后由惊疑转为恐慌。',ref:paint('person',4),views:[0,1,2].map(v=>paint('person',4,v))},
- {name:'六斤',gender:'女',bio:'七斤与七斤嫂之女。',desc:'女童、双丫角，手拿炒豆，躲在乌桕树后。',ref:paint('person',6),views:[0,1,2].map(v=>paint('person',6,v))}
+ {name:'七斤',gender:'男',bio:'撑航船者、六斤之父。',desc:'光头；象牙嘴白铜斗的湘妃竹长烟管；粗布短衫；傍晚归村时神情忧虑。',ref:'',views:[]},
+ {name:'九斤老太',gender:'女',bio:'79 岁曾祖母。',desc:'年迈，持大芭蕉扇，坐矮凳；说话愤怒、不平。',ref:'',views:[]},
+ {name:'七斤嫂',gender:'女',bio:'七斤之妻、六斤之母。',desc:'家常衣着、提饭篮；听闻消息后由惊疑转为恐慌。',ref:'',views:[]},
+ {name:'六斤',gender:'女',bio:'七斤与七斤嫂之女。',desc:'女童、双丫角，手拿炒豆，躲在乌桕树后。',ref:'',views:[]}
 );
 looks.splice(0,looks.length,
- {name:'傍晚归村 · 粗布短衫',owner:0,ready:true,ref:stageImage('CALL-052'),views:[stageImage('CALL-052'),paint('look',0,1),paint('look',0,2)],intro:'F-01 一致性锚点当前造型',desc:'光头、粗布短衫、湘妃竹长烟管'},
- {name:'土场晚饭',owner:1,ready:true,ref:paint('look',1),views:[0,1,2].map(v=>paint('look',1,v)),intro:'F-01 基础造型',desc:'芭蕉扇、矮凳'},
- {name:'饭桌惊疑',owner:2,ready:true,ref:paint('look',2),views:[0,1,2].map(v=>paint('look',2,v)),intro:'F-01 基础造型',desc:'家常衣着、饭篮'},
- {name:'乌桕树后',owner:3,ready:true,ref:paint('look',3),views:[0,1,2].map(v=>paint('look',3,v)),intro:'F-01 基础造型',desc:'双丫角、炒豆'}
+ {name:'傍晚归村 · 粗布短衫',owner:0,ready:false,ref:'',views:[],intro:'F-01 一致性锚点当前造型',desc:'光头、粗布短衫、湘妃竹长烟管'},
+ {name:'土场晚饭',owner:1,ready:false,ref:'',views:[],intro:'F-01 基础造型',desc:'芭蕉扇、矮凳'},
+ {name:'饭桌惊疑',owner:2,ready:false,ref:'',views:[],intro:'F-01 基础造型',desc:'家常衣着、饭篮'},
+ {name:'乌桕树后',owner:3,ready:false,ref:'',views:[],intro:'F-01 基础造型',desc:'双丫角、炒豆'}
 );
 assets.splice(0,assets.length,
  {name:'临河土场',bio:'暮色、乌桕树与农家炊烟；F-01 场景引用。',ref:paint('scene',0)},
@@ -597,6 +598,7 @@ releaseList=guardedOpen(function(){dlg('已发布阅读版本',releases.length?r
 #people .asset-person .person-image{display:block;overflow:hidden}
 #people .asset-person .person-image img{display:block;width:100%;height:240px;object-fit:cover;object-position:center 30%;border-radius:0;background:transparent}
 #people .asset-person .person-image img[src^="data:"]{transform:scale(1.28)}
+.wardrobe-owner-pending{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px dashed #cfc3d9;border-radius:50%;font-size:9px;color:#746883;flex:0 0 auto}.wardrobe-owner{display:flex;align-items:center;gap:8px;padding:10px}.asset-person .person-image .wardrobe-pending{height:240px}.wardrobe-card .person-image .wardrobe-pending{height:230px}.asset-person .card-fields{padding:14px}
 #boards .strip{grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
 #boards .comic-stack .art{aspect-ratio:9/10}
 #boards .comic-stack .art img{object-fit:contain;background:#28232c}
@@ -616,13 +618,23 @@ releaseList=guardedOpen(function(){dlg('已发布阅读版本',releases.length?r
 </style>
 <script>
 // M1 Web entry points use the same simulated project, task, and ReadingRelease state.
+const originalRefreshForMaterials=refresh;
+refresh=function(){originalRefreshForMaterials();const props=by('props');if(props){const details=props.matches('details')?props:props.querySelector('details');if(details){const groups=['场景','道具'].map(type=>'<section class="asset-kind"><h3>'+type+' · '+assets.filter(a=>(a.type||'场景')===type).length+'</h3><div class="asset-kind-grid">'+assets.map((a,i)=>({a,i})).filter(x=>(x.a.type||'场景')===type).map(({a,i})=>'<article class="asset-kind-card"><div class="asset-kind-image">'+(a.ref?'<img src="'+esc(a.ref)+'" alt="'+esc(a.name)+'参考图">':'<span>'+type+'参考图待补充</span>')+'</div><div><b>'+esc(a.name)+'</b><p>'+esc(a.bio)+'</p><small>'+(type==='场景'?'剧情场景引用':'画格道具引用')+' · F-01 当前单元</small></div><div class="actions">'+buttons('查看 / 编辑',"asset("+i+")")+buttons('引用说明',"asset("+i+")")+'</div></article>').join('')+'</div></section>').join('');details.innerHTML='<summary>场景与道具 · '+assets.length+'</summary><div class="asset-type-groups">'+groups+'</div>'+buttons('新增场景或道具','asset(assets.length)');}}const looksRoot=by('looks');if(looksRoot){const originalDetails=looksRoot.open;looksRoot.outerHTML=wardrobe(originalDetails);const updated=by('looks');if(updated)updated.open=originalDetails;}}
+const originalAssets=assets;
+assets.splice(0,assets.length,
+ {type:'场景',name:'临河土场',bio:'暮色、乌桕树与农家炊烟；F-01 场景引用。',ref:''},
+ {type:'场景',name:'饭桌',bio:'七斤归来后传闻展开的场景引用。',ref:''},
+ {type:'道具',name:'湘妃竹长烟管',bio:'七斤锚点造型的道具引用。',ref:''},
+ {type:'道具',name:'炒豆与矮凳',bio:'九斤老太与六斤画格的道具引用。',ref:''}
+);
 const originalWardrobe=wardrobe;
 wardrobe=function(open){
- return '<details id="looks" '+(open?'open':'')+'><summary>服装造型</summary><div class="wardrobe-head"><span class="muted">共 '+looks.length+' 套 · 已有图 '+looks.filter(l=>l.ready).length+' 套</span>'+buttons('批量生成待出图造型','prepareLooks()')+'</div><div class="wardrobe-all">'+looks.map((l,i)=>{
- const p=people[l.owner];
- return '<article class="asset wardrobe-card"><div class="wardrobe-owner"><img src="'+esc(p.ref)+'" alt=""><b>'+esc(p.name)+'</b></div><button class="person-image" onclick="look('+i+')"><img src="'+esc(l.ref||'')+'" alt="'+esc(p.name+' '+l.name)+'"><span class="wardrobe-copy"><b>'+esc(l.name)+'</b><span class="mini">用于 '+all().filter(c=>c.look===i).length+' 张画面 · 点击查看 / 重上传</span></span></button><div class="card-fields"><label>造型名称<input aria-label="造型名称" value="'+esc(l.name)+'" onchange="updateLook('+i+',\'name\',this.value)"></label><label>介绍<textarea aria-label="造型介绍" onchange="updateLook('+i+',\'intro\',this.value)">'+esc(l.intro||'')+'</textarea></label><label>描述<textarea aria-label="造型描述" onchange="updateLook('+i+',\'desc\',this.value)">'+esc(l.desc||'')+'</textarea></label><div class="actions">'+buttons('生成新候选','simulateReference(\'look\','+i+')')+buttons('查看 / 上传','look('+i+')')+buttons('替换范围','impact('+i+')')+'</div></div></article>'
- }).join('')+'</div></details>';
+ const groups=people.map((p,owner)=>{const items=looks.map((l,i)=>({l,i})).filter(x=>x.l.owner===owner);return '<section class="wardrobe-person-group"><header><span class="wardrobe-owner-pending">人物参考待补充</span><b>'+esc(p.name)+'</b><span class="mini">'+items.length+' 套造型</span><button class="ghost" onclick="addLook('+owner+')">新增造型</button></header><div class="wardrobe-all">'+items.map(({l,i})=>'<article class="asset wardrobe-card"><button class="person-image" onclick="look('+i+')">'+(l.ref?'<img src="'+esc(l.ref)+'" alt="'+esc(p.name+' '+l.name)+' 造型参考图">':'<span class="wardrobe-pending" role="img" aria-label="造型参考图待补充">造型参考图待补充</span>')+'<span class="wardrobe-copy"><b>'+esc(l.name)+'</b><span class="mini">用于 '+all().filter(c=>c.look===i).length+' 张画面 · 查看 / 上传参考</span></span></button><div class="wardrobe-details"><label>适用剧情 / 介绍<textarea rows="2" readonly aria-label="'+esc(p.name+' '+l.name)+' 适用剧情 / 介绍">'+esc(l.intro||'暂无介绍')+'</textarea></label><label>服装 / 发型 / 配饰描述<textarea rows="3" readonly aria-label="'+esc(p.name+' '+l.name)+' 服装与外观描述">'+esc(l.desc||'暂无描述')+'</textarea></label></div><div class="actions">'+buttons('查看 / 编辑 / 上传','look('+i+')')+buttons('复制为新造型','cloneAppearance('+i+')')+buttons('预览替换范围','impact('+i+')')+'</div></article>').join('')+'</div></section>'}).join('');
+ return '<details id="looks" '+(open?'open':'')+'><summary>服装与造型</summary><p class="muted">按人物名称分组；同一人物可有多套独立造型及参考视角。各套视角按实际资料提供，不强制三视图齐全。完整跨章节资产库和反向使用映射属于 M2。</p>'+groups+'</details>';
 };
+function addLook(owner){const look={name:'新造型',owner,ready:false,ref:'',views:[],intro:'',desc:''};looks.push(look);persist();refresh();const index=looks.length-1;jump('looks');lookEditor(index)}
+function cloneAppearance(i){const copy=structuredClone(looks[i]);copy.name+=' · 副本';copy.ready=false;copy.ref='';copy.views=[];copy.candidate=undefined;looks.push(copy);persist();refresh();const index=looks.length-1;jump('looks');lookEditor(index)}
+function lookEditor(i){const l=looks[i];dlg(esc(people[l.owner].name)+' · '+esc(l.name),'<p>继承人物身份：'+esc(people[l.owner].name)+'。每套造型可有零个或多个参考视角。</p>'+uploadViews('look',i)+field('造型名称','name',l.name)+field('适用剧情 / 介绍','lookIntro',l.intro||'')+field('衣服 / 发型 / 配饰描述','lookDesc',l.desc||'')+'<p class="muted" data-reference-status role="status"></p><div class="actions">'+buttons('保存造型','saveLook('+i+')')+buttons('生成新候选','simulateReference(\'look\','+i+')')+buttons('关闭','modal.close()')+'</div>');trackForm(()=>saveLook(i))}
 // Older local edits can omit the demonstrator's independent text layers.
 const baselineText=['临河的土场上，晚饭时候。','“这真是一代不如一代！”','七斤低着头，慢慢地走来。','“皇帝坐了龙庭了。”','“我没有辫子。”','七斤嫂有些着急。'];
 // R1 was a temporary debugging draft. Rebuild only that release from the
@@ -695,7 +707,7 @@ function storyboardCheck(){
  dlg('分镜页 01 · 页面检查','<p>按画格顺序核对画面、文字层与当前处理状态；检查不会发布或改动内容。</p><ol class="storyboard-check">'+rows+'</ol>'+buttons('关闭检查','discardDialog()'));
 }
 function storyboardSheetMarkup(panelList,pageNumber,title){
- return '<section class="storyboard-sheet" aria-labelledby="storyboard-page-'+pageNumber+'"><header class="storyboard-sheet-head"><div><span class="storyboard-kicker">分镜页 '+String(pageNumber).padStart(2,'0')+'</span><h2 id="storyboard-page-'+pageNumber+'">'+esc(title)+'</h2><p>'+panelList.length+' 个画格 · '+panelList.flatMap(p=>p.cells).length+' 张无字图 · 文字层独立于底图</p></div><div class="storyboard-sheet-actions"><button onclick="storyboardCheck()">检查本页</button><button class="primary" onclick="storyboardPreview()">整页预览</button></div></header><div class="storyboard-flow" aria-label="分镜页内容关系"><span>原文 / 改写稿</span><i>→</i><span>分镜页 '+String(pageNumber).padStart(2,'0')+'</span><i>→</i><span>画格 01–'+String(panelList.length).padStart(2,'0')+'</span><i>→</i><span>无字图 + 独立文字层</span></div><div class="storyboard-grid">'+panelList.map((p,i)=>{const state=storyboardPanelState(p),textLayers=p.cells.reduce((n,c)=>n+(c.bubbles?.length||0),0);return '<article class="page comic-panel"><div class="panel-card-head"><div><span class="storyboard-kicker">画格 '+String(i+1).padStart(2,'0')+'</span><h3>'+esc(p.title)+'</h3></div><span class="panel-state '+state.tone+'">'+state.label+'</span></div><div class="panel-meta"><span>'+p.cells.length+' 张无字图</span><span>'+textLayers+' 个文字层</span><span>顺序 '+(i+1)+' / '+panelList.length+'</span></div><div class="comic-stack '+(p.cells.length>1?'multiple':'')+'" style="--image-count:'+p.cells.length+'" role="button" tabindex="0" aria-label="预览画格 '+(i+1)+'，包含 '+p.cells.length+' 张图" onclick="preview('+i+')" onkeydown="if(event.key===\'Enter\')this.click()">'+p.cells.map(c=>art(c)).join('')+'</div><p class="panel-summary">'+esc(p.cells.map(c=>c.desc).join('；'))+'</p><div class="panel-card-actions"><button class="primary" onclick="editPage('+i+')">编辑画格</button><button onclick="manageComicImages('+i+')">图片与剧情</button><button onclick="preview('+i+')">预览</button></div></article>'}).join('')+'</div></section>';
+ return '<section class="storyboard-sheet" aria-labelledby="storyboard-page-'+pageNumber+'"><header class="storyboard-sheet-head"><div><span class="storyboard-kicker">分镜页 '+String(pageNumber).padStart(2,'0')+'</span><h2 id="storyboard-page-'+pageNumber+'">'+esc(title)+'</h2><p>'+panelList.length+' 个画格 · '+panelList.flatMap(p=>p.cells).filter(c=>c.image).length+' 张无字图 · 文字层独立于底图</p></div><div class="storyboard-sheet-actions"><button onclick="storyboardCheck()">检查本页</button><button class="primary" onclick="storyboardPreview()">整页预览</button></div></header><div class="storyboard-flow" aria-label="分镜页内容关系"><span>原文 / 改写稿</span><i>→</i><span>分镜页 '+String(pageNumber).padStart(2,'0')+'</span><i>→</i><span>画格 01–'+String(panelList.length).padStart(2,'0')+'</span><i>→</i><span>无字图 + 独立文字层</span></div><div class="storyboard-grid">'+panelList.map((p,i)=>{const state=storyboardPanelState(p),textLayers=p.cells.reduce((n,c)=>n+(c.bubbles?.length||0),0);return '<article class="page comic-panel"><div class="panel-card-head"><div><span class="storyboard-kicker">画格 '+String(i+1).padStart(2,'0')+'</span><h3>'+esc(p.title)+'</h3></div><span class="panel-state '+state.tone+'">'+state.label+'</span></div><div class="panel-meta"><span>'+p.cells.length+' 张无字图</span><span>'+textLayers+' 个文字层</span><span>顺序 '+(i+1)+' / '+panelList.length+'</span></div><div class="comic-stack '+(p.cells.length>1?'multiple':'')+'" style="--image-count:'+p.cells.length+'" role="button" tabindex="0" aria-label="预览画格 '+(i+1)+'，包含 '+p.cells.length+' 张图" onclick="preview('+i+')" onkeydown="if(event.key===\'Enter\')this.click()">'+p.cells.map(c=>art(c)).join('')+'</div><p class="panel-summary">'+esc(p.cells.map(c=>c.desc).join('；'))+'</p><div class="panel-card-actions"><button class="primary" onclick="editPage('+i+')">编辑画格</button><button onclick="manageComicImages('+i+')">图片与剧情</button><button onclick="preview('+i+')">预览</button></div></article>'}).join('')+'</div></section>';
 }
 function storyboardEmptyPageMarkup(pageNumber){
  return '<section class="storyboard-sheet storyboard-sheet-empty" aria-labelledby="storyboard-page-'+pageNumber+'"><header class="storyboard-sheet-head"><div><span class="storyboard-kicker">分镜页 '+String(pageNumber).padStart(2,'0')+'</span><h2 id="storyboard-page-'+pageNumber+'">待规划</h2><p>尚未建立画格，不显示或复制任何剧情图片。</p></div><span class="panel-state pending">待规划</span></header><div class="storyboard-empty-state"><b>分镜页 '+String(pageNumber).padStart(2,'0')+'</b><span>完成该页剧情规划后，画格将按阅读顺序排列在这里。</span></div></section>';
@@ -826,4 +838,465 @@ renderPublishedReader=function(){
 readRelease=function(i){if(modal.open)discardDialog();const saved=readerProgress[releases[i]?.id]||{};readerState={release:i,...readerPosition(i),image:saved.image||0,mode:saved.mode||'webtoon',zoom:false,grid:true,direction:saved.direction||'LTR'};renderPublishedReader()};
 document.addEventListener('keydown',e=>{if(!by('publishedReader'))return;if(e.key==='Escape'){closePublishedReader();return}if(e.target instanceof Element&&e.target.matches('select,option,input,textarea'))return;const modes={1:'page',2:'webtoon',3:'guided'};if(modes[e.key]){e.preventDefault();readerMode(modes[e.key]);return}if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();readerStep(readerInputIntent(e.key));return}if(e.key==='ArrowDown'){e.preventDefault();readerStep(1);return}if(e.key==='ArrowUp'){e.preventDefault();readerStep(-1);return}if(e.key===' '||e.key==='Enter'||e.key==='PageDown'){e.preventDefault();readerStep(1);return}if(e.key==='Backspace'||e.key==='PageUp'){e.preventDefault();readerStep(-1)}});
 </script>
+<style>
+/* Product shell extends the accepted workbench without replacing its canvas. */
+[hidden]{display:none!important}
+body{min-width:720px}.product-frame{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}.product-side{position:sticky;top:0;height:100vh;overflow:auto;background:#fff;border-right:1px solid #ece8f3;padding:17px 12px}.product-logo{font-size:20px;font-weight:800;color:#6044ae;padding:8px 12px 23px}.product-side h3{font-size:11px;color:#928aa0;letter-spacing:.08em;margin:24px 12px 8px}.product-side button{display:block;width:100%;text-align:left;background:transparent;color:#665c77;padding:11px 12px;border-radius:9px;margin:2px 0}.product-side button[aria-current=page]{background:#eee8fa;color:#5c40a9;font-weight:750}.product-side .back-link{color:#6044ae;border-bottom:1px solid #eee8f3;border-radius:0;margin-bottom:16px}.product-side .planned{font-size:12px;color:#93859e}.product-area{min-width:0}.product-top{position:sticky;top:0;z-index:7;height:66px;background:#fff;border-bottom:1px solid #ece7f2;display:flex;align-items:center;gap:18px;padding:0 24px}.product-top strong{font-size:18px;color:#6044ae;white-space:nowrap}.product-breadcrumb{font-size:12px;color:#8d859d;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.product-top .top-spacer{flex:1}.product-top button{background:#f2eef9;color:#6044ae;border-radius:9px;padding:9px 11px;white-space:nowrap}.product-content{min-width:0}.product-content>.main{max-width:none;min-height:calc(100vh - 66px);padding:24px 28px 80px}.product-content>.web-screen{max-width:1300px;margin:auto;padding:28px 30px 80px}.product-content>.web-screen h1{font-size:25px}.product-content>.web-screen .web-card{background:#fff;border:1px solid #e8e1f1;border-radius:14px;padding:18px;min-width:0}.product-content>.web-screen .web-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:18px 0}.product-content>.web-screen .web-card img{width:100%;height:150px;object-fit:cover;border-radius:9px}.product-content>.web-screen .web-card textarea{min-height:150px}.product-content>.web-screen .web-card button,.product-content>.web-screen .inline-button{background:#f2eef9;color:#6044ae;border-radius:8px;padding:9px 12px;margin:5px 5px 5px 0}.product-content>.web-screen .web-card .primary,.product-content>.web-screen .primary{background:#6950bf;color:white}.product-content>.web-screen .web-card .danger{background:#fcecee;color:#ad384b}.app-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:18px 0}.app-toolbar input,.app-toolbar select{width:auto;min-width:140px}.app-toolbar input[type=search]{min-width:260px}.app-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eee8f3}.app-row:last-child{border:0}.app-row>div:first-child{min-width:0}.app-row small{color:#8d859d}.app-empty{padding:32px;background:#fff;border:1px dashed #d8cce8;border-radius:13px;text-align:center;color:#746883}.app-note{background:#faf7ff;border:1px solid #e9def5;border-radius:10px;padding:12px 14px;color:#756488;margin:14px 0}.app-pill{display:inline-block;border-radius:7px;padding:4px 8px;background:#eee8fa;color:#6044ae;font-size:12px}.app-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.app-editor textarea{min-height:320px}.app-stage{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.app-stage span{padding:8px 11px;border-radius:8px;background:#eee8fa;color:#6044ae}.product-frame.workbench-layout{grid-template-columns:186px minmax(0,1fr) 300px}.product-frame.workbench-layout.inspector-collapsed{grid-template-columns:186px minmax(0,1fr)}.product-frame.workbench-layout .product-content>.main{max-width:none}.product-frame.workbench-layout #materials{max-width:240px}.product-frame.workbench-layout .main{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px}.product-frame.workbench-layout #boards{min-width:0}.product-frame.workbench-layout .chapter-section{min-width:0}.product-frame.workbench-layout .storyboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-side-panel{background:#fff;border-left:1px solid #ece8f3;padding:18px;max-width:300px}#productInspector{position:sticky;top:0;height:100vh;overflow:auto}#productInspector h2{font-size:18px}#productInspector button{background:#f2eef9;color:#6044ae;border-radius:8px;padding:9px 11px;margin:4px}#productInspector select{margin:8px 0}.app-with-panel{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:15px}.app-login{max-width:520px;margin:60px auto}.app-hero{padding:36px;background:#fff;border:1px solid #e8e1f1;border-radius:18px}.app-hero h1{font-size:34px!important}.app-table{width:100%;border-collapse:collapse;background:#fff}.app-table th,.app-table td{text-align:left;padding:12px;border-bottom:1px solid #eee8f3}.app-table th{font-size:12px;color:#81758d}.product-frame .web-nav{display:none}.product-frame>.product-area>header{display:none}#productNotice{position:fixed;bottom:20px;right:20px;z-index:25;background:#33234e;color:#fff;padding:12px 16px;border-radius:9px;max-width:360px}#productNotice[hidden]{display:none}@media(max-width:1100px){.product-frame,.product-frame.workbench-layout{grid-template-columns:170px minmax(0,1fr)}.product-frame.workbench-layout .main{grid-template-columns:190px minmax(0,1fr);gap:14px;padding-left:16px;padding-right:16px}.product-frame.workbench-layout #materials{max-width:190px}#productInspector{position:fixed;right:0;top:66px;bottom:0;height:auto;width:300px;max-width:calc(100vw - 170px);z-index:8;box-shadow:-12px 0 40px #34205d22}.app-with-panel{display:block}.app-side-panel{max-width:none;border:1px solid #ece8f3;border-radius:10px;margin-top:12px}}@media(max-width:760px){body{min-width:320px}.product-frame,.product-frame.workbench-layout{display:block}.product-frame.workbench-layout .main{display:block}.product-frame.workbench-layout #materials{max-width:none}#productInspector{max-width:none;width:min(320px,100vw);top:110px;bottom:0;display:block}.product-side{position:static;height:auto;display:flex;overflow:auto;align-items:center;padding:7px}.product-logo{padding:8px;font-size:16px}.product-side h3,.product-side .planned{display:none!important}.product-side button{width:auto;white-space:nowrap}.product-top{padding:0 12px;gap:8px}.product-breadcrumb{display:none}.product-top button{padding:7px}.product-content>.web-screen{padding:18px}.app-editor{grid-template-columns:1fr}.app-toolbar input[type=search]{min-width:0;width:100%}}
+
+/* Keep comic panels readable as the canvas grows; collapse only when its own space is insufficient. */
+.product-frame.workbench-layout #boards{container-type:inline-size}
+.product-frame.workbench-layout{grid-template-columns:minmax(0,1fr) 300px}.product-frame.workbench-layout.inspector-collapsed{grid-template-columns:minmax(0,1fr)}
+.product-frame.workbench-layout .main{display:block;min-width:0}
+.product-frame.workbench-layout #materials{max-width:none;width:100%;margin-bottom:24px}
+.product-frame.workbench-layout .storyboard-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.product-frame.workbench-layout .asset-kind-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),300px));gap:14px;align-items:start}
+.product-frame.workbench-layout .asset-kind-card{width:100%;max-width:300px;min-width:0;overflow:hidden}
+.product-frame.workbench-layout .asset-kind-image{width:100%;aspect-ratio:4/3;height:170px;display:grid;place-items:center;overflow:hidden;background:#f0edf3}
+.product-frame.workbench-layout .asset-kind-image img{width:100%;height:100%;object-fit:contain}
+.product-frame.workbench-layout .storyboard-grid .comic-panel{min-width:0}
+.product-frame.workbench-layout .storyboard-grid .comic-stack{height:clamp(520px,42vw,760px)}
+@container (max-width:700px){.product-frame.workbench-layout .storyboard-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}}
+.wardrobe-person-group{border-top:1px solid #ebe5ef;padding:12px 0}.wardrobe-person-group>header{display:flex;align-items:center;gap:9px;margin-bottom:10px}.wardrobe-person-group>header .ghost{margin-left:auto}.wardrobe-person-group .wardrobe-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),300px));gap:14px}.wardrobe-person-group .wardrobe-card{max-width:300px}.wardrobe-person-group .person-image img,.wardrobe-person-group .wardrobe-pending{width:100%;height:170px;object-fit:contain;background:#f0edf3}
+.wardrobe-details{display:grid;gap:8px;padding:10px}.wardrobe-details label{display:block;font-size:11px}.wardrobe-details textarea{display:block;width:100%;min-height:0;margin-top:4px;padding:7px;font-size:12px;resize:none;white-space:pre-wrap}
+@media(min-width:1321px){.product-frame.workbench-layout.inspector-collapsed #productInspector{display:none}}
+@media(max-width:1599px){.product-frame.workbench-layout,.product-frame.workbench-layout.inspector-collapsed{grid-template-columns:170px minmax(0,1fr)}.product-frame.workbench-layout.inspector-collapsed #productInspector{display:none}}
+@media(max-width:760px){.product-frame.workbench-layout #boards{container-type:normal}.product-frame.workbench-layout .storyboard-grid{grid-template-columns:1fr}}
+</style>
+<script>
+// Full-product prototype state. Workbench state and ReadingRelease objects stay in the existing code.
+const appStoreKey='narrapanel-web-product-ui-v1';
+const appDefault={signedIn:true,role:'operator',projects:[],trash:[],active:'nahan',route:'workbench',libraryQuery:'',libraryStatus:'全部',librarySort:'最近更新',importStep:1,importText:'',importTitle:'',rights:false,sourceVersions:[{id:1,text:'《呐喊.txt》正式小说来源'}],rewriteVersions:[{id:1,text:'改写稿待规划'}],readerReturn:'versions',adminTab:'用户与账户',taskFilter:'全部'};
+let appState=structuredClone(appDefault),appDirty=false,appNoticeTimer=0;
+try{const saved=JSON.parse(localStorage.getItem(appStoreKey)||'null');if(saved&&Array.isArray(saved.projects))appState={...appState,...saved}}catch(e){}
+if(appState.inspectorCollapsed===undefined)appState.inspectorCollapsed=innerWidth<1600;
+function appPersist(){try{localStorage.setItem(appStoreKey,JSON.stringify(appState));return true}catch(e){appNotice('演示状态保存失败；当前输入仍在页面中。');return false}}
+function appNotice(text){let el=by('productNotice');if(!el){el=document.createElement('div');el.id='productNotice';el.setAttribute('role','status');document.body.append(el)}el.textContent=text;el.hidden=false;clearTimeout(appNoticeTimer);appNoticeTimer=setTimeout(()=>el.hidden=true,4200)}
+function appProject(){return appState.projects.find(x=>x.id===appState.active)||appState.projects[0]}
+function appIsProject(route=appState.route){return ['overview','source','settings','workbench','publish','versions','exports','planned'].includes(route)}
+const appGlobalNav=[['home','首页'],['projects','作品库'],['tasks','任务中心'],['account','我的']];
+const appProjectNav=[['overview','项目概览'],['source','原文与改写'],['settings','作品设定与人物'],['workbench','分镜与画面工作台'],['publish','发布与导出']];
+const appLabels=Object.fromEntries([...appGlobalNav,...appProjectNav,['trash','回收站'],['create','新建作品'],['versions','发布版本'],['exports','导出'],['admin','权限管理'],['login','手机号登录'],['planned','M2 规划']]);
+const appFrame=document.createElement('div');appFrame.id='productFrame';appFrame.className='product-frame';appFrame.innerHTML='<aside class="product-side" id="productSide"></aside><div class="product-area"><div class="product-top" id="productTop"></div><div class="product-content" id="productContent"></div></div>';
+document.body.insertBefore(appFrame,document.body.firstChild);by('productContent').append(workbench,webScreen);appFrame.insertAdjacentHTML('beforeend','<aside class="app-side-panel" id="productInspector" hidden></aside>');document.querySelector('body>header').hidden=true;document.querySelector('body>.web-nav').hidden=true;
+function appLabelMaterials(){const materials=by('materials');if(materials&&!materials.querySelector('.app-demo-label'))materials.querySelector('.page-head')?.insertAdjacentHTML('afterend','<p class="muted app-demo-label">人物、服装、场景与道具缩略图为原型示意素材；正文六张图为阶段 0 既有验证素材。</p>')}
+function appInspector(){
+ const panel=by('productInspector');if(!panel)return;panel.hidden=appState.route!=='workbench'||!!appState.inspectorCollapsed;if(panel.hidden)return;
+ const index=Math.max(0,Math.min(pages.length-1,appState.selectedPanel||0)),p=pages[index],status=p?storyboardPanelState(p):null;
+ panel.innerHTML='<h2>当前画格属性</h2><label>选中画格<select aria-label="选中画格" onchange="appSelectPanel(+this.value)">'+pages.map((item,i)=>'<option value="'+i+'" '+(i===index?'selected':'')+'>画格 '+String(i+1).padStart(2,'0')+' · '+esc(item.title)+'</option>').join('')+'</select></label>'+(p?'<p><span class="app-pill">'+status.label+'</span></p><p>无字图 '+p.cells.length+' 张 · 文字层 '+p.cells.reduce((n,c)=>n+(c.bubbles?.length||0),0)+' 个</p><p class="muted">当前显示和操作仅作用于选中画格。</p><div class="actions">'+appButton('编辑当前画格','editPage('+index+')')+appButton('图片候选与历史','manageComicImages('+index+')')+appButton('预览当前画格','preview('+index+')')+'</div>':'<p>暂无画格。</p>')
+}
+function appSelectPanel(i){appState.selectedPanel=i;appPersist();appInspector()}
+function appToggleInspector(){appState.inspectorCollapsed=!appState.inspectorCollapsed;appPersist();appFrame.classList.toggle('inspector-collapsed',appState.inspectorCollapsed);appTop();appInspector()}
+function appTop(){const route=appState.route,p=appProject(),project=appIsProject(route);by('productTop').innerHTML='<strong>叙漫</strong><span class="product-breadcrumb">'+(project?'<a href="#projects" onclick="appGo(\'projects\');return false">作品库</a> / '+esc(p?.name||'项目')+' / ':'产品 / ')+esc(appLabels[route]||route)+'</span><span class="top-spacer"></span>'+(route==='workbench'?'<button onclick="appToggleInspector()" aria-expanded="'+(!appState.inspectorCollapsed)+'" aria-controls="productInspector">'+(appState.inspectorCollapsed?'显示画格属性':'收起画格属性')+'</button><button onclick="settings()">作品设定</button><button onclick="publishCheck()">发布前检查</button>':'')+'<button onclick="appGo(\'tasks\')" aria-label="通知和任务">通知</button><button onclick="appHelp()">帮助</button><button onclick="appGo(\'account\')">账户</button>'}
+function appSide(){const route=appState.route,project=appIsProject(route),items=project?appProjectNav:appGlobalNav;by('productSide').innerHTML='<div class="product-logo">叙漫</div>'+(project?'<button class="back-link" onclick="appGo(\'projects\')">← 返回作品库</button><h3>《'+esc(appProject()?.name||'项目')+'》</h3>':'<h3>产品导航</h3>')+items.map(([id,label])=>'<button aria-current="'+(route===id||id==='publish'&&['versions','exports'].includes(route)?'page':'false')+'" onclick="appGo(\''+id+'\')">'+label+'</button>').join('')+(project?'<h3>发布</h3><button onclick="appGo(\'versions\')">已发布版本</button><button onclick="appGo(\'exports\')">导出成果</button><h3>后续规划</h3><button class="planned" onclick="appGo(\'planned\')">素材库等 · M2</button>':'<h3>更多</h3><button onclick="appGo(\'trash\')">回收站</button>'+(appState.role==='operator'?'<button onclick="appGo(\'admin\')">权限管理</button>':''))}
+function appRender(){
+ const route=appState.route;
+ appFrame.classList.toggle('workbench-layout',route==='workbench');appFrame.classList.toggle('inspector-collapsed',!!appState.inspectorCollapsed);
+ workbench.hidden=route!=='workbench';webScreen.hidden=route==='workbench';
+ appSide();appTop();appInspector();appLabelMaterials();if(route!=='workbench')webRender();
+ document.title='叙漫｜'+(appLabels[route]||route)
+}
+function appGuard(next){if(editor){const was=editor;closeEditor(false);if(editor===was)return false}if(formSave&&formData()!==formInitial){return guardNavigation(next)}if(appDirty){dlg('未保存的编辑','<p>离开前请选择如何处理当前输入。</p>'+buttons('保存并离开','appSaveAndLeave()')+buttons('放弃修改','appDiscardAndLeave()')+buttons('继续编辑','discardDialog()'));appPending=next;return false}next();return true}
+let appPending=null;
+function appSaveAndLeave(){if(!appSaveCurrent())return;appDirty=false;discardDialog();const next=appPending;appPending=null;next?.()}
+function appDiscardAndLeave(){appDirty=false;discardDialog();const next=appPending;appPending=null;next?.()}
+function appGo(route){if(!appState.signedIn&&!['home','login'].includes(route))route='login';if(route==='admin'&&appState.role!=='operator'){route='forbidden'}const dest=route;appGuard(()=>{appState.route=dest;appPersist();appRender();window.scrollTo(0,0)})}
+webGo=appGo;webNav=function(){};
+function appHelp(){dlg('使用帮助','<p>从作品库打开项目，在项目导航中依次处理原文、设定、分镜和发布。工作台内可选中画格编辑、查看图片历史与文字层。</p><p>这是模拟交互原型；图片任务、导出文件、短信和运营数据不连接服务端。</p>')}
+function appButton(text,action,kind=''){return '<button class="'+kind+'" onclick="'+action+'">'+text+'</button>'}
+function appSection(title,body,sub=''){return '<h1>'+title+'</h1>'+(sub?'<p class="muted">'+sub+'</p>':'')+body}
+function appHome(){return '<section class="app-hero"><span class="eyebrow">当前唯一正式作品</span><h1>《呐喊》完整小说工作台</h1><p>2 项前置内容 · 14 个正文产品章节。</p>'+appButton('进入《呐喊》工作台',"appOpen('nahan','workbench')",'primary')+appButton('打开作品库',"appGo('projects')")+'</section><div class="web-cards"><article class="web-card"><h2>剧情与素材</h2><p>章节切换同步更新剧情事件、人物、造型、场景和道具。</p>'+appButton('查看章节',"appOpen('nahan','workbench')")+'</article><article class="web-card"><h2>分镜创作</h2><p>复用已验收的分镜页、画格编辑、预览及发布交互。</p>'+appButton('进入工作台',"appOpen('nahan','workbench')")+'</article></div>'}
+function appNewWorkbench(project){
+ const paragraphs=(project.source||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
+ const fragments=paragraphs.length?paragraphs:Array.from({length:4},(_,i)=>(project.source||'').slice(i*150,(i+1)*150)||'待规划内容');
+ const planned=Array.from({length:4},(_,i)=>({id:100+i,title:'画格 '+String(i+1).padStart(2,'0'),chapter:0,boundLooks:[],cells:[{id:100+i,title:fragments[i%fragments.length].slice(0,20)||'待规划画面',desc:fragments[i%fragments.length].slice(0,100)||'待补充分镜描述',look:0,asset:0,status:'待生成',image:'',versions:[],bubbles:[]}]}));
+ return {pages:planned,people:[{name:'待命名人物',gender:'其他',bio:'请根据原文完善人物基础设定',desc:'',ref:paint('person',0),views:[0,1,2].map(v=>paint('person',0,v))}],looks:[{name:'默认造型',owner:0,ready:false,ref:'',views:[0,1,2].map(v=>paint('look',0,v)),intro:'',desc:''}],assets:[{name:'待设定场景',bio:'请根据原文完善场景',ref:paint('scene',0)}],config:{...config,world:'请填写作品世界设定'},settingVersion:1,releases:[],cover:{title:project.name,subtitle:'漫画改编',enabled:true}}
+}
+function appLoadWorkbench(project){
+ const state=project.workbenchState||(project.id==='nahan'?snapshot():appNewWorkbench(project));
+ pages=structuredClone(state.pages);people.splice(0,people.length,...structuredClone(state.people));looks.splice(0,looks.length,...structuredClone(state.looks));assets.splice(0,assets.length,...structuredClone(state.assets));Object.assign(config,structuredClone(state.config));settingVersion=state.settingVersion;releases=structuredClone(state.releases);cover=structuredClone(state.cover);refresh()
+}
+const appBasePersist=persist;
+persist=function(){const project=appProject();if(!project)return appBasePersist();project.workbenchState=snapshot();return appPersist()};
+function appOpen(id,route='overview'){
+ const target=appState.projects.find(x=>x.id===id);if(!target)return appNotice('项目不存在或已在回收站');
+ const current=appState.projects.find(x=>x.id===appState.active);
+ if(current&&appIsProject(appState.route)){current.sourceVersions=structuredClone(appState.sourceVersions);current.rewriteVersions=structuredClone(appState.rewriteVersions);current.workbenchState=snapshot()}
+ appState.active=id;
+ appState.sourceVersions=structuredClone(target.sourceVersions||[{id:1,text:target.source||appDefault.sourceVersions[0].text}]);
+ appState.rewriteVersions=structuredClone(target.rewriteVersions||[{id:1,text:appDefault.rewriteVersions[0].text}]);
+ appLoadWorkbench(target);appPersist();appGo(route)
+}
+function appProjects(){const projects=appState.projects.filter(p=>!appState.libraryStatus||appState.libraryStatus==='全部'||p.status===appState.libraryStatus);return appSection('作品库','<div class="app-toolbar"><input aria-label="搜索作品" placeholder="搜索作品" value="'+esc(appState.libraryQuery||'')+'" oninput="appState.libraryQuery=this.value;appPersist();appRender()"><select aria-label="作品状态" onchange="appState.libraryStatus=this.value;appPersist();appRender()"><option>全部</option><option>创作中</option><option>草稿</option><option>已发布</option></select>'+appButton('新建作品','appGo(\'create\')','primary')+'</div><div class="web-cards">'+projects.filter(p=>(p.name+' '+(p.source||'')).includes(appState.libraryQuery||'')).map(p=>'<article class="web-card"><span class="app-pill">'+esc(p.status)+'</span><h2>《'+esc(p.name)+'》</h2><p>'+esc(p.created||'作品项目')+'</p>'+appButton('打开项目','appOpen(\''+p.id+'\')','primary')+appButton('复制','appCopy(\''+p.id+'\')')+appButton('移入回收站','appTrash(\''+p.id+'\')','danger')+'</article>').join('')+'</div>','查看作品并进入各自独立工作区。')}
+function appCopy(id){const p=appState.projects.find(x=>x.id===id);if(!p)return;const copy={...p,id:'p'+Date.now(),name:p.name+' · 副本',status:'草稿',created:'复制于本次演示'};appState.projects.push(copy);appPersist();appRender();appNotice('已复制作品为草稿')}
+function appTrash(id){const p=appState.projects.find(x=>x.id===id);if(!p)return;dlg('移入回收站','<p>《'+esc(p.name)+'》会从作品库移除，可在回收站恢复。</p>'+appButton('取消','discardDialog()')+appButton('确认移入','appConfirmTrash(\''+id+'\')','danger'))}
+function appConfirmTrash(id){const index=appState.projects.findIndex(x=>x.id===id);if(index<0)return;appState.trash.push(appState.projects.splice(index,1)[0]);appPersist();discardDialog();appRender();appNotice('已移入回收站')}
+function appTrashPage(){return appSection('回收站',appState.trash.length?'<div class="web-card">'+appState.trash.map(p=>'<div class="app-row"><div><b>'+esc(p.name)+'</b><br><small>原项目数据仍可恢复</small></div><div>'+appButton('恢复','appRestore(\''+p.id+'\')')+appButton('永久删除','appPermanent(\''+p.id+'\')','danger')+'</div></div>').join('')+'</div>':'<div class="app-empty">回收站为空。移入的作品会在这里出现。</div>','恢复保留同一项目及其模拟数据。')}
+function appRestore(id){const i=appState.trash.findIndex(x=>x.id===id);if(i<0)return;appState.projects.push(appState.trash.splice(i,1)[0]);appPersist();appRender();appNotice('作品已恢复')}
+function appPermanent(id){const p=appState.trash.find(x=>x.id===id);dlg('永久删除作品','<p>将永久删除《'+esc(p?.name||'作品')+'》的模拟项目记录，此操作不可恢复。</p>'+appButton('取消','discardDialog()')+appButton('永久删除','appConfirmPermanent(\''+id+'\')','danger'))}
+function appConfirmPermanent(id){appState.trash=appState.trash.filter(x=>x.id!==id);appPersist();discardDialog();appRender();appNotice('作品已永久删除')}
+function appCreate(){return appSection('新建作品 / TXT 导入','<div class="app-stage"><span>1 输入内容</span><span>2 检查章节</span><span>3 确认全书规划</span></div><div class="web-card"><label>作品名称<input id="appImportTitle" value="'+esc(appState.importTitle)+'" oninput="appState.importTitle=this.value;appPersist()"></label><label>粘贴原文或选择 TXT<textarea id="appImportText" oninput="appState.importText=this.value;appPersist();by(\'appImportCount\').textContent=this.value.length+\' 字\'">'+esc(appState.importText)+'</textarea></label><p id="appImportCount">'+appState.importText.length+' 字</p><label>选择 TXT 文件<input type="file" accept=".txt,text/plain" onchange="appImportFile(this)"></label><label><input type="checkbox" style="width:auto" '+(appState.rights?'checked':'')+' onchange="appState.rights=this.checked;appPersist()"> 我确认有权使用此内容</label><div class="actions">'+appButton('保存草稿','appSaveImportedDraft()')+appButton('检查章节','appCheckImport()','primary')+'</div></div>','500–999 字可保存草稿；完整 TXT 经章节检查与全书规划后进入创作。')}
+function appImportFile(input){const file=input.files?.[0];if(!file)return;if(!/\.txt$/i.test(file.name)){appNotice('请选择 .txt 文件');return}file.text().then(text=>{appState.importText=text;appState.importTitle||=file.name.replace(/\.txt$/i,'');appPersist();appRender();appNotice('TXT 已载入，请检查编码与内容')}).catch(()=>appNotice('文件读取失败，请重选'))}
+function appSaveImportedDraft(){const name=appState.importTitle.trim(),text=appState.importText;if(!name||!text.trim()){appNotice('请填写作品名和原文');return false}let p=appState.projects.find(x=>x.id===appState.importProject);if(!p){p={id:'p'+Date.now(),name,status:'草稿',source:text,created:'本次导入'};appState.projects.push(p);appState.importProject=p.id}else Object.assign(p,{name,source:text});p.sourceVersions||=[{id:1,text}];p.rewriteVersions||=[{id:1,text:''}];p.workbenchState||=appNewWorkbench(p);appState.active=p.id;appLoadWorkbench(p);appState.sourceVersions=structuredClone(p.sourceVersions);appState.rewriteVersions=structuredClone(p.rewriteVersions);appPersist();appNotice('草稿已保存');return true}
+function appCheckImport(){if(!appSaveImportedDraft())return;if(!appState.rights){appNotice('请先确认内容使用权');return}if(appState.importText.length<1000){appNotice('已保存草稿；不足 1,000 字，不能进入首轮生成');return}appState.importStep=2;appPersist();appGo('chapterCheck')}
+function appChapterCheck(){const matches=[...appState.importText.matchAll(/^(?:第[一二三四五六七八九十百千\d]+章|Chapter\s+\d+)[^\n]*/gmi)].map(m=>m[0]);return appSection('章节检查','<div class="web-card"><p>全文 '+appState.importText.length+' 字 · 检测到 '+matches.length+' 个章节标题</p>'+(matches.length?matches.map((m,i)=>'<div class="app-row"><b>第 '+(i+1)+' 章</b><span>'+esc(m)+'</span></div>').join(''):'<div class="app-note">未识别章节标题。可按单章继续；正式产品应允许人工修正。</div>')+'<div class="actions">'+appButton('返回修改','appGo(\'create\')')+appButton('确认分章并规划全书','appConfirmPlan()','primary')+'</div></div>','检查导入内容后再进入全书规划。')}
+function appConfirmPlan(){appState.importStep=3;appState.projects.find(x=>x.id===appState.active).status='创作中';appPersist();appGo('overview');appNotice('全书规划已建立；图片任务仍需单独确认范围与成本')}
+function appOverview(){const p=appProject();return appSection('项目概览','<div class="web-cards"><article class="web-card"><span class="app-pill">'+esc(p.status)+'</span><h2>《'+esc(p.name)+'》</h2><p>从原文版本、作品设定到分镜页，按项目上下文继续创作。</p>'+appButton('编辑原文与改写','appGo(\'source\')')+appButton('进入分镜工作台','appGo(\'workbench\')','primary')+'</article><article class="web-card"><h2>创作进度</h2><p>原文 '+appState.sourceVersions.length+' 个版本 · '+pages.length+' 个画格 · '+all().filter(c=>c.image).length+' 张已采用图片</p><p>发布阅读版本 '+releases.length+' 个；工作区修改不会覆盖旧版本。</p>'+appButton('发布检查','appGo(\'publish\')')+'</article><article class="web-card"><h2>下一步</h2><p>全书分镜规划和生成范围按批次确认。首轮图片任务前展示额度与成本。</p>'+appButton('查看工作台','appGo(\'workbench\')')+'</article></div>','项目导航在左侧；返回作品库会保留筛选条件。')}
+function appSource(){if(appProject()?.id==='nahan')return appSection('原文与改写','<div class="web-card"><h2>正式小说来源</h2><p>'+esc(shoutNovel.source)+'</p><p>SHA-256：'+shoutNovel.sha256+' · 206711 bytes · 78467 字符 · 2967 行</p><p>此处保留原文文件引用与章节映射；完整 TXT 不复制为可编辑改写稿，避免形成与正式来源不一致的副本。</p>'+appButton('回到分镜工作台','appGo(\'workbench\')','primary')+'</div>','原文结构：文件框架、简介、自序及 14 篇正文均按原顺序对应；篇目内章节层级见章节解析。');return appSection('原文与改写','<div class="app-toolbar">'+appButton('新建原文版本','appNewSource()')+appButton('查看版本历史','appSourceHistory()')+'<span class="app-pill" id="appSaveState">已保存</span></div><div class="app-editor"><article class="web-card"><h2>原文 V'+appState.sourceVersions.at(-1).id+'</h2><textarea id="appSourceText" oninput="appMarkDirty()">'+esc(appState.sourceVersions.at(-1).text)+'</textarea><div class="actions">'+appButton('保存原文新版本','appSaveSource()','primary')+'</div></article><article class="web-card"><h2>改写稿 V'+appState.rewriteVersions.at(-1).id+'</h2><textarea id="appRewriteText" oninput="appMarkDirty()">'+esc(appState.rewriteVersions.at(-1).text)+'</textarea><div class="actions">'+appButton('保存改写新版本','appSaveRewrite()','primary')+'</div></article></div><div class="app-note">原文修订会影响下游规划；保存新版本后需检查受影响画格。已发布阅读版本保持不变。</div>','左右对照，分别保存原文与改写版本。')}
+function appMarkDirty(){appDirty=true;if(by('appSaveState'))by('appSaveState').textContent='未保存'}
+function appSaveCurrent(){if(appState.route==='source'){const source=by('appSourceText')?.value,rewrite=by('appRewriteText')?.value;if(source!=null&&source!==appState.sourceVersions.at(-1).text)appState.sourceVersions.push({id:appState.sourceVersions.at(-1).id+1,text:source});if(rewrite!=null&&rewrite!==appState.rewriteVersions.at(-1).text)appState.rewriteVersions.push({id:appState.rewriteVersions.at(-1).id+1,text:rewrite});const p=appProject();if(p){p.sourceVersions=structuredClone(appState.sourceVersions);p.rewriteVersions=structuredClone(appState.rewriteVersions)}if(!appPersist())return false;appDirty=false;appRender();return true}return appPersist()}
+function appSaveSource(){const text=by('appSourceText').value;if(!text.trim())return appNotice('原文不能为空');if(text===appState.sourceVersions.at(-1).text)return appNotice('原文没有变化');dlg('保存原文新版本','<p>下游改写、分镜与画面可能需要重新检查。旧发布版本保持不变。</p>'+appButton('取消','discardDialog()')+appButton('确认保存','appConfirmSource()','primary'))}
+function appConfirmSource(){appState.sourceVersions.push({id:appState.sourceVersions.at(-1).id+1,text:by('appSourceText').value});appDirty=false;appProject().sourceVersions=structuredClone(appState.sourceVersions);appPersist();discardDialog();appRender();appNotice('原文新版本已保存')}
+function appSaveRewrite(){const text=by('appRewriteText').value;if(!text.trim())return appNotice('改写稿不能为空');appState.rewriteVersions.push({id:appState.rewriteVersions.at(-1).id+1,text});appDirty=false;appProject().rewriteVersions=structuredClone(appState.rewriteVersions);appPersist();appRender();appNotice('改写新版本已保存')}
+function appNewSource(){appNotice('直接编辑左侧原文并保存，即建立新版本')}
+function appSourceHistory(){dlg('原文与改写版本','<h3>原文</h3>'+appState.sourceVersions.map(v=>'<p>V'+v.id+' · '+esc(v.text.slice(0,90))+' '+appButton('恢复为新版本','appRestoreSource('+v.id+')')+'</p>').join('')+'<h3>改写稿</h3>'+appState.rewriteVersions.map(v=>'<p>V'+v.id+' · '+esc(v.text.slice(0,90))+' '+appButton('恢复为新版本','appRestoreRewrite('+v.id+')')+'</p>').join(''))}
+function appRestoreSource(id){const v=appState.sourceVersions.find(x=>x.id===id);appState.sourceVersions.push({id:appState.sourceVersions.at(-1).id+1,text:v.text});appProject().sourceVersions=structuredClone(appState.sourceVersions);appPersist();discardDialog();appRender();appNotice('已恢复为新的原文版本')}
+function appRestoreRewrite(id){const v=appState.rewriteVersions.find(x=>x.id===id);appState.rewriteVersions.push({id:appState.rewriteVersions.at(-1).id+1,text:v.text});appProject().rewriteVersions=structuredClone(appState.rewriteVersions);appPersist();discardDialog();appRender();appNotice('已恢复为新的改写版本')}
+function appSettings(){return appSection('作品设定与人物','<div class="web-cards"><article class="web-card"><h2>整部漫画设定</h2><p>画风：'+esc(config.style)+' · 比例：'+esc(config.ratio)+' · 设定 V'+settingVersion+'</p><p>世界设定：'+esc(config.world)+'</p>'+appButton('编辑整部设定','settings()','primary')+'</article><article class="web-card"><h2>人物基础设定</h2><p>全部识别人物均可查看；每个连续单元保留一名一致性锚点。</p>'+people.map((p,i)=>'<div class="app-row"><div><b>'+esc(p.name)+'</b><br><small>'+esc(p.gender+' · '+p.bio)+'</small></div>'+appButton('编辑','person('+i+')')+'</div>').join('')+'</article><article class="web-card"><h2>场景与道具引用</h2><p>当前画格的引用可在工作台检查。</p>'+appButton('查看素材','appGo(\'workbench\');jump(\'materials\')')+'<p class="muted">完整素材库和受控全局替换归 M2。</p></article></div>','设定变化的影响范围由现有工作台交互确认。')}
+function appPublish(){return appSection('发布与导出','<div class="web-cards"><article class="web-card"><h2>发布前检查</h2><p>检查缺图、未采用图片、文字边界、封面与 AIGC 标识。</p>'+appButton('打开检查','publishCheck()','primary')+appButton('整页预览','storyboardPreview()')+'</article><article class="web-card"><h2>发布版本</h2><p>当前 '+releases.length+' 个不可变阅读版本。</p>'+appButton('查看版本列表','appGo(\'versions\')')+'</article><article class="web-card"><h2>成果导出</h2><p>从所选已发布版本导出编号图片 ZIP 或 Webtoon 长图。</p>'+appButton('选择导出版本','appGo(\'exports\')')+'</article></div>','显式发布才会创建新的阅读快照。')}
+function appVersions(){return appSection('已发布版本',releases.length?'<div class="web-card">'+releases.map((r,i)=>'<div class="app-row"><div><b>'+esc(r.id)+'</b><br><small>设定 V'+r.settingVersion+' · '+readReleasePages(r).length+' 张分镜页 · '+esc(r.date?.slice(0,10)||'演示版本')+'</small></div><div>'+appButton('继续阅读','appRead('+i+')','primary')+appButton('导出','appGo(\'exports\')')+'</div></div>').join('')+'</div>':'<div class="app-empty">尚无已发布版本。完成检查并显式发布后会出现在这里。</div>','阅读版本与工作区内容隔离。')}
+function appRead(i){appState.readerReturn=appState.route;appPersist();readRelease(i)}
+const appCloseReaderBase=closePublishedReader;closePublishedReader=function(){appCloseReaderBase();if(appState.route!==appState.readerReturn){appState.route=appState.readerReturn;appPersist();appRender()}};
+function appExports(){return appSection('导出成果','<div class="web-card"><label>已发布版本<select id="appExportRelease">'+releases.map((r,i)=>'<option value="'+i+'">'+esc(r.id)+'</option>').join('')+'</select></label><div class="actions">'+appButton('编号图片 ZIP','appExport(\'编号图片 ZIP\')','primary')+appButton('Webtoon 长图','appExport(\'Webtoon 长图\')')+'</div><p id="appExportStatus" role="status"></p></div><div class="app-note">结构化 ZIP 与分享链接为 M2 规划能力。</div>','导出只读取所选已发布版本。')}
+function appExport(type){const r=releases[+by('appExportRelease')?.value];by('appExportStatus').textContent=r?'已选择 '+r.id+' · '+type+'。原型已完成版本和格式选择；文件封装需要生产服务。':'无发布版本，无法导出。'}
+function appTasks(){
+ const statuses=['全部','失败','待采用新图','已生成'];
+ const rows=all().filter(c=>appState.taskFilter==='全部'||c.status===appState.taskFilter);
+ const toolbar='<div class="app-toolbar"><select aria-label="任务状态" onchange="appState.taskFilter=this.value;appPersist();appRender()">'+statuses.map(s=>'<option '+(s===appState.taskFilter?'selected':'')+'>'+s+'</option>').join('')+'</select>'+appButton('查看项目工作台',"appOpen('nahan','workbench')")+'</div>';
+ const list=rows.length?'<div class="web-card">'+rows.map(c=>{
+  const action="appOpen('nahan','workbench');"+(c.status==='失败'?'run(['+c.id+'])':'edit('+c.id+')');
+  return '<div class="app-row"><div><b>画格 '+c.id+' · '+esc(c.title)+'</b><br><small>'+esc(c.status)+'</small></div>'+appButton(c.status==='失败'?'单格重试':'查看画格',action)+'</div>';
+ }).join('')+'</div>':'<div class="app-empty">当前筛选下没有任务。切换状态可查看其他任务。</div>';
+ return appSection('任务中心',toolbar+list,'显示图片任务、候选与失败恢复的模拟状态。');
+}
+function appAccount(){return appSection('我的','<div class="web-cards"><article class="web-card"><h2>账户与隐私</h2><p>手机号账户 · '+(appState.role==='operator'?'运营演示权限':'普通用户权限')+'</p>'+appButton('隐私说明','appInfo(\'隐私与数据处理\')')+appButton('AI 服务公示','appInfo(\'AI 服务公示\')')+appButton('切换演示权限','appRole()')+'</article><article class="web-card"><h2>反馈与数据</h2>'+appButton('投诉反馈','webComplaint()')+appButton('回收站','appGo(\'trash\')')+appButton('清理演示阅读进度','appClearProgress()')+appButton('注销说明','webDeleteAccount()')+'</article><article class="web-card"><h2>登录状态</h2><p>原型使用本机模拟登录。</p>'+appButton('退出登录','appSignOut()')+'</article></div>','账户、隐私、投诉和数据管理入口。')}
+function appInfo(topic){dlg(topic,'<p>本原型展示该信息在产品内的入口与阅读方式。正式政策文本、模型供应商、备案/上线编号及商用授权信息以实际上线配置为准。</p>'+appButton('关闭','discardDialog()'))}
+function appRole(){appState.role=appState.role==='operator'?'member':'operator';appPersist();appRender();appNotice('演示权限已切换')}
+function appClearProgress(){dlg('清理阅读进度','<p>仅清理本机原型保存的阅读位置，不修改发布版本。</p>'+appButton('取消','discardDialog()')+appButton('确认清理','appConfirmClear()','danger'))}
+function appConfirmClear(){readerProgress={};try{localStorage.removeItem(readerProgressKey)}catch(e){}discardDialog();appNotice('本机阅读进度已清理')}
+function appSignOut(){appState.signedIn=false;appState.route='login';appPersist();appRender()}
+function appLogin(){return '<div class="app-login web-card"><h1>手机号登录</h1><p>使用同一账户管理云端项目和已发布阅读版本。</p><label>手机号<input id="appPhone" inputmode="tel" placeholder="11 位手机号"></label><label>验证码<input id="appCode" inputmode="numeric" placeholder="6 位验证码"></label><div class="actions">'+appButton('发送模拟验证码','appSendCode()')+appButton('登录','appConfirmLogin()','primary')+'</div><p id="appLoginStatus" role="status"></p></div>'}
+function appSendCode(){const phone=by('appPhone').value;by('appLoginStatus').textContent=/^1\d{10}$/.test(phone)?'模拟验证码已生成：123456':'请输入有效的 11 位手机号'}
+function appConfirmLogin(){if(!/^1\d{10}$/.test(by('appPhone').value)||by('appCode').value!=='123456'){by('appLoginStatus').textContent='手机号或模拟验证码不正确';return}appState.signedIn=true;appState.route='projects';appPersist();appRender()}
+const appAdminTabs=['用户与账户','任务与异常','模型与供应商','公开配置','投诉处理','审计记录'];
+function appAdmin(){if(appState.role!=='operator')return appForbidden();const tab=appState.adminTab;return appSection('权限管理','<div class="app-toolbar">'+appAdminTabs.map(t=>appButton(t,'appAdminTab(\''+t+'\')',t===tab?'primary':'' )).join('')+'</div><div class="web-card"><h2>'+esc(tab)+'</h2>'+appAdminBody(tab)+'</div>','与创作产品共用外框；仅有对应权限的账户可访问。')}
+function appAdminTab(tab){appState.adminTab=tab;appPersist();appRender()}
+function appAdminBody(tab){if(tab==='模型与供应商')return '<div class="app-note">原型没有连接生产配置；因此不显示虚构的生效供应商、备案/上线编号或授权结论。密钥与完整凭据不进入前端。</div><table class="app-table"><tr><th>供应商</th><th>模型</th><th>备案/上线编号</th><th>商用授权</th><th>更新时间</th></tr><tr><td colspan="5">暂无已接入的生产配置</td></tr></table>';if(tab==='审计记录')return '<p>原型维护操作记录</p><div id="appAuditList">'+(appState.audit||[]).map(a=>'<div class="app-row">'+esc(a)+'</div>').join('')+'</div>';if(tab==='公开配置')return '<p>仅演示公开说明的维护入口，不提供密钥编辑。</p><label>公开说明<textarea id="appPublicNotice">'+esc(appState.publicNotice||'服务信息以上线公示为准。')+'</textarea></label>'+appButton('保存公开说明','appSavePublicNotice()','primary');return '<p>模拟列表与详情。实际用户、任务或投诉数据由受权服务提供。</p><div class="app-row"><b>'+esc(tab)+' · 演示记录</b>'+appButton('查看详情','webAdminDetail(\''+tab+'\')')+'</div>'}
+function appSavePublicNotice(){appState.publicNotice=by('appPublicNotice').value;appState.audit||=[];appState.audit.unshift('更新公开说明 · '+new Date().toLocaleString('zh-CN'));appPersist();appRender();appNotice('公开说明已保存并记录模拟审计')}
+function appForbidden(){return appSection('403 · 无权访问','<div class="app-empty">当前账户没有权限访问管理区。'+appButton('返回我的','appGo(\'account\')')+'</div>')}
+function appPlanned(){return appSection('M2 规划入口','<div class="web-cards">'+['素材库与引用','受控全局替换','高级章节编排','依赖范围重绘','剧情引子','多版本图片比较','结构化 ZIP','分享链接'].map(x=>'<article class="web-card"><span class="app-pill">M2 · 尚未交付</span><h2>'+x+'</h2><p>保留产品位置；当前原型不模拟为 M1 已实现能力。</p></article>').join('')+'</div>','这些入口仅说明后续阶段的信息架构。')}
+webRender=function(){const route=appState.route;webScreen.innerHTML=route==='home'?appHome():route==='projects'?appProjects():route==='trash'?appTrashPage():route==='create'?appCreate():route==='chapterCheck'?appChapterCheck():route==='overview'?appOverview():route==='source'?appSource():route==='settings'?appSettings():route==='publish'?appPublish():route==='versions'?appVersions():route==='exports'?appExports():route==='tasks'?appTasks():route==='account'?appAccount():route==='login'?appLogin():route==='admin'?appAdmin():route==='forbidden'?appForbidden():route==='planned'?appPlanned():'<div class="app-empty">页面不可用 '+appButton('返回首页','appGo(\'home\')')+'</div>'};
+const appRefreshBase=refresh;refresh=function(){
+ appRefreshBase();
+ appLabelMaterials();
+ const project=appProject();
+ if(project){
+  const trace=by('materialTrace');if(trace)trace.innerHTML='<strong>《'+esc(project.name)+'》｜模拟全书规划</strong><p>当前画格根据导入文本建立，图片任务和发布均为本机模拟；已发布版本独立保留。</p>';
+  by('counts').textContent=pages.length+' 个已规划画格 · '+all().filter(c=>c.image).length+' 张已采用图片';
+  by('pages').innerHTML=storyboardSheetMarkup(pages,1,project.name+' · 第一章');
+ }
+ if(appState.route!=='workbench')webRender();appTop();appInspector();if(appState.route==='workbench'){const d=by('looks'),opened=d?.open;if(d){d.outerHTML=wardrobe(opened);const next=by('looks');if(next)next.open=opened}}
+};
+const appReleaseListBase=releaseList;releaseList=function(){appGo('versions')};
+const appPublishBase=publishRelease;publishRelease=function(){const before=releases.length;appPublishBase();if(releases.length>before){appState.projects.find(p=>p.id===appState.active).status='已发布';appPersist();appRender();appNotice('已创建新的不可变阅读版本')}};
+window.addEventListener('hashchange',()=>{const route=location.hash.slice(1);if(appLabels[route])appGo(route)});
+if(!appState.signedIn&&appState.route!=='home')appState.route='login';
+if(appProject())appLoadWorkbench(appProject());else appState.route='home';
+if(appState.route==='workbench')appState.route='home';appRender();
+
+// Transactional appearance editing: drafts never enter the persisted collection
+// until the explicit save succeeds.
+let activeLookDraft=null,activeLookTarget=null;
+const priorDiscardDialog=discardDialog;
+discardDialog=function(){activeLookDraft=null;activeLookTarget=null;pendingNavigation=null;priorDiscardDialog()};
+function lookViewEditor(l){const views=Array.isArray(l.views)?l.views:[];return '<div class="views">'+['正面','侧面','背面'].map((label,v)=>'<figure class="view-upload"><span class="person-image">'+(views[v]?'<img id="view'+v+'" src="'+esc(views[v])+'" alt="'+label+'参考图">':'<span class="wardrobe-pending">'+label+'参考图待补充</span>')+'</span><figcaption>'+label+'</figcaption><input aria-label="上传'+label+'参考图" type="file" accept="image/*" onchange="loadImage(this,url=>setReference(\'look\',-1,'+v+',url))"></figure>').join('')+'</div>'}
+function lookEditor(i,draft){activeLookTarget=i==null?null:i;activeLookDraft=structuredClone(draft||looks[i]);const l=activeLookDraft;const owner=l.owner;dlg(esc(people[owner].name)+' · '+esc(l.name),'<p>继承人物身份：'+esc(people[owner].name)+'。每套造型可有零个或多个参考视角。</p>'+lookViewEditor(l)+field('造型名称','name',l.name)+field('适用剧情 / 介绍','lookIntro',l.intro||'')+field('衣服 / 发型 / 配饰描述','lookDesc',l.desc||'')+'<p class="muted" data-reference-status role="status"></p><div class="actions modal-actions">'+buttons('保存造型','saveLook(-1)')+buttons('生成新候选','stageLookCandidate()')+buttons('放弃保存','modal.close()')+'</div>');trackForm(()=>saveLook(-1))}
+look=function(i){lookEditor(i)};
+addLook=function(owner){const draft={name:'新造型',owner,ready:false,ref:'',views:[],intro:'',desc:''};jump('looks');lookEditor(null,draft)};
+cloneAppearance=function(i){const draft=structuredClone(looks[i]);draft.name+=' · 副本';draft.ready=false;draft.ref='';draft.views=[];delete draft.candidate;jump('looks');lookEditor(null,draft)};
+setReference=function(type,i,v,url){if(type==='look'&&activeLookDraft){activeLookDraft.views=activeLookDraft.views||[];activeLookDraft.views[v]=url;if(v===0){activeLookDraft.ref=url;activeLookDraft.ready=true}}const target=by('view'+v);if(target){target.src=url;target.closest('figure')?.querySelector('.wardrobe-pending')?.remove()}const status=modal.querySelector('[data-reference-status]');if(status)status.textContent='参考图已载入为未保存草稿；点击保存后才写入造型。'};
+function stageLookCandidate(){if(!activeLookDraft)return;const seed=Math.max(0,activeLookTarget||0)+Date.now()%97;activeLookDraft.views=[0,1,2].map(v=>paint('look',seed,v));activeLookDraft.ref=activeLookDraft.views[0];activeLookDraft.ready=true;activeLookDraft.views.forEach((src,v)=>{const img=by('view'+v);if(img)img.src=src;else{const fig=modal.querySelectorAll('.view-upload')[v];if(fig){const span=fig.querySelector('.wardrobe-pending');if(span)span.outerHTML='<img id="view'+v+'" src="'+esc(src)+'" alt="参考视角">'}}});const status=modal.querySelector('[data-reference-status]');if(status)status.textContent='候选已放入临时草稿，保存造型后才会提交。'}
+function restoreSnapshot(s){pages=s.pages;people.splice(0,people.length,...s.people);looks.splice(0,looks.length,...s.looks);assets.splice(0,assets.length,...s.assets);Object.assign(config,s.config);settingVersion=s.settingVersion;releases=s.releases;cover=s.cover;const project=appProject();if(project)project.workbenchState=snapshot()}
+saveLook=function(){if(!activeLookDraft)return false;const d=structuredClone(activeLookDraft);d.name=by('name').value.trim();d.intro=by('lookIntro').value;d.desc=by('lookDesc').value;d.views=[0,1,2].map(v=>by('view'+v)?.getAttribute('src')||d.views?.[v]||'');if(!d.name){modal.querySelector('[data-reference-status]').textContent='请输入造型名称后再保存。';by('name').focus();return false}d.ref=d.views.find(Boolean)||d.ref||'';d.ready=Boolean(d.ref);const before=snapshot();if(activeLookTarget==null)looks.push(d);else{d.owner=looks[activeLookTarget].owner;looks[activeLookTarget]=d;markReference('look',activeLookTarget)}if(!persist()){restoreSnapshot(before);return false}discardDialog();refresh();return true};
+saveAsset=function(i){const before=snapshot(),old=assets[i];const next={...(old||{}),type:old?.type||by('assetType')?.value||'场景',name:by('name').value.trim(),bio:by('bio').value,ref:refValue()};if(!next.name){alert('请输入素材名称');return false}assets[i]=next;all().filter(c=>c.asset===i&&c.image).forEach(c=>c.status='素材已变更 · 待重绘');if(!persist()){restoreSnapshot(before);return false}discardDialog();refresh();return true};
+savePerson=function(i){const before=snapshot(),p={...people[i],name:by('name').value.trim(),gender:by('gender').value,bio:by('bio').value,desc:by('personDesc')?.value||people[i].desc,ref:refValue()};if(!p.name){alert('请输入人物名称');return false}people[i]=p;markReference('person',i);if(!persist()){restoreSnapshot(before);return false}discardDialog();refresh();return true};
+const priorResolveLeave=resolveLeave;resolveLeave=function(choice){if(choice!=='discard')return priorResolveLeave(choice);const next=pendingNavigation;by('leaveGuard')?.remove();discardDialog();next?.()};
+modal.close=function(){if(editor)return closeEditor(false);if(formData()!==formInitial&&!confirm('放弃本次未保存修改并关闭？'))return;discardDialog()};
+modal.addEventListener('cancel',e=>{e.preventDefault();e.stopImmediatePropagation();modal.close()});
+document.head.insertAdjacentHTML('beforeend','<style>dialog.dialog{display:none}dialog.dialog[open]{display:block}dialog.dialog>.title{position:sticky;top:-24px;z-index:5;padding:4px 0 12px;background:#fff}dialog.dialog>.actions:last-child,.modal-actions{position:sticky;bottom:-24px;z-index:5;padding:12px 0 4px;background:#fff}dialog.dialog{overscroll-behavior:contain}</style>');
+
+// 《呐喊》全书内容层：独立于阶段 0《风波》F-01 工作台数据，暂不产生虚构画格/图片。
+const shoutNovel={source:'/Users/qingmou/Documents/TechFiles/personal/study-ai/narrapanel/docs/product/novel/呐喊.txt',sha256:'912f326c033f9cb29fbdf9f06ecc26d9343d8afba91aef5773e35511f587d8d7',front:[
+ {id:'intro',name:'简介',range:'原文第 12–14 行',summary:'作品集简介及对《呐喊》的说明；作为前置内容保存，不混入任一篇小说剧情。',events:['介绍作品集主题、篇目与文学意义。'],people:[],scenes:['文献说明'],props:['作品集文本']},
+ {id:'preface',name:'自序',range:'原文第 15–128 行',summary:'叙述者回顾父亲病逝、求学、日俄战争中的示众经历及转向文学的过程，说明《呐喊》的写作缘起。',events:['童年为父亲求医，父亲病逝，开始怀疑旧式医药。','赴日本求学，观看示众画面后认识到国民精神问题。','决定以文艺改变精神，筹办《新生》但计划失败。','与金心异谈“铁屋子”，开始写作并说明《呐喊》之名。'],people:['叙述者（鲁迅）','父亲','母亲','金心异','留学生与旁观者'],scenes:['家中与质铺、药店','日本学堂','东京寓所'],props:['药方与药材','示众画片','《新生》计划']}
+],chapters:[
+ {name:'狂人日记：被“吃人”秩序围困',range:'原文第 129–359 行；内部编号【一】–【十三】',eventRanges:['141–147','148–164','165–197','198–225','226–238','239–241','242–259','260–281','282–288','289–332','333–344','345–354','355–359'],summary:'狂人从邻人异样目光中生疑，逐步把历史、家族和伦理秩序理解为“吃人”，并在恐惧与自省中呼吁救救孩子。',events:['【一】旧友重见，狂人自觉受人注视，恐惧发端。','【二】赵贵翁、路人和孩子的眼神被他读作威胁，开始追问仇怨。','【三】由历史文字与身边人的处境推演出“吃人”观念。','【四】在家中受看守，与大哥对话，怀疑自己也身处吃人关系。','【五】把古书、家族言行与“吃人”联系起来。','【六】反省自己与他人是否都已习惯旧秩序。','【七】诅咒吃人者，也尝试劝阻吃人者。','【八】追问大哥“从来如此，便对么”，对话中恐惧加深。','【九】从众人反应中确认自己被孤立。','【十】发现大哥也在秩序之中，家庭压迫感达到高点。','【十一】回忆妹妹之死，把责任指向大哥及家庭。','【十二】怀疑自己也曾参与伤害妹妹，转为自责。','【十三】病愈记录收束，留下“救救孩子”的呼吁。'],people:['狂人','大哥','赵贵翁','老五','医生','母亲','妹妹','邻人和孩子'],scenes:['家宅与庭院','街巷','病中回忆'],props:['日记','古书','饭食']},
+ {name:'孔乙己：咸亨酒店里的失意读书人',range:'原文第 360–457 行',summary:'酒店伙计以旁观口吻回忆孔乙己在咸亨酒店受嘲弄、赊账、受伤并逐渐消失。',events:['“我”在酒店见识长衫主顾与短衣帮的等级区隔。','孔乙己以读书人姿态出现，因窃书、落第等遭酒客嘲笑。','孔乙己教孩子识字、分茴香豆，显露短暂善意。','中秋前后他因偷窃被打断腿，爬到酒店喝酒。','孔乙己此后不再出现，叙述者推测他大约死了。'],people:['孔乙己','酒店伙计“我”','掌柜','酒客','孩子','丁举人'],scenes:['咸亨酒店柜台','酒店门槛'],props:['长衫','酒碗','茴香豆','粉板账目']},
+ {name:'药：两家人的悲剧与坟上的花环',range:'原文第 458–662 行；内部编号【一】–【四】',eventRanges:['459–512','513–545','546–609','610–662'],summary:'华家为小栓治病与夏家承受革命者被处决后的丧痛并行，愚昧迷信和革命牺牲在茶馆、刑场与墓地交错。',events:['【一】华老栓清晨去刑场买沾人血的馒头。','【二】小栓服下人血馒头，华家将其视作治病希望。','【三】茶馆里康大叔等人谈论夏瑜，革命者的牺牲被曲解、嘲弄。','【四】小栓死后，华家与夏家母亲分别上坟；两座坟相邻，出现花环，乌鸦飞起。'],people:['华老栓','华小栓','华大妈','康大叔','夏瑜','夏瑜母亲','茶客'],scenes:['刑场','华家茶馆','华家','墓地'],props:['人血馒头','茶碗','坟上花环']},
+ {name:'明天：单四嫂子的丧子之夜',range:'原文第 663–807 行',summary:'单四嫂子独自养育宝儿，求医和邻人帮忙未能改变孩子病死的结局，丧事后她仍被贫困与孤寂困住。',events:['单四嫂子守寡纺纱，宝儿是她生活的依靠。','宝儿病重，她先求助偏方，继而请何小仙诊治。','蓝皮阿五借机纠缠，邻人谈论病情与生计。','宝儿死亡；单四嫂子哭泣，邻人筹办棺木与丧事。','天亮后屋子仍空寂，单四嫂子面对没有改变的“明天”。'],people:['单四嫂子','宝儿','蓝皮阿五','何小仙','王九妈','红鼻子老拱'],scenes:['单四嫂子家','街巷','何小仙诊所','邻里空间'],props:['纺车','药方与药物','棺木','灯火']},
+ {name:'一件小事：车夫与“我”的转变',range:'原文第 808–853 行',summary:'一次街头碰撞中，车夫主动承担并照料老妇，使原本自以为是的叙述者感到羞愧。',events:['“我”乘车穿过冬日街道，车夫与老妇发生碰撞。','“我”认为老妇无碍，催车夫继续走。','车夫停下并扶老妇去巡警分驻所。','车夫的背影使“我”感到惭愧；“我”将钱交给巡警，反省自身。'],people:['叙述者“我”','车夫','老妇','巡警'],scenes:['冬日街道','巡警分驻所'],props:['人力车','铜元']},
+ {name:'头发的故事：剪辫之后的失望',range:'原文第 854–962 行',summary:'N先生向“我”回忆剪辫、革命与个人遭遇，显出旧秩序对个体的惩罚以及变革理想的落空。',events:['N先生到“我”寓所闲谈，从辫子话题谈起。','他回忆剪辫后遭监督斥责、官费受威胁。','借革命前后人物遭际谈辫子、身份与社会压迫。','N先生拒绝把受难当作值得纪念的往事，谈话在天气与离去中收束。'],people:['N先生','叙述者“我”','N先生的家人及旧识','学校监督'],scenes:['“我”的寓所','学校与街道（回忆）'],props:['辫子','剪刀','官费与学籍']},
+ {id:'fengbo',name:'风波：辫子引起的乡村恐慌',range:'原文第 963–1144 行',eventRanges:['963–1004','1005–1021','1022–1068','1069–1124','1125–1144'],summary:'七斤带回皇帝复辟的风声，村人担忧辫子与皇法；赵七爷借机显势，消息平息后乡村生活回归原状。',events:['【开端】晚饭时九斤老太与六斤争执，七斤归村。','【消息】七斤说皇帝坐了龙庭，七斤嫂担心他没有辫子。','【升级】赵七爷穿长衫、谈辫子和皇法，七斤一家陷入恐惧。','【转折】村中继续传话、等待消息，七斤嫂追问城里消息。','【结尾】十余日后风声未成现实，七斤恢复进城撑船，村人重新尊敬他但家境仍黯淡。'],people:['七斤','七斤嫂','九斤老太','六斤','赵七爷','村人'],scenes:['土场与饭桌','七斤家','村路','茂源酒店（赵七爷经营）'],props:['辫子','长衫','烟管','饭桌与板凳','芭蕉扇','饭篮','炒豆']},
+ {name:'故乡：重逢闰土与离开故乡',range:'原文第 1145–1363 行',summary:'“我”回乡迁居，童年记忆与现实故乡相撞；与杨二嫂、闰土重逢后感到隔膜，最终带家人离开并寄望下一代。',events:['【归乡】“我”在冬日返乡处理老屋和搬迁。','【回忆】记起少年闰土、月夜瓜地与捕鸟的往事。','【重逢杨二嫂】杨二嫂登门，旧日豆腐西施与眼前形象形成反差。','【重逢闰土】闰土带水生来访，以称谓和礼数显示距离；两人谈生计。','【离乡】闰土带走物件，“我”与母亲、宏儿乘船离开，思考希望与路。'],people:['叙述者“我”','闰土','杨二嫂','母亲','宏儿','水生'],scenes:['故乡老宅','闰土家与院落','海边瓜地（回忆）','离乡船上'],props:['捕鸟工具','祭器与旧家具','船与行李']},
+ {name:'阿Q正传：从精神胜利到悲剧结局',range:'原文第 1364–2267 行；内部九章',eventRanges:['1365–1433','1434–1525','1526–1621','1622–1734','1735–1823','1824–1931','1932–2038','2039–2142','2143–2267'],summary:'未庄无固定身份的阿Q以精神胜利法应对羞辱，经历生计、恋爱和革命风潮，最终被当作替罪者处决。',events:['【第一章 序】叙述者交代立传困难及阿Q身份、籍贯不明。','【第二章 优胜记略】阿Q受辱后以精神胜利自解，又欺凌更弱者。','【第三章 续优胜记略】阿Q在闲谈、赌博与受辱中重复胜利法。','【第四章 恋爱的悲剧】阿Q向吴妈求爱，遭拒并受惩罚。','【第五章 生计问题】阿Q离开未庄谋生，返乡后生活更窘迫。','【第六章 从中兴到末路】阿Q短暂得势，赵家被劫后又遭排挤。','【第七章 革命】革命消息传来，阿Q想参与并幻想改变处境。','【第八章 不准革命】阿Q被假洋鬼子拒之门外，赵家遭劫后阿Q被牵连。','【第九章 大团圆】阿Q被审讯、画押、游街并处决，围观者未能理解其死亡。'],people:['阿Q','赵太爷','赵秀才','假洋鬼子','吴妈','小D','王胡','未庄乡民'],scenes:['未庄土谷祠','赵家','酒店','城里谋生处','县衙与刑场'],props:['辫子','长衫','银钱','供状与笔','刑具']},
+ {name:'端午节：方玄绰的自欺与窘迫',range:'原文第 2268–2447 行',summary:'方玄绰以“差不多”一类说辞维持体面，面对欠薪、借钱和家庭压力时不断自我辩护。',events:['方玄绰在家谈论时局与日常，显示其惯用的“差不多”态度。','薪水迟发、借钱受挫，使其体面与生计发生冲突。','妻子询问钱款和生活安排，方玄绰用说辞搪塞。','节日并未带来宽裕，方玄绰仍以自我安慰收束窘境。'],people:['方玄绰','妻子','同事与熟人'],scenes:['方家','学校或办公处','街巷'],props:['欠薪与借据','端午节物件','《尝试集》']},
+ {name:'白光：陈士成的落第与幻觉',range:'原文第 2448–2568 行',summary:'屡次落第的陈士成从考场返回，在白光与祖上传说的诱引下寻找财宝，最终溺亡。',events:['陈士成再次落第，返家后情绪崩溃。','夜里听见或看见白光，把它联想到祖上埋藏的银子。','他在墙、院落及屋外反复寻找，现实感逐渐瓦解。','陈士成走向万流湖，次日被发现溺亡。'],people:['陈士成','邻里与围观者'],scenes:['考场','陈家屋内与院落','夜间街路','万流湖'],props:['考卷','白光','锄头']},
+ {name:'兔和猫：家庭中的宠物与生命',range:'原文第 2569–2670 行',summary:'叙述者记录家中兔子繁衍、失踪及家人对猫的态度，关注看似平常的动物生命与家庭关系。',events:['叙述者家中养兔，兔子在后窗附近安窝。','小兔出生并成长，院中日常因此热闹。','兔子陆续不见，家人猜测其去向。','母亲因担心叙述者虐猫而发问，叙述者借此反观家中对猫的态度。'],people:['叙述者“我”','母亲','三太太','孩子','猫与兔'],scenes:['家院','后窗与兔窝','室内'],props:['兔笼与稻草','食物']},
+ {name:'鸭的喜剧：孤独中的鸭群',range:'原文第 2671–2739 行',summary:'叙述者回忆与爱罗先珂在北京寓居时养鸭，鸭群的叫声与蛙声短暂改变寂寞，离散后孤独重现。',events:['叙述者谈北京季节与爱罗先珂的寂寞。','爱罗先珂买鸭、养鸭，鸭群在池中活动。','鸭群与蛙声形成热闹的“音乐”，日常生活被打破。','鸭子长大、离散，爱罗先珂离去，叙述者再无其消息。'],people:['叙述者“我”','爱罗先珂','仲密夫人','鸭群与蛙'],scenes:['北京寓所','池沼与沟渠','离别后的居所'],props:['鸭与鸭蛋','食盆','池水']},
+ {name:'社戏：平桥村的夜航与看戏记忆',range:'原文第 2740–2966 行',summary:'成年“我”先回忆北京看戏的不快，再写童年平桥村的乐土生活、夜航赵庄看戏、返程偷豆及多年后的怀念。',events:['成年叙述者写北京戏园经历，并转入童年平桥村回忆。','平桥村钓虾、放牛，孩子们盼望去赵庄看社戏。','无船出行令“我”失望；双喜提出借八叔航船并说服大人。','月夜航行至赵庄，伙伴们看戏；因戏不合期待而提前返航。','返程在豆田摘豆煮食，回到平桥村受到母亲等候。','次日六一公公谈豆；成年叙述者以夜间的豆与戏收尾。'],people:['成年及童年“我”','双喜','阿发','桂生','六一公公','母亲','外祖母','平桥村伙伴'],scenes:['北京戏园','平桥村','月夜河道','赵庄戏台','豆田'],props:['航船与橹','戏台与戏服','豆浆','罗汉豆','柴与盐']}
+]};
+let shoutChapter=0;
+function shoutPageGroups(c){if(c.events.length<4)return[];const count=Math.ceil(c.events.length/8),small=Math.floor(c.events.length/count),large=c.events.length%count,out=[];let pos=0;for(let i=0;i<count;i++){const size=small+(i<large?1:0);out.push(c.events.slice(pos,pos+size));pos+=size}return out}
+function shoutAssetCard(name,kind,detail){return '<article class="asset shout-asset-card"><span class="wardrobe-pending" role="img" aria-label="'+esc(name)+'参考图待生成">'+kind+'图待补</span><div class="shout-asset-copy"><b>'+esc(name)+'</b><p>'+esc(detail)+'</p><small>当前章节引用 · 图片待生成</small></div></article>'}
+function shoutMaterialsMarkup(c){const people=c.people.map(n=>shoutAssetCard(n,'人物','已从当前章节剧情事件识别；外观与身份描述待精读补充。')).join('')||'<p class="app-empty">该前置内容无明确人物素材。</p>';const looks=c.people.map(n=>shoutAssetCard(n+' · 造型','造型','服装、发型、身份图待按本篇原文整理。')).join('')||'<p class="app-empty">暂无人物造型规划。</p>';const assets=[...c.scenes.map(n=>({n,k:'场景'})),...c.props.map(n=>({n,k:'道具'}))].map(x=>shoutAssetCard(x.n,x.k,'关联当前章节；不引用其他作品或阶段 0 资产。')).join('')||'<p class="app-empty">该前置内容无场景或道具素材。</p>';return '<details id="people" open><summary>人物 · '+c.people.length+'</summary><div class="cards">'+people+'</div></details><details id="looks"><summary>服装与造型 · '+c.people.length+' 项待整理</summary><div class="wardrobe-head"><span class="muted">按当前章节人物保留造型位置；未生成图片不隐藏人物。</span></div><div class="cards">'+looks+'</div></details><details id="props"><summary>场景与道具 · '+(c.scenes.length+c.props.length)+'</summary><div class="cards">'+assets+'</div></details>'}
+function shoutStageZeroHistoryMarkup(){return '<details class="stage0-history" open><summary>阶段 0 历史验证 · P01–P06（只读追溯）</summary><p>P01–P06 与原始版本关系保留在此独立追溯；只有与《呐喊》第 07 章《风波》明确对应的 F-01 素材才作为来源链接复用，其他章节不引用。</p><div class="stage0-history-grid">'+fengboImages.map((c,i)=>{const t=fengboTrace.panels[i+1],v1=c.versions?.[0];return '<article class="stage0-history-card"><b>P'+String(i+1).padStart(2,'0')+' · '+esc(c.title)+'</b><img src="'+esc(c.image)+'" alt="阶段0 P'+String(i+1).padStart(2,'0')+' 历史图"><small>'+esc(t.beats)+'<br>来源：'+esc(t.source)+'<br>记录：'+esc(t.record)+'</small>'+(v1?'<div class="stage0-version"><b>P05 v1 · 保留</b><img src="'+esc(v1)+'" alt="P05 v1 历史图"><small>质量偏离版本，未覆盖。</small></div><div class="stage0-version"><b>P05 v2 · 当前选用</b><small>CALL-059；保留原有 v1 → v2 关系。</small></div>':'')+'</article>'}).join('')+'</div></details>'}
+function shoutStoryPanel(c){const events=c.events.map((e,i)=>{const anchor=c.eventRanges?.[i]?'原文第 '+c.eventRanges[i]+' 行（原文内部标题范围）':'篇目范围 '+c.range+'；精确到段落的事件锚点待补';return '<li><b>事件 '+String(i+1).padStart(2,'0')+'</b><p>'+esc(e)+'</p><small>原文锚点：'+esc(anchor)+'</small></li>'}).join('');const groups=shoutPageGroups(c),panelCount=groups.reduce((n,g)=>n+g.length,0);return '<section class="shout-analysis"><div class="shout-source"><b>小说来源</b>《呐喊.txt》 · '+esc(c.range)+'<br><small>原文标题层级：'+esc(c.original||c.name)+' · 本章上下文独立</small></div><h3>剧情解析 · '+c.events.length+' 个顺序事件</h3><ol class="shout-events">'+events+'</ol><div class="shout-links"><article><h3>人物</h3><p>'+c.people.map(esc).join('、')+'</p></article><article><h3>场景</h3><p>'+c.scenes.map(esc).join('、')+'</p></article><article><h3>道具</h3><p>'+c.props.map(esc).join('、')+'</p></article></div><h3>候选分镜页与画格节拍规划</h3><p class="shout-status">候选页 '+groups.length+' 页 / '+panelCount+' 个事件画格节拍；每页候选 4–8 格。它们是规划草案，不计入正式分镜页和正式画格。</p><div class="shout-plan">'+groups.map((group,i)=>'<article><b>候选分镜页 '+String(i+1).padStart(2,'0')+' · '+group.length+' 个节拍 / 待细化、待建立</b><ol>'+group.map((e,j)=>'<li>候选画格 '+String(j+1).padStart(2,'0')+' · '+esc(e)+'</li>').join('')+'</ol><small>顺序跟随原文事件；景别、构图、对白文字层和精确段落锚点待逐格细化。正式页建立前不计页格数。</small></article>').join('')+'</div><div class="shout-empty"><b>正式分镜页占位 · 待建立</b><p>当前 0 张正式分镜页、0 个正式画格、0 张《呐喊》生成图。候选画格待完善后，才可创建每页 4–8 格的正式页面。</p></div></section>'}
+function shoutRender(){const p=appProject();if(p?.id!=='nahan')return false;const front=shoutChapter<2,c=front?shoutNovel.front[shoutChapter]:shoutNovel.chapters[shoutChapter-2],planned=shoutPageGroups(c),plannedFrames=planned.reduce((n,g)=>n+g.length,0);document.querySelector('header strong').textContent='叙漫 ·《呐喊》';const sourceMeta='<section class="material-boundary"><b>完整小说内容</b><p>来源：'+esc(shoutNovel.source)+' · SHA-256 '+shoutNovel.sha256+'</p><p>全文来源范围：文件 1–2967 行（206711 bytes；78467 字符）；文档框架含 LaTeX article、书名《呐喊》、作者鲁迅、目录及 document 起止标记。正文映射：简介 12–14 行、自序 15–128 行、14 篇正文 129–2966 行；行 1–11 与 2967 行为文档框架，作为来源保留，不并入剧情。全书章节级剧情已解析；分镜页/画格尚未创建，无生成图片。</p><div class="shout-nav">'+shoutNovel.front.map((x,i)=>'<button class="ghost" aria-pressed="'+(i===shoutChapter)+'" onclick="shoutChapter='+i+';refresh()">前置 · '+esc(x.name)+'</button>').join('')+shoutNovel.chapters.map((x,i)=>'<button class="ghost" aria-pressed="'+(i+2===shoutChapter)+'" onclick="shoutChapter='+(i+2)+';refresh()">第 '+String(i+1).padStart(2,'0')+' 章 · '+esc(x.name.split('：')[0])+'</button>').join('')+'</div><small>产品章节名与原文标题映射见当前章节来源行；《阿Q正传》九章作为章内层级保留。</small></section>';by('chapterNav').innerHTML='';by('pages').innerHTML='<section class="chapter-section"><header class="chapter-section-head"><div><span class="storyboard-kicker">'+(front?'前置内容':'产品章节 '+String(shoutChapter-1).padStart(2,'0'))+'</span><h2>'+esc(c.name)+'</h2></div><span>剧情已解析 · 候选分镜页 '+planned.length+' · 正式分镜页待建立</span></header>'+sourceMeta+'<article class="shout-summary"><h3>剧情概要</h3><p>'+esc(c.summary)+'</p></article>'+shoutStoryPanel(c)+'</section>';by('counts').textContent='《呐喊》全书 · 2 项前置内容 · 14 个正文产品章节 · 当前 '+c.events.length+' 事件 · 正式 0 页 / 0 格 · 候选 '+planned.length+' 页 / '+plannedFrames+' 个画格节拍';const mats=by('materials');if(mats){let boundary=by('nahan-material-boundary');if(!boundary){mats.insertAdjacentHTML('afterbegin','<div id="nahan-material-boundary" class="app-note"><b>当前章节素材上下文：'+esc(c.name)+'</b> 人物、造型、场景和道具随章节切换；图片占位不影响素材展示。阶段 0 历史资料在下方独立追溯。</div>');boundary=by('nahan-material-boundary')}else boundary.innerHTML='<b>当前章节素材上下文：'+esc(c.name)+'</b> 人物、造型、场景和道具随章节切换；图片占位不影响素材展示。阶段 0 历史资料在下方独立追溯。';const lib=by('library');if(lib)lib.innerHTML=shoutMaterialsMarkup(c);const label=mats.querySelector('.app-demo-label');if(label)label.textContent='当前章节人物、场景与道具资料；未生成图片以待补充占位显示。'}const trace=by('materialTrace');if(trace)trace.innerHTML='<section class="shout-novel-trace"><strong>《呐喊》当前章节 · 非生成结果</strong><p>'+esc(c.name)+'：'+c.people.length+' 位人物、'+c.scenes.length+' 个场景、'+c.props.length+' 项道具；均仅来自当前章节数据。</p></section>'+shoutStageZeroHistoryMarkup();const gen=by('global');if(gen)gen.innerHTML='<h2>本次生成</h2><p>当前项目：《呐喊》 · 画风未选择 · 画面比例待规划</p><label>本次生成范围 <select id="generationScope" disabled><option>尚无已规划画格</option></select></label><div class="actions"><button disabled>检查范围</button><button disabled>生成选中范围</button></div><p class="statusline">当前 0 个正式分镜页、0 个正式画格；候选规划 '+planned.length+' 页 / '+plannedFrames+' 个事件节拍。完成正式分镜页创建后再开放生成；阶段 0 《风波》任务不在本项目中。</p>';return true}
+const shoutRefreshBase=refresh;refresh=function(){if(appProject()?.id!=='nahan'){by('nahan-material-boundary')?.remove();const label=by('materials')?.querySelector('.app-demo-label');if(label)label.textContent='人物、服装、场景与道具缩略图为原型示意素材；正文六张图为阶段 0 既有验证素材。';if(by('materialTrace')?.innerText.includes('《呐喊》'))by('materialTrace').remove()}if(appProject()?.id==='nahan'){shoutRender();if(appState.route!=='workbench')webRender();appTop();appInspector();return}shoutRefreshBase()};
+const shoutInspectorBase=appInspector;appInspector=function(){if(appProject()?.id==='nahan'){const panel=by('productInspector');if(panel){panel.hidden=appState.route!=='workbench'||!!appState.inspectorCollapsed;if(!panel.hidden)panel.innerHTML='<h2>当前画格属性</h2><p>《呐喊》分镜尚待规划</p><p class="muted">当前 0 页、0 格；待规划状态不载入阶段 0 画格。</p>'}return}shoutInspectorBase()};
+const shoutWebRenderBase=webRender;webRender=function(){try{return shoutWebRenderBase()}catch(e){by('webScreen').innerHTML='<pre>工作台预览错误：'+esc(e.stack||e.message)+'</pre>'}};
+const shoutOpenBase=appOpen;appOpen=function(id,route='overview'){if(id==='nahan'&&!appState.projects.some(x=>x.id==='nahan')){appState.projects.push({id:'nahan',name:'呐喊',status:'创作中',source:'《呐喊.txt》完整文件',created:'完整小说规划 · 14 篇正文',sourceVersions:[{id:1,text:'《呐喊.txt》完整原文保存在正式来源文件中。'}],rewriteVersions:[{id:1,text:'各篇剧情事件解析作为分镜规划依据。'}],workbenchState:{pages:[],people:[],looks:[],assets:[],config:{...config},settingVersion:1,releases:[],cover:{title:'呐喊',subtitle:'鲁迅小说集',enabled:false}}});appPersist()}if(id==='nahan')return shoutOpenBase(id,'workbench');return shoutOpenBase(id,route)};
+document.head.insertAdjacentHTML('beforeend','<style>.shout-nav{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.shout-nav button[aria-pressed=true]{background:#6950bf;color:white}.shout-analysis,.shout-summary{background:#fff;border:1px solid #e8e1f1;border-radius:14px;padding:16px;margin:12px 0}.shout-source{background:#f6f2fb;border-radius:9px;padding:12px;line-height:1.7}.shout-events{padding-left:24px}.shout-events li{padding:9px 0;border-bottom:1px solid #eee}.shout-events p{margin:5px 0}.shout-events small,.shout-links small,.shout-plan small{color:#756b82}.shout-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.shout-links article,.shout-plan article,.shout-empty{border:1px solid #e8e1f1;border-radius:10px;padding:12px;background:#fcfbfd}.shout-status{color:#765b29;background:#fff8e6;padding:10px;border-radius:8px}.shout-plan{display:grid;gap:9px}.shout-empty{border-style:dashed;background:#faf9fc}.shout-empty p{margin-bottom:0}.shout-nav{max-height:180px;overflow:auto}.shout-asset-card{display:block;overflow:hidden;padding:0}.shout-asset-card .wardrobe-pending{height:110px;margin:0;border-radius:0}.shout-asset-copy{padding:10px}.shout-asset-copy p{margin:5px 0;font-size:12px;color:#72677d}.stage0-history{margin:12px 0;background:#fff;border:1px solid #ded5e8;border-radius:12px;padding:14px}.stage0-history>p{color:#746a80;font-size:12px}.stage0-history-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stage0-history-card{padding:10px;border:1px solid #e9e1ee;border-radius:9px;background:#faf8fc}.stage0-history-card>img,.stage0-version img{display:block;width:100%;height:120px;object-fit:contain;background:#eeeaf1;margin:7px 0}.stage0-history-card small{display:block;color:#756b82;line-height:1.5}.stage0-version{margin-top:8px;padding-top:8px;border-top:1px solid #e5dce9}@media(max-width:650px){.shout-links{grid-template-columns:1fr}.stage0-history-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>');
+
+</script>
+<script>
+// Chapter-scoped Nahan workspaces reuse the existing workbench components.
+// The Fengbo chapter receives a traced copy of the accepted F-01 workspace;
+// its source project and Stage 0 history remain untouched.
+let nahanLoadedChapterIndex=null;
+const nahanFengboIndex=6;
+function nahanEmptyChapterState(chapter){
+ const ps=chapter.people.map((name,index)=>({name,gender:'待补充',bio:'《呐喊》'+chapter.name.split('：')[0]+'人物；基础身份描述待逐段精读。',desc:'外观与身份图片待补充。',ref:'',views:[]}));
+ const ls=ps.map((person,owner)=>({name:person.name+' · 造型待规划',owner,ready:false,ref:'',views:[],intro:'适用剧情待补充',desc:'服装、发型与配饰待补充'}));
+ const as=[...chapter.scenes.map(name=>({type:'场景',name,bio:'《呐喊》'+chapter.name.split('：')[0]+'场景；描述与图片待补充。',ref:''})),...chapter.props.map(name=>({type:'道具',name,bio:'《呐喊》'+chapter.name.split('：')[0]+'道具；描述与图片待补充。',ref:''}))];
+ return {pages:[],people:ps,looks:ls,assets:as,config:{...config,style:'未选择',ratio:'待规划',world:'待按当前作品原文整理'},settingVersion:1,releases:[],cover:{title:'呐喊',subtitle:chapter.name,enabled:false}};
+}
+function nahanFengboBaseState(){
+ const fbPeople=[
+  {name:'七斤',gender:'男',bio:'撑航船者、六斤之父。',desc:'光头；湘妃竹长烟管；粗布短衫；傍晚归村时神情忧虑。',ref:'',views:[]},
+  {name:'九斤老太',gender:'女',bio:'79 岁曾祖母。',desc:'年迈，持大芭蕉扇，坐矮凳。',ref:'',views:[]},
+  {name:'七斤嫂',gender:'女',bio:'七斤之妻、六斤之母。',desc:'家常衣着、饭篮；听闻消息后由惊疑转为恐慌。',ref:'',views:[]},
+  {name:'六斤',gender:'女',bio:'七斤与七斤嫂之女。',desc:'女童、双丫角，手拿炒豆。',ref:'',views:[]}
+ ];
+ const fbLooks=[
+  {name:'傍晚归村 · 粗布短衫',owner:0,ready:false,ref:'',views:[],intro:'F-01 一致性锚点当前造型',desc:'光头、粗布短衫、湘妃竹长烟管'},
+  {name:'土场晚饭',owner:1,ready:false,ref:'',views:[],intro:'F-01 基础造型',desc:'芭蕉扇、矮凳'},
+  {name:'饭桌惊疑',owner:2,ready:false,ref:'',views:[],intro:'F-01 基础造型',desc:'家常衣着、饭篮'},
+  {name:'乌桕树后',owner:3,ready:false,ref:'',views:[],intro:'F-01 基础造型',desc:'双丫角、炒豆'}
+ ];
+ const fbAssets=[
+  {type:'场景',name:'临河土场',bio:'暮色、乌桕树与农家炊烟；F-01 场景引用。',ref:paint('scene',0)},
+  {type:'场景',name:'饭桌',bio:'七斤归来后传闻展开的场景引用。',ref:paint('scene',3)},
+  {type:'道具',name:'湘妃竹长烟管',bio:'七斤锚点造型的道具引用。',ref:paint('prop',0)},
+  {type:'道具',name:'炒豆与矮凳',bio:'九斤老太与六斤画格的道具引用。',ref:paint('prop',1)}
+ ];
+ const panels=[
+  {title:'土场与晚饭',chapter:0,boundLooks:[0,1],cells:[fengboImages[0],fengboImages[1]]},
+  {title:'七斤归来',chapter:0,boundLooks:[0],cells:[fengboImages[2]]},
+  {title:'饭桌上的坏消息',chapter:0,boundLooks:[0,2],cells:[fengboImages[3],fengboImages[4]]},
+  {title:'恐慌与余波',chapter:0,boundLooks:[2],cells:[fengboImages[5]]}
+ ];
+ return {pages:panels,people:fbPeople,looks:fbLooks,assets:fbAssets,config:{...config,style:'受控 Webtoon 风格（阶段 0 提示词版本）',ratio:'9:16',world:'鲁镇乡村，傍晚。',method:'连续剧情 · F-01',layout:'标准竖向排列'},settingVersion:1,releases:[],cover:{title:'风波',subtitle:'鲁迅 · F-01 阅读版本模拟',enabled:false}};
+}
+function nahanFengboChapterState(chapter){
+ const state=nahanFengboBaseState();
+ state.releases=[];
+ state.cover={title:'呐喊',subtitle:'风波 · 复用 F-01 工作区素材',enabled:false};
+ state.sourceProvenance={sourceNovel:'《呐喊.txt》',chapter:'《风波》',unit:'F-01',reuseBasis:'对应篇目中已验收的分镜页与画格素材',source:fengboTrace.source,trace:structuredClone(fengboTrace.panels),stage0Disposition:fengboTrace.stage0};
+ state.config={...state.config,style:'未选择',ratio:'待规划',method:'当前章节分镜规划待确认'};
+ state.assets=(state.assets||[]).map(asset=>({...asset,type:asset.type||(asset.name.includes('土场')||asset.name==='饭桌'?'场景':'道具')}));
+ state.assets=state.assets.filter(asset=>asset.name!=='tets111');
+ const aliases=['土场','饭桌','烟管','炒豆','矮凳','板凳','辫子','长衫','芭蕉扇','饭篮'];
+ const aliasesFor=name=>name.includes('板凳')?['饭桌','矮凳','板凳']:name.includes('烟管')?['烟管']:name.includes('炒豆')?['炒豆']:name.includes('土场')?['土场']:name.includes('饭桌')?['饭桌']:[name];
+ const hasAlias=name=>state.assets.some(asset=>aliasesFor(name).some(alias=>asset.name.includes(alias)));
+ chapter.scenes.forEach(name=>{if(!hasAlias(name))state.assets.push({type:'场景',name,bio:'《呐喊》风波篇场景；关联原文第 963–1144 行，参考图待补充。',ref:''})});
+ chapter.props.forEach(name=>{if(!hasAlias(name))state.assets.push({type:'道具',name,bio:'《呐喊》风波篇道具；关联原文第 963–1144 行，参考图待补充。',ref:''})});
+ chapter.people.forEach(name=>{if(!state.people.some(person=>person.name===name)){const owner=state.people.length;state.people.push({name,gender:'待补充',bio:'《呐喊》风波篇人物；身份描述待精读补充。',desc:'人物参考图待补充。',ref:'',views:[]});state.looks.push({name:name+' · 造型待规划',owner,ready:false,ref:'',views:[],intro:'风波篇剧情适用范围待补充',desc:'服装、发型与配饰待补充'})}});
+ return state;
+}
+function nahanEnsureChapterState(index){
+ const project=appProject();project.novelChapterWorkspaces ||= {};
+ const key=String(index);
+ if(!project.novelChapterWorkspaces[key]){
+  const chapter=index<0?shoutNovel.front[index+2]:shoutNovel.chapters[index];
+  project.novelChapterWorkspaces[key]=index===nahanFengboIndex?nahanFengboChapterState(chapter):nahanEmptyChapterState(chapter);
+  appPersist();
+ }
+ const state=project.novelChapterWorkspaces[key];
+ if(index===nahanFengboIndex&&!state.reuseConfigIsolated){
+  state.sourceProvenance||={sourceNovel:'《呐喊.txt》',chapter:'《风波》',unit:'F-01',reuseBasis:'对应篇目中已验收的分镜页与画格素材',source:fengboTrace.source,trace:structuredClone(fengboTrace.panels),stage0Disposition:fengboTrace.stage0};
+  delete state.sourceProvenance.projectId;delete state.sourceProvenance.originalProjectSettings;
+  state.config={...state.config,style:'未选择',ratio:'待规划',method:'当前章节分镜规划待确认'};
+  state.reuseConfigIsolated=true;appPersist();
+ }
+ if(index===nahanFengboIndex&&!state.reuseMaterialsComplete){
+  const chapter=shoutNovel.chapters[index];
+  state.assets=(state.assets||[]).filter(asset=>asset.name!=='tets111').map(asset=>({...asset,type:asset.type||(asset.name.includes('土场')||asset.name==='饭桌'?'场景':'道具')}));
+  const equivalent=(name,asset)=>name==='饭桌与板凳'?asset.name.includes('饭桌')||asset.name.includes('矮凳')||asset.name.includes('板凳'):name==='烟管'?asset.name.includes('烟管'):name==='炒豆'?asset.name.includes('炒豆'):asset.name.includes(name)||name.includes(asset.name);
+  chapter.scenes.forEach(name=>{if(!state.assets.some(asset=>asset.type==='场景'&&equivalent(name,asset)))state.assets.push({type:'场景',name,bio:'《呐喊》风波篇场景；关联原文第 963–1144 行，参考图待补充。',ref:''})});
+  chapter.props.forEach(name=>{if(!state.assets.some(asset=>asset.type==='道具'&&equivalent(name,asset)))state.assets.push({type:'道具',name,bio:'《呐喊》风波篇道具；关联原文第 963–1144 行，参考图待补充。',ref:''})});
+  chapter.people.forEach(name=>{if(!state.people.some(person=>person.name===name)){const owner=state.people.length;state.people.push({name,gender:'待补充',bio:'《呐喊》风波篇人物；身份描述待精读补充。',desc:'人物参考图待补充。',ref:'',views:[]});state.looks.push({name:name+' · 造型待规划',owner,ready:false,ref:'',views:[],intro:'风波篇剧情适用范围待补充',desc:'服装、发型与配饰待补充'})}});
+  state.reuseMaterialsComplete=true;appPersist();
+ }
+ return state;
+}
+function nahanActivateChapter(index){
+ const project=appProject();if(!project||project.id!=='nahan')return;
+ if(nahanLoadedChapterIndex===index)return;
+ if(nahanLoadedChapterIndex!==null){
+  const prior=project.novelChapterWorkspaces[String(nahanLoadedChapterIndex)]||{};
+  project.novelChapterWorkspaces[String(nahanLoadedChapterIndex)]={...snapshot(),...(prior.sourceProvenance?{sourceProvenance:prior.sourceProvenance}:{})};
+ }
+ const state=nahanEnsureChapterState(index);
+ pages=structuredClone(state.pages||[]);
+ people.splice(0,people.length,...structuredClone(state.people||[]));
+ looks.splice(0,looks.length,...structuredClone(state.looks||[]));
+ assets.splice(0,assets.length,...structuredClone(state.assets||[]));
+ Object.assign(config,structuredClone(state.config||config));
+ settingVersion=state.settingVersion||1;releases=structuredClone(state.releases||[]);
+ cover=structuredClone(state.cover||{title:'呐喊',subtitle:'',enabled:false});
+ activeChapter=0;nahanLoadedChapterIndex=index;
+ project.selectedNovelChapter=shoutChapter;project.workbenchState=snapshot();appPersist();
+}
+function nahanSaveCurrentChapter(){
+ const project=appProject();
+ if(project?.id==='nahan'&&nahanLoadedChapterIndex!==null){
+  project.novelChapterWorkspaces ||= {};
+  const prior=project.novelChapterWorkspaces[String(nahanLoadedChapterIndex)]||{};
+  project.novelChapterWorkspaces[String(nahanLoadedChapterIndex)]={...snapshot(),...(prior.sourceProvenance?{sourceProvenance:prior.sourceProvenance}:{})};
+  project.workbenchState=snapshot();appPersist();
+ }
+}
+const nahanPersistBase=persist;
+persist=function(){if(appProject()?.id==='nahan'){nahanSaveCurrentChapter();return true}return nahanPersistBase()};
+function nahanStoryPanel(chapter,isFengbo){
+ const coverage=['正式页 01 · 画格 01–02 已复用：晚饭争执与七斤归村。','正式页 01 · 画格 03–04 已复用：复辟消息及七斤嫂对无辫子的担忧。'];
+ const ranges=isFengbo?['963–1004','1005–1021','1022–1068','1069–1124','1125–1144']:[];
+ const events=chapter.events.map((event,index)=>{
+  const range=chapter.eventRanges?.[index]||ranges[index];
+  const covered=isFengbo&&index<2;
+  const note=covered?coverage[index]:'剧情已解析 · 分镜待规划';
+  return `<li><b>事件 ${String(index+1).padStart(2,'0')}</b><p>${esc(event)}</p><small>原文锚点：${range?'《呐喊.txt》第 '+esc(range)+' 行':'篇目范围 '+esc(chapter.range)+'；逐事件锚点待补'} · ${note}</small></li>`;
+ }).join('');
+ const pending=isFengbo?chapter.events.slice(2):chapter.events;
+ const groups=isFengbo?[]:shoutPageGroups(chapter);
+ const candidateCount=groups.reduce((total,group)=>total+group.length,0);
+ const candidates=groups.length?`<div class="shout-plan">${groups.map((group,index)=>`<article><b>候选规划单元 ${String(index+1).padStart(2,'0')} · ${group.length} 个事件节拍 / 待细化</b><ol>${group.map((event,j)=>`<li>候选节拍 ${String(j+1).padStart(2,'0')} · ${esc(event)}</li>`).join('')}</ol><small>候选节拍尚不是正式画格；画面描述、文字层与精确段落锚点待细化。</small></article>`).join('')}</div>`:'';
+ const images=isFengbo?pages.flatMap(panel=>panel.cells||[]):[];
+ const panelStates=isFengbo?pages.map(panel=>storyboardPanelState(panel).label):[];
+ const status=isFengbo?`正式复用 1 页 / ${pages.length} 格 / ${images.filter(image=>image.image).length} 张已有内部图片；画格状态：${panelStates.filter(item=>item==='画面已就绪').length} 就绪、${panelStates.filter(item=>item==='待重绘').length} 待重绘、${panelStates.filter(item=>item==='有失败图').length} 失败；其余 ${pending.length} 个事件待规划。`:`正式分镜页 0、正式画格 0；${groups.length} 个候选规划单元 / ${candidateCount} 个事件节拍，均不计正式页格。`;
+ const after=isFengbo?`<div class="shout-empty"><b>后续事件占位 · 待规划</b><p>${pending.map(esc).join('<br>')}</p><small>F-01 只覆盖本篇开端内容；没有复制历史画格到赵七爷登场及后续结尾。</small></div>`:groups.length?'<div class="shout-empty"><b>正式分镜页 · 待规划</b><p>候选规划尚未转为正式页格；无字图片和正式画格均为 0。</p></div>':'<div class="shout-empty"><b>正式分镜页 · 待规划</b><p>剧情已解析；当前没有候选页或正式画格。规划确认后按每页 4–8 格建立页面。</p></div>';
+ return `<section class="shout-analysis"><div class="shout-source"><b>小说来源</b>《呐喊.txt》 · ${esc(chapter.range)}<br><small>原文标题层级：${esc(chapter.name)} · 作品篇目之间保持独立</small></div><h3>剧情解析 · ${chapter.events.length} 个顺序事件</h3><ol class="shout-events">${events}</ol><div class="shout-links"><article><h3>人物</h3><p>${chapter.people.map(esc).join('、')}</p></article><article><h3>场景</h3><p>${chapter.scenes.map(esc).join('、')}</p></article><article><h3>道具</h3><p>${chapter.props.map(esc).join('、')}</p></article></div><h3>分镜规划状态</h3><p class="shout-status">${status}</p>${candidates}${after}</section>`;
+}
+function nahanRender(){
+ const project=appProject();if(project?.id!=='nahan')return false;
+ if(nahanLoadedChapterIndex===null&&Number.isInteger(project.selectedNovelChapter))shoutChapter=project.selectedNovelChapter;
+ const front=shoutChapter<2,chapter=front?shoutNovel.front[shoutChapter]:shoutNovel.chapters[shoutChapter-2];
+ const bodyIndex=shoutChapter-2,isFengbo=!front&&bodyIndex===nahanFengboIndex;
+ nahanActivateChapter(bodyIndex);
+ shoutRefreshBase();
+ document.querySelector('header strong').textContent='叙漫 ·《呐喊》';
+ const sourceMeta='<section class="material-boundary"><b>完整小说内容</b><p>来源：'+esc(shoutNovel.source)+' · SHA-256 '+shoutNovel.sha256+'</p><p>全文覆盖：文件 1–2967 行（206711 bytes；78467 字符）；简介 12–14 行、自序 15–128 行、14 篇正文 129–2966 行；文档框架行 1–11、2967 保留为来源结构。</p><div class="shout-nav">'+shoutNovel.front.map((item,index)=>'<button class="ghost" aria-pressed="'+(index===shoutChapter)+'" onclick="shoutChapter='+index+';refresh()">前置 · '+esc(item.name)+'</button>').join('')+shoutNovel.chapters.map((item,index)=>'<button class="ghost" aria-pressed="'+(index+2===shoutChapter)+'" onclick="shoutChapter='+(index+2)+';refresh()">第 '+String(index+1).padStart(2,'0')+' 章 · '+esc(item.name.split('：')[0])+'</button>').join('')+'</div><small>产品章节与原文标题对应；《阿Q正传》九章保留为章内层级。</small></section>';
+ const formalPages=isFengbo&&pages.length?1:0,formalPanels=isFengbo?pages.length:0,internalImages=isFengbo?pages.flatMap(panel=>panel.cells||[]).filter(image=>image.image).length:0;
+ const body='<section class="chapter-section"><header class="chapter-section-head"><div><span class="storyboard-kicker">'+(front?'前置内容':'产品章节 '+String(bodyIndex+1).padStart(2,'0'))+'</span><h2>'+esc(chapter.name)+'</h2></div><span>剧情已解析 · '+(isFengbo?'复用正式分镜页 '+formalPages+' 页':'分镜待规划')+'</span></header>'+sourceMeta+'<article class="shout-summary"><h3>剧情概要</h3><p>'+esc(chapter.summary)+'</p></article>'+nahanStoryPanel(chapter,isFengbo)+(isFengbo&&formalPages?'<section class="nahan-reuse-note"><b>复用来源：已验收分镜成果 · F-01</b><p>复用对应剧情素材、4 个正式画格及 6 张内部图片；历史版本追溯保留在独立历史记录中。该复用仅属于《呐喊》第 07 章《风波》。</p></section>'+storyboardSheetMarkup(pages,1,'风波 · F-01 已有正式分镜页'):'<section class="shout-empty"><b>分镜页占位 · 待规划</b><p>当前 0 个正式分镜页、0 个正式画格；不显示其他篇目或阶段 0 的画面作为占位。</p></section>')+'</section>';
+ by('pages').innerHTML=body;
+ by('counts').textContent='《呐喊》· '+(front?'前置内容':chapter.name.split('：')[0])+' · '+chapter.events.length+' 个剧情事件 · 正式 '+formalPages+' 页 / '+formalPanels+' 格 · '+internalImages+' 张内部图片'+(isFengbo?' · 其余 3 个事件待规划':'');
+ const materials=by('materials');if(materials){let boundary=by('nahan-material-boundary');if(!boundary){materials.insertAdjacentHTML('afterbegin','<div id="nahan-material-boundary" class="app-note"></div>');boundary=by('nahan-material-boundary')}boundary.innerHTML='<b>当前章节素材上下文：'+esc(chapter.name)+'</b> 人物、造型、场景和道具与本章同步；未有对应图片时使用素材模块原有占位。'+(isFengbo?'《风波》F-01 对应素材按来源关系复用。':'');const label=materials.querySelector('.app-demo-label');if(label)label.textContent='当前章节素材；点击人物、造型或场景道具卡可使用原有查看、编辑、保存及取消交互。图片缺失状态如实显示。'}
+ const trace=by('materialTrace');if(trace)trace.innerHTML='<section class="shout-novel-trace"><strong>《呐喊》当前章节 · 素材来源</strong><p>'+esc(chapter.name)+'：'+people.length+' 位人物、'+looks.length+' 套造型、'+assets.filter(asset=>asset.type==='场景').length+' 个场景、'+assets.filter(asset=>asset.type==='道具').length+' 项道具；均属于本章上下文。</p>'+(isFengbo?'<p>复用源：项目《风波》/ F-01；原项目数据未改写。P01–P06 的阶段 0 身份与版本追溯仍在下方独立区；仅原剧情对应内容接入本章。</p>':'<p>无其他作品素材引用；未生成图片保留待补占位。</p>')+'</section>'+shoutStageZeroHistoryMarkup();
+ if(by('global')){if(isFengbo)renderGlobal();else by('global').innerHTML='<h2>本次生成</h2><p>当前项目：《呐喊》 · 画风未选择 · 画面比例待规划</p><label>本次生成范围 <select id="generationScope" disabled><option>尚无正式画格</option></select></label><div class="actions"><button disabled>检查范围</button><button disabled>生成选中范围</button></div><p class="statusline">当前 0 个正式分镜页、0 个正式画格；候选节拍不进入生成范围。</p>'}
+ return true;
+}
+const nahanRefreshPrior=refresh;
+refresh=function(){if(appProject()?.id==='nahan'){nahanRender();if(appState.route!=='workbench')webRender();appTop();appInspector();return}by('nahan-material-boundary')?.remove();if(by('materialTrace')?.innerText.includes('《呐喊》'))by('materialTrace').remove();nahanRefreshPrior()};
+const nahanAppOpenPrior=appOpen;
+appOpen=function(id,route='overview'){const out=nahanAppOpenPrior(id,route);if(id==='nahan'){nahanLoadedChapterIndex=null;nahanRender();appTop();appInspector()}return out};
+appInspector=function(){if(appProject()?.id==='nahan'&&appState.route==='workbench'){shoutInspectorBase();return}shoutInspectorBase()};
+const nahanGuardNavigationBase=guardNavigation;
+guardNavigation=function(next){if(appProject()?.id==='nahan'&&!modal.open&&!editor){by('leaveGuard')?.remove();formSave=null;formInitial=formData()}return nahanGuardNavigationBase(next)};
+// Keep acceptance-only provenance out of the product-facing chapter workspace.
+// It remains in the source project/state and in repository validation records.
+const nahanRenderBeforeCommentCorrections=nahanRender;
+const nahanWardrobeBeforeCommentCorrections=wardrobe;
+const nahanLookBeforeCommentCorrections=look;
+function nahanHasVerifiedImageReference(ref){return typeof ref==='string'&&!ref.startsWith('data:')&&/\.(png|jpe?g|webp)(?:[?#].*)?$/i.test(ref)}
+look=function(index){
+ if(appProject()?.id!=='nahan'||nahanHasVerifiedImageReference(looks[index]?.ref))return nahanLookBeforeCommentCorrections(index);
+ const current=looks[index],saved={ref:current.ref,ready:current.ready,views:current.views};
+ current.ref='';current.ready=false;current.views=[];
+ nahanLookBeforeCommentCorrections(index);
+ Object.assign(current,saved);
+};
+wardrobe=function(open){
+ if(appProject()?.id!=='nahan')return nahanWardrobeBeforeCommentCorrections(open);
+ const groups=people.map((person,owner)=>{
+  const items=looks.map((look,index)=>({look,index})).filter(item=>item.look.owner===owner);
+  return '<section class="wardrobe-group"><header><b>'+esc(person.name)+'</b><span class="mini">'+items.length+' 套造型</span><button class="ghost" onclick="addLook('+owner+')">新增造型</button></header><div class="wardrobe-grid">'+items.map(({look,index})=>{
+   // Only project image-file references count as real references here. The old
+   // canvas-painted data URLs are prototype illustrations and render as pending.
+   const realReference=nahanHasVerifiedImageReference(look.ref);
+   const image=realReference?'<img src="'+esc(look.ref)+'" alt="'+esc(person.name+' · '+look.name+' 造型参考图')+'">':'<span class="wardrobe-pending" role="img" aria-label="造型参考图待补充">造型参考图待补充</span>';
+   const used=all().filter(cell=>cell.look===index).length;
+   return '<article class="asset wardrobe-card"><h3 class="nahan-wardrobe-title">'+esc(look.name||'未命名造型')+'</h3><button class="person-image" onclick="look('+index+')">'+image+'<span class="wardrobe-copy"><span class="mini">用于 '+used+' 张画面 · 查看 / 上传参考</span></span></button><div class="wardrobe-details"><label>适用剧情 / 介绍<textarea rows="2" readonly aria-label="'+esc(person.name+' '+look.name)+' 适用剧情 / 介绍">'+esc(look.intro||'暂无介绍')+'</textarea></label><label>服装 / 发型 / 配饰描述<textarea rows="3" readonly aria-label="'+esc(person.name+' '+look.name)+' 服装与外观描述">'+esc(look.desc||'暂无描述')+'</textarea></label></div><div class="actions">'+buttons('查看 / 编辑 / 上传','look('+index+')')+buttons('复制为新造型','cloneAppearance('+index+')')+buttons('预览替换范围','impact('+index+')')+'</div></article>';
+  }).join('')+'</div></section>';
+ }).join('');
+ const pending=looks.filter(item=>!nahanHasVerifiedImageReference(item.ref)).length;
+ return '<details id="looks" '+(open?'open':'')+'><summary>服装与造型 · '+looks.length+'</summary><div class="wardrobe-head"><span class="muted">'+looks.length+' 套造型 · '+pending+' 套参考图待补充</span></div>'+groups+'</details>';
+};
+nahanRender=function(){
+ const rendered=nahanRenderBeforeCommentCorrections();
+ if(!rendered)return rendered;
+ const source=by('pages')?.querySelector('.material-boundary');
+ if(source){
+  const nav='<div class="shout-nav">'+shoutNovel.front.map((item,index)=>'<button class="ghost" aria-pressed="'+(index===shoutChapter)+'" onclick="shoutChapter='+index+';refresh()">前置 · '+esc(item.name)+'</button>').join('')+shoutNovel.chapters.map((item,index)=>'<button class="ghost" aria-pressed="'+(index+2===shoutChapter)+'" onclick="shoutChapter='+(index+2)+';refresh()">第 '+String(index+1).padStart(2,'0')+' 章 · '+esc(item.name.split('：')[0])+'</button>').join('')+'</div>';
+  source.innerHTML='<b>章节导航</b><p class="prototype-only-note">原型验收数据 · 本地模拟章节切换，不代表生产 Web 端的数据结构或接入示例。</p>'+nav+'<small>产品章节对应原文标题；《阿Q正传》九章保留为章内层级。</small>';
+ }
+ const reuseNote=by('pages')?.querySelector('.nahan-reuse-note');
+ if(reuseNote){const title=reuseNote.querySelector('b');if(title)title.textContent='复用来源：已验收分镜成果 · F-01'}
+ const trace=by('materialTrace');
+ if(trace){
+  const chapter=shoutChapter<2?shoutNovel.front[shoutChapter]:shoutNovel.chapters[shoutChapter-2];
+  const reused=shoutChapter===nahanFengboIndex+2;
+  trace.innerHTML='<section class="shout-novel-trace"><strong>当前章节素材</strong><p>'+esc(chapter.name)+'：人物、造型、场景与道具仅显示本章关联内容。</p>'+(reused?'<p>来源关联：本篇已验收分镜成果 F-01。历史版本追溯保留在独立历史记录中，不在当前小说工作区陈列。</p>':'<p>无其他作品素材引用。</p>')+'</section>';
+ }
+ by('pages')?.querySelectorAll('.stage0-history').forEach(node=>node.remove());
+ return rendered;
+};
+document.head.insertAdjacentHTML('beforeend','<style>.nahan-wardrobe-title{font-size:14px;line-height:1.45;margin:0;padding:11px 12px 8px;background:#fff}.nahan-wardrobe-title+.person-image{display:block}.nahan-wardrobe-title+.person-image>img,.nahan-wardrobe-title+.person-image>.wardrobe-pending{height:180px;object-fit:contain}.nahan-wardrobe-title+.person-image>.wardrobe-pending{background:#f0edf3}.prototype-only-note{color:#766b80;font-size:12px;margin:8px 0;padding:8px 10px;border-radius:8px;background:#f4f0f8}</style>');
+if(appProject()?.id==='nahan'&&appState.route==='workbench'){nahanLoadedChapterIndex=null;nahanRender();appTop();appInspector()}
+// The complete novel is the only seeded project. F-01 is chapter material,
+// not a second standalone project; accepted workbench components remain shared.
+appHome=function(){return '<section class="app-hero"><span class="eyebrow">当前唯一正式作品</span><h1>《呐喊》完整小说工作台</h1><p>2 项前置内容 · 14 个正文产品章节。</p>'+appButton('进入《呐喊》工作台',"appOpen('nahan','workbench')",'primary')+appButton('打开作品库',"appGo('projects')")+'</section><div class="web-cards"><article class="web-card"><h2>剧情与素材</h2><p>章节切换同步更新剧情事件、人物、造型、场景和道具。</p>'+appButton('查看章节',"appOpen('nahan','workbench')")+'</article><article class="web-card"><h2>分镜创作</h2><p>复用已验收的分镜页、画格编辑、预览及发布交互。</p>'+appButton('进入工作台',"appOpen('nahan','workbench')")+'</article></div>'};
+appProjects=function(){const p=appState.projects.find(item=>item.id==='nahan');return appSection('作品库',p?'<div class="web-cards"><article class="web-card"><span class="app-pill">'+esc(p.status||'创作中')+'</span><h2>《呐喊》</h2><p>完整小说 · 2 项前置内容 · 14 个正文产品章节</p>'+appButton('进入工作台',"appOpen('nahan','workbench')",'primary')+'</article></div>':'<div class="app-empty">《呐喊》工作区尚未初始化。</div>','当前原型仅有《呐喊》这一部正式作品。')};
+appSource=function(){return appSection('原文与改写','<div class="web-card"><h2>正式小说来源</h2><p>《呐喊.txt》</p><p>简介、自序及 14 篇正文均按原文顺序纳入章节结构。</p><p>原文只读保留；剧情、素材与分镜按当前章节组织。</p>'+appButton('回到分镜工作台',"appGo('workbench')",'primary')+'</div>','唯一正式小说来源；本地原型数据不代表生产 Web 端的数据结构或接入示例。')};
+appTasks=function(){const projectId=appState.active||'nahan',statuses=['全部','失败','待采用新图','已生成'],rows=all().filter(cell=>appState.taskFilter==='全部'||cell.status===appState.taskFilter),toolbar='<div class="app-toolbar"><select aria-label="任务状态" onchange="appState.taskFilter=this.value;appPersist();appRender()">'+statuses.map(status=>'<option '+(status===appState.taskFilter?'selected':'')+'>'+status+'</option>').join('')+'</select>'+appButton('查看《呐喊》工作台',"appOpen('nahan','workbench')")+'</div>',list=rows.length?'<div class="web-card">'+rows.map(cell=>'<div class="app-row"><div><b>画格 '+cell.id+' · '+esc(cell.title)+'</b><br><small>'+esc(cell.status)+'</small></div>'+appButton(cell.status==='失败'?'单格重试':'查看画格',"appOpen('"+projectId+"','workbench');"+(cell.status==='失败'?'run(['+cell.id+'])':'edit('+cell.id+')'))+'</div>').join('')+'</div>':'<div class="app-empty">当前章节暂无图片任务。</div>';return appSection('任务中心',toolbar+list,'显示《呐喊》当前工作区的模拟任务状态。')};
+const nahanAppOpenSingleProject=appOpen;
+appOpen=function(id,route='overview'){if(id!=='nahan')return appNotice('当前作品库仅保留《呐喊》');return nahanAppOpenSingleProject('nahan',route)};
+function nahanMigrateToSingleProject(){
+ let novel=appState.projects.find(project=>project.id==='nahan');
+ if(!novel){appOpen('nahan','workbench');novel=appState.projects.find(project=>project.id==='nahan')}
+ if(!novel)return;
+ const selected=Number.isInteger(novel.selectedNovelChapter)?novel.selectedNovelChapter:8;
+ appState.active='nahan';
+ novel.novelChapterWorkspaces||={};
+ if(!novel.novelChapterWorkspaces[String(nahanFengboIndex)]){
+  shoutChapter=nahanFengboIndex+2;nahanLoadedChapterIndex=null;nahanActivateChapter(nahanFengboIndex);
+ }
+ for(const state of Object.values(novel.novelChapterWorkspaces)){
+  if(state?.sourceProvenance){delete state.sourceProvenance.projectId;delete state.sourceProvenance.originalProjectSettings;state.sourceProvenance.sourceNovel='《呐喊.txt》';state.sourceProvenance.chapter||='《风波》'}
+ }
+ appState.projects=[novel];
+ appState.trash=[];
+ appState.libraryQuery='';appState.libraryStatus='全部';
+ appState.importText='';appState.importTitle='';delete appState.importProject;
+ appState.active='nahan';
+ appState.route='workbench';
+ appState.sourceVersions=structuredClone(novel.sourceVersions||[{id:1,text:'《呐喊.txt》正式小说来源'}]);
+ appState.rewriteVersions=structuredClone(novel.rewriteVersions||[{id:1,text:'改写稿待规划'}]);
+ shoutChapter=selected;
+ novel.selectedNovelChapter=selected;
+ nahanLoadedChapterIndex=null;
+ nahanRender();appState.route='workbench';appRender();appPersist();
+}
+nahanMigrateToSingleProject();
+</script>
+
 </body></html>
