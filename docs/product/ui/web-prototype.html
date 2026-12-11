@@ -342,7 +342,7 @@ preview=function(i){dlg('未发布工作区 · 阅读预览',readingHTML([pages[
 function issues(){const result=[];all().forEach(c=>{if(!c.image)result.push({id:c.id,text:'缺图'});if(c.status!=='已生成')result.push({id:c.id,text:'图片未采用或规划不匹配'});c.bubbles.forEach((b,i)=>{const text=String(b.text),width=620*(b.w||48)/100*.7,height=390*(b.h||30)/100*.55,lines=text.split('\n').reduce((n,line)=>n+Math.max(1,Math.ceil(line.length*(b.size||18)/width)),0);if((b.x||0)+(b.w||48)>100||(b.y||0)+(b.h||30)>100||lines*(b.size||18)*1.35>height)result.push({id:c.id,text:'文字溢出 · 图层 '+(i+1)})})});if(!cover.title.trim())result.push({text:'封面缺少标题'});return result}
 function publishCheck(){const list=issues();dlg('发布前检查',list.length?list.map(x=>'<div class="issue">'+esc((x.id?'无字图 #'+x.id+' · ':'')+x.text)+(x.id?buttons('定位并修复','locate('+x.id+')'):buttons('编辑封面','editCover()'))+'</div>').join(''):'<p>缺图、图片采用、文字边界和封面检查通过。</p><label><input id="aigc" type="checkbox" style="width:auto">确认阅读版本展示 AIGC 标识</label>'+buttons('显式发布阅读版本','publishRelease()'))}
 function locate(id){discardDialog();const pi=pages.findIndex(p=>p.cells.some(c=>c.id===id));if(pi<0)return;by('pages').children[pi]?.scrollIntoView({block:'center'});if(issues().some(x=>x.id===id&&x.text.includes('文字')))editPage(pi);else historyFor(id)}
-function publishRelease(){if(issues().length)return publishCheck();if(!by('aigc')?.checked)return alert('请确认 AIGC 标识');if(saveFault)return persist();releases.push(buildReadingRelease('R'+(releases.length+1)));if(persist()){discardDialog();refresh();releaseList()}}
+function publishRelease(){if(issues().length)return publishCheck();if(!by('aigc')?.checked)return alert('请确认 AIGC 标识');if(saveFault)return persist();let nextRelease=1;while(releases.some(r=>r.id==='R'+nextRelease))nextRelease++;releases.push(buildReadingRelease('R'+nextRelease));if(persist()){discardDialog();refresh();releaseList()}}
 function releaseList(){dlg('已发布阅读版本',releases.length?releases.map((r,i)=>'<p>'+r.id+' · 设定 V'+r.settingVersion+' '+buttons('阅读此版本','readRelease('+i+')')+'</p>').join(''):'<p>尚无发布版本。工作区不等于已发布阅读稿。</p>')}
 function readRelease(i){const r=releases[i];dlg(r.id+' · 不可变阅读版本',readingHTML(r.pages,r.cover)+'<p>AIGC · AI 辅助生成</p>')}
 const baseEditPage=editPage;editPage=function(i){formSave=null;baseEditPage(i)};
@@ -514,13 +514,13 @@ people.splice(0,people.length,
  {name:'六斤',gender:'女',bio:'七斤与七斤嫂之女。',desc:'女童、双丫角，手拿炒豆，躲在乌桕树后。',ref:'',views:[]}
 );
 looks.splice(0,looks.length,
- {name:'傍晚归村 · 粗布短衫',owner:0,ready:false,ref:'',views:[],intro:'F-01 一致性锚点当前造型',desc:'光头、粗布短衫、湘妃竹长烟管'},
- {name:'土场晚饭',owner:1,ready:false,ref:'',views:[],intro:'F-01 基础造型',desc:'芭蕉扇、矮凳'},
- {name:'饭桌惊疑',owner:2,ready:false,ref:'',views:[],intro:'F-01 基础造型',desc:'家常衣着、饭篮'},
- {name:'乌桕树后',owner:3,ready:false,ref:'',views:[],intro:'F-01 基础造型',desc:'双丫角、炒豆'}
+ {name:'傍晚归村 · 粗布短衫',owner:0,ready:false,ref:'',views:[],intro:'本章一致性锚点造型',desc:'光头、粗布短衫、湘妃竹长烟管'},
+ {name:'土场晚饭',owner:1,ready:false,ref:'',views:[],intro:'本章基础造型',desc:'芭蕉扇、矮凳'},
+ {name:'饭桌惊疑',owner:2,ready:false,ref:'',views:[],intro:'本章基础造型',desc:'家常衣着、饭篮'},
+ {name:'乌桕树后',owner:3,ready:false,ref:'',views:[],intro:'本章基础造型',desc:'双丫角、炒豆'}
 );
 assets.splice(0,assets.length,
- {name:'临河土场',bio:'暮色、乌桕树与农家炊烟；F-01 场景引用。',ref:paint('scene',0)},
+ {name:'临河土场',bio:'暮色、乌桕树与农家炊烟；本章场景素材。',ref:paint('scene',0)},
  {name:'饭桌',bio:'七斤归来后传闻展开的场景引用。',ref:paint('scene',3)},
  {name:'湘妃竹长烟管',bio:'七斤锚点造型的道具引用。',ref:paint('prop',0)},
  {name:'炒豆与矮凳',bio:'九斤老太与六斤画格的道具引用。',ref:paint('prop',1)}
@@ -547,8 +547,8 @@ pages.splice(0,pages.length,
 nextCell=Math.max(nextCell,10);
 chapters.splice(0,chapters.length,['《风波》固定选段',['F-01 · 暮色土场至饭桌上的坏消息']]);
 activeChapter=0;
-Object.assign(config,{style:'受控 Webtoon 风格（阶段 0 提示词版本）',ratio:'9:16',world:'鲁镇乡村，傍晚。',method:'连续剧情 · F-01',layout:'标准竖向排列'});
-cover={title:'风波',subtitle:'鲁迅 · F-01 阅读版本模拟',enabled:true};
+Object.assign(config,{style:'受控 Webtoon 风格（阶段 0 提示词版本）',ratio:'9:16',world:'鲁镇乡村，傍晚。',method:'连续剧情',layout:'标准竖向排列'});
+cover={title:'风波',subtitle:'鲁迅 · 原型演示',enabled:true};
 document.querySelector('header strong').textContent='叙漫 ·《风波》';
 const workbenchSubtitle=document.querySelector('.main>.muted');if(workbenchSubtitle)workbenchSubtitle.textContent='正式 UI 原型 · 《风波》固定选段的材料追溯模拟（不构成模型通过）';
 const baseEditForTrace=edit;
@@ -566,9 +566,9 @@ refresh();
 </style>
 <script>
 // Published-reader interaction is isolated from editable workspace state.
-const readerProgressKey='narrapanel-web-reader-progress-1';
+const readerProgressKey='narrapanel-web-reader-progress-2';
 let readerProgress={};
-try{readerProgress=JSON.parse(localStorage.getItem(readerProgressKey)||'{}')||{}}catch(e){}
+try{readerProgress=JSON.parse(localStorage.getItem(readerProgressKey)||localStorage.getItem('narrapanel-web-reader-progress-1')||'{}')||{}}catch(e){}
 let readerState={release:0,page:0,panel:0,mode:'continuous',zoom:false,grid:false};
 let readerScrollReady=false;
 function readerPosition(i){const p=readerProgress[releases[i]?.id];return p&&p.page>=0&&p.page<releases[i].pages.length?{page:p.page,panel:Math.min(p.panel||0,releases[i].pages[p.page].cells.length-1)}:{page:0,panel:0}}
@@ -622,7 +622,7 @@ const originalRefreshForMaterials=refresh;
 refresh=function(){originalRefreshForMaterials();const props=by('props');if(props){const details=props.matches('details')?props:props.querySelector('details');if(details){const groups=['场景','道具'].map(type=>'<section class="asset-kind"><h3>'+type+' · '+assets.filter(a=>(a.type||'场景')===type).length+'</h3><div class="asset-kind-grid">'+assets.map((a,i)=>({a,i})).filter(x=>(x.a.type||'场景')===type).map(({a,i})=>'<article class="asset-kind-card"><div class="asset-kind-image">'+(a.ref?'<img src="'+esc(a.ref)+'" alt="'+esc(a.name)+'参考图">':'<span>'+type+'参考图待补充</span>')+'</div><div><b>'+esc(a.name)+'</b><p>'+esc(a.bio)+'</p><small>'+(type==='场景'?'剧情场景引用':'画格道具引用')+' · F-01 当前单元</small></div><div class="actions">'+buttons('查看 / 编辑',"asset("+i+")")+buttons('引用说明',"asset("+i+")")+'</div></article>').join('')+'</div></section>').join('');details.innerHTML='<summary>场景与道具 · '+assets.length+'</summary><div class="asset-type-groups">'+groups+'</div>'+buttons('新增场景或道具','asset(assets.length)');}}const looksRoot=by('looks');if(looksRoot){const originalDetails=looksRoot.open;looksRoot.outerHTML=wardrobe(originalDetails);const updated=by('looks');if(updated)updated.open=originalDetails;}}
 const originalAssets=assets;
 assets.splice(0,assets.length,
- {type:'场景',name:'临河土场',bio:'暮色、乌桕树与农家炊烟；F-01 场景引用。',ref:''},
+ {type:'场景',name:'临河土场',bio:'暮色、乌桕树与农家炊烟；本章场景素材。',ref:''},
  {type:'场景',name:'饭桌',bio:'七斤归来后传闻展开的场景引用。',ref:''},
  {type:'道具',name:'湘妃竹长烟管',bio:'七斤锚点造型的道具引用。',ref:''},
  {type:'道具',name:'炒豆与矮凳',bio:'九斤老太与六斤画格的道具引用。',ref:''}
@@ -637,8 +637,7 @@ function cloneAppearance(i){const copy=structuredClone(looks[i]);copy.name+=' ·
 function lookEditor(i){const l=looks[i];dlg(esc(people[l.owner].name)+' · '+esc(l.name),'<p>继承人物身份：'+esc(people[l.owner].name)+'。每套造型可有零个或多个参考视角。</p>'+uploadViews('look',i)+field('造型名称','name',l.name)+field('适用剧情 / 介绍','lookIntro',l.intro||'')+field('衣服 / 发型 / 配饰描述','lookDesc',l.desc||'')+'<p class="muted" data-reference-status role="status"></p><div class="actions">'+buttons('保存造型','saveLook('+i+')')+buttons('生成新候选','simulateReference(\'look\','+i+')')+buttons('关闭','modal.close()')+'</div>');trackForm(()=>saveLook(i))}
 // Older local edits can omit the demonstrator's independent text layers.
 const baselineText=['临河的土场上，晚饭时候。','“这真是一代不如一代！”','七斤低着头，慢慢地走来。','“皇帝坐了龙庭了。”','“我没有辫子。”','七斤嫂有些着急。'];
-// R1 was a temporary debugging draft. Rebuild only that release from the
-// confirmed workbench baseline; keep unrelated asset/workbench state intact.
+// Explicit publication only: initialization must never rebuild an existing release.
 function buildReadingRelease(id='R1'){
  const sourcePages=structuredClone(pages);
  const panels=sourcePages.map((page,index)=>({
@@ -651,9 +650,7 @@ function buildReadingRelease(id='R1'){
   id:'page-01',title:'F-01 · 暮色土场至饭桌上的坏消息',panels
  }],cover:structuredClone(cover),settings:structuredClone(config),settingVersion,aigc:true};
 }
-releases=releases.filter(release=>release?.id!=='R1');
-releases.unshift(buildReadingRelease());
-persist();
+// Keep all loaded snapshots byte-for-byte; historical fixtures live in the separate acceptance store.
 const workbench= document.querySelector('main.main');
 workbench.insertAdjacentHTML('beforebegin','<nav class="web-nav" aria-label="Web 主导航"></nav><section id="webScreen" class="web-screen" hidden></section>');
 const webScreen=by('webScreen');
@@ -788,7 +785,7 @@ const legacyReleaseLayoutEvidence=Object.freeze({R1:Object.freeze({'legacy-page-
 function readReleasePages(release){
  const items=Array.isArray(release?.pages)?release.pages:[];
  if(items.every(p=>Array.isArray(p.panels)))return items.map((p,pi)=>({id:p.id||'release-page-'+(pi+1),title:p.title||'分镜页 '+(pi+1),panels:p.panels}));
- return [{id:'legacy-page-01',title:'F-01 · 暮色土场至饭桌上的坏消息',panels:items.map((panel,pi)=>({id:'legacy-panel-'+String(pi+1).padStart(2,'0'),data:panel}))}];
+ return [{id:'legacy-page-01',title:'既有分镜页',panels:items.map((panel,pi)=>({id:'legacy-panel-'+String(pi+1).padStart(2,'0'),data:panel}))}];
 }
 function releasePanel(item){return item.data||item}
 function resolvePanelLayout(release,page,panel){
@@ -822,11 +819,30 @@ function bindReaderGestures(stage){let start=null;stage.addEventListener('touchs
 function bindWebtoonPosition(current,release,view){readerScrollReady=false;requestAnimationFrame(()=>{const target=by('release-panel-'+readerState.page+'-'+readerState.panel);if(target&&(readerState.scrollToPanel||!readerScrollReady))target.scrollIntoView({block:'center'});readerState.scrollToPanel=false;readerScrollReady=true});current.onscroll=()=>{if(!readerScrollReady)return;const target=current.getBoundingClientRect().top+current.clientHeight*.4;let nearest=null,distance=Infinity;current.querySelectorAll('.released-panel').forEach(el=>{const box=el.getBoundingClientRect(),d=box.top<=target&&box.bottom>=target?0:Math.min(Math.abs(box.top-target),Math.abs(box.bottom-target));if(d<distance){distance=d;nearest=el}});if(!nearest)return;const [pi,ci]=nearest.id.match(/release-panel-(\d+)-(\d+)/).slice(1).map(Number);if(pi===readerState.page&&ci===readerState.panel)return;readerState.page=pi;readerState.panel=ci;readerSave();const pos=by('readerPosition');if(pos)pos.textContent=readerPositionText(view)}}
 function readerPositionText(view){return '第 '+(readerState.page+1)+' 页 · 画格 '+(readerState.panel+1)+' / '+view[readerState.page].panels.length}
 function readerPanelDimensions(panel,layout){const count=(releasePanel(panel).cells||[]).length||1,gap=Math.max(0,count-1)*3;return layout==='horizontal'?{width:count*800+gap,height:1424}:layout==='vertical'?{width:800,height:count*1424+gap}:{width:800,height:1424}}
-function fitReaderPage(stage){const fit=stage.querySelector('.reader-page-fit');if(!fit)return;const width=Number(fit.dataset.panelWidth),height=Number(fit.dataset.panelHeight);if(!width||!height)return;const scale=Math.min(stage.clientWidth/width,stage.clientHeight/height);fit.style.setProperty('--reader-page-scale',String(scale));}
+// One fit calculation for original artwork plus its text, in all reader modes.
+function readerCanvasScale(availableWidth,availableHeight,sourceWidth,sourceHeight){
+ return Math.min(availableWidth/sourceWidth,availableHeight/sourceHeight);
+}
+function fitReaderWebtoon(current){
+ current.querySelectorAll('.released-image').forEach(image=>{
+  const canvas=image.querySelector('.released-canvas');if(!canvas)return;
+  const scale=readerCanvasScale(image.clientWidth,image.clientHeight,800,1424);
+  canvas.style.transform='scale('+scale+')';
+ });
+}
+function fitReaderPage(stage){const fit=stage.querySelector('.reader-page-fit');if(!fit)return;const width=Number(fit.dataset.panelWidth),height=Number(fit.dataset.panelHeight);if(!width||!height)return;const scale=readerCanvasScale(stage.clientWidth,stage.clientHeight,width,height);fit.style.setProperty('--reader-page-scale',String(scale));}
 let guidedResizeObserver=null;
-function guidedPageGeometry(release,page){const gap=12;let top=0,width=0;const panels=page.panels.map((panel,index)=>{const source=releasePanel(panel),layout=(source.cells||[]).length<2?'single':resolvePanelLayout(release,page,panel),size=readerPanelDimensions(panel,layout),entry={panel,index,layout,width:size.width,height:size.height,top};top+=size.height+gap;width=Math.max(width,size.width);return entry});return {width,height:Math.max(0,top-gap),panels:panels.map(entry=>{const count=(releasePanel(entry.panel).cells||[]).length||1,left=(width-entry.width)/2;return {...entry,left,images:Array.from({length:count},(_,image)=>({image,left:left+(entry.layout==='horizontal'?image*803:0),top:entry.top+(entry.layout==='vertical'?image*1427:0),width:800,height:1424}))}})}}
-function renderGuidedPage(release,page,pi,current,currentImage){const geometry=guidedPageGeometry(release,page),focus=geometry.panels[current].images[currentImage]||geometry.panels[current].images[0];return '<div class="reader-guided-camera" data-page-width="'+geometry.width+'" data-page-height="'+geometry.height+'" data-panel-x="'+focus.left+'" data-panel-y="'+focus.top+'" data-panel-width="'+focus.width+'" data-panel-height="'+focus.height+'" style="--reader-guided-page-width:'+geometry.width+'px;--reader-guided-page-height:'+geometry.height+'px"><section class="reader-sheet"><div class="released-page reader-guided-page">'+geometry.panels.map(entry=>{const source=releasePanel(entry.panel),images=source.cells||[],number=String(readerUnitNumber(pi,entry.index)).padStart(2,'0');return '<article class="released-panel guided-page-panel" id="release-panel-'+pi+'-'+entry.index+'" data-reader-key="'+esc(readerPanelKey(release,page,entry.panel))+'" style="left:'+entry.left+'px;top:'+entry.top+'px;width:'+entry.width+'px;height:'+entry.height+'px"><h3 class="released-panel-label">画格 '+number+' · '+esc(source.title||'画格')+'</h3><span class="reader-panel-number" aria-label="画格 '+number+'">'+number+'</span><div class="released-panel-images" data-layout="'+entry.layout+'">'+images.map((image,index)=>renderReleasedImage(image,index).replace('class="released-image"','class="released-image guided-image'+(entry.index===current&&index===currentImage?' current':'')+'"')).join('')+'</div></article>'}).join('')+'</div></section></div>'}
-function fitReaderGuided(stage){const camera=stage.querySelector('.reader-guided-camera');if(!camera)return;const pageWidth=Number(camera.dataset.pageWidth),pageHeight=Number(camera.dataset.pageHeight),panelX=Number(camera.dataset.panelX),panelY=Number(camera.dataset.panelY),panelWidth=Number(camera.dataset.panelWidth),panelHeight=Number(camera.dataset.panelHeight);const stageWidth=stage.clientWidth,stageHeight=stage.clientHeight;if(!pageWidth||!pageHeight||!panelWidth||!panelHeight||!stageWidth||!stageHeight)return;const pageFit=Math.min(stageWidth/pageWidth,stageHeight/pageHeight),focusFit=Math.min(stageWidth/(panelWidth*1.08),stageHeight/(panelHeight*1.28)),scale=Math.max(pageFit,focusFit),centerX=panelX+panelWidth/2,centerY=panelY+panelHeight/2;let x=stageWidth/2-centerX*scale,y=stageHeight/2-centerY*scale;const minX=stageWidth-pageWidth*scale,minY=stageHeight-pageHeight*scale;if(minX<=0)x=Math.min(0,Math.max(minX,x));else x=(stageWidth-pageWidth*scale)/2;if(minY<=0)y=Math.min(0,Math.max(minY,y));else y=(stageHeight-pageHeight*scale)/2;camera.dataset.pageFit=pageFit.toFixed(4);camera.dataset.focusScale=scale.toFixed(4);camera.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';}
+function guidedPageGeometry(release,page){const gap=12;let top=0,width=0;const panels=page.panels.map((panel,index)=>{const source=releasePanel(panel),layout=(source.cells||[]).length<2?'single':resolvePanelLayout(release,page,panel),size=source.composition?{width:620,height:520}:readerPanelDimensions(panel,layout),entry={panel,index,layout,width:size.width,height:size.height,top};top+=size.height+gap;width=Math.max(width,size.width);return entry});return {width,height:Math.max(0,top-gap),panels:panels.map(entry=>{const count=(releasePanel(entry.panel).cells||[]).length||1,left=(width-entry.width)/2;return {...entry,left,images:Array.from({length:count},(_,image)=>({image,left:left+(entry.layout==='horizontal'?image*803:0),top:entry.top+(entry.layout==='vertical'?image*1427:0),width:800,height:1424}))}})}}
+function renderGuidedPage(release,page,pi,current,currentImage){
+ const geometry=guidedPageGeometry(release,page),entry=geometry.panels[current],focus=releasePanel(entry.panel).composition?entry:(entry.images[currentImage]||entry.images[0]);
+ return '<div class="reader-guided-camera" data-page-width="'+geometry.width+'" data-page-height="'+geometry.height+'" data-panel-x="'+focus.left+'" data-panel-y="'+focus.top+'" data-panel-width="'+focus.width+'" data-panel-height="'+focus.height+'" style="--reader-guided-page-width:'+geometry.width+'px;--reader-guided-page-height:'+geometry.height+'px"><section class="reader-sheet"><div class="released-page reader-guided-page">'+geometry.panels.map(entry=>{
+  const source=releasePanel(entry.panel),images=source.cells||[],number=String(readerUnitNumber(pi,entry.index)).padStart(2,'0'),active=entry.index===current,composed=!!source.composition;
+  const art=composed?publicationPanelSVG(entry.panel,entry.index):'<div class="released-panel-images" data-layout="'+entry.layout+'">'+images.map((image,index)=>renderReleasedImage(image,index).replace('class="released-image"','class="released-image guided-image'+(active&&index===currentImage?' current':'')+'"')).join('')+'</div>';
+  return '<article class="released-panel guided-page-panel'+(active?' current-panel':'')+(composed?' composed-panel':'')+'" id="release-panel-'+pi+'-'+entry.index+'" data-reader-key="'+esc(readerPanelKey(release,page,entry.panel))+'" style="left:'+entry.left+'px;top:'+entry.top+'px;width:'+entry.width+'px;height:'+entry.height+'px"><h3 class="released-panel-label">画格 '+number+' · '+esc(source.title||'画格')+'</h3><span class="reader-panel-number" aria-label="画格 '+number+'">'+number+'</span>'+art+'</article>';
+ }).join('')+'</div></section></div>';
+}
+
+function fitReaderGuided(stage){const camera=stage.querySelector('.reader-guided-camera');if(!camera)return;const pageWidth=Number(camera.dataset.pageWidth),pageHeight=Number(camera.dataset.pageHeight),panelX=Number(camera.dataset.panelX),panelY=Number(camera.dataset.panelY),panelWidth=Number(camera.dataset.panelWidth),panelHeight=Number(camera.dataset.panelHeight);const stageWidth=stage.clientWidth,stageHeight=stage.clientHeight;if(!pageWidth||!pageHeight||!panelWidth||!panelHeight||!stageWidth||!stageHeight)return;const pageFit=readerCanvasScale(stageWidth,stageHeight,pageWidth,pageHeight),focusFit=readerCanvasScale(stageWidth,stageHeight,panelWidth*1.08,panelHeight*1.28),scale=Math.max(pageFit,focusFit),centerX=panelX+panelWidth/2,centerY=panelY+panelHeight/2;let x=stageWidth/2-centerX*scale,y=stageHeight/2-centerY*scale;const minX=stageWidth-pageWidth*scale,minY=stageHeight-pageHeight*scale;if(minX<=0)x=Math.min(0,Math.max(minX,x));else x=(stageWidth-pageWidth*scale)/2;if(minY<=0)y=Math.min(0,Math.max(minY,y));else y=(stageHeight-pageHeight*scale)/2;camera.dataset.pageFit=pageFit.toFixed(4);camera.dataset.focusScale=scale.toFixed(4);camera.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';}
 function bindGuidedCamera(stage){guidedResizeObserver?.disconnect();guidedResizeObserver=new ResizeObserver(()=>fitReaderGuided(stage));guidedResizeObserver.observe(stage);requestAnimationFrame(()=>fitReaderGuided(stage));}
 renderPublishedReader=function(){
  const release=releases[readerState.release];if(!release)return releaseList();const view=releaseView();if(!view.length)return;const s=readerState,page=view[s.page],mode=s.mode,saved=readerSave();let host=by('publishedReader');if(!host){host=document.createElement('section');host.id='publishedReader';host.className='reader-full';host.setAttribute('aria-label','已发布漫画阅读');document.body.append(host)}document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';
@@ -864,10 +880,12 @@ body{min-width:720px}.product-frame{display:grid;grid-template-columns:220px min
 </style>
 <script>
 // Full-product prototype state. Workbench state and ReadingRelease objects stay in the existing code.
-const appStoreKey='narrapanel-web-product-ui-v1';
+// The read-only historical file still writes v1 during Live Server refresh.
+// Isolate the current prototype while migrating its existing schema unchanged.
+const appStoreKey='narrapanel-web-product-ui-v2';
 const appDefault={signedIn:true,role:'operator',projects:[],trash:[],active:'nahan',route:'workbench',libraryQuery:'',libraryStatus:'全部',librarySort:'最近更新',importStep:1,importText:'',importTitle:'',rights:false,sourceVersions:[{id:1,text:'《呐喊.txt》正式小说来源'}],rewriteVersions:[{id:1,text:'改写稿待规划'}],readerReturn:'versions',adminTab:'用户与账户',taskFilter:'全部'};
 let appState=structuredClone(appDefault),appDirty=false,appNoticeTimer=0;
-try{const saved=JSON.parse(localStorage.getItem(appStoreKey)||'null');if(saved&&Array.isArray(saved.projects))appState={...appState,...saved}}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem(appStoreKey)||localStorage.getItem('narrapanel-web-product-ui-v1')||'null');if(saved&&Array.isArray(saved.projects))appState={...appState,...saved}}catch(e){}
 if(appState.inspectorCollapsed===undefined)appState.inspectorCollapsed=innerWidth<1600;
 function appPersist(){try{localStorage.setItem(appStoreKey,JSON.stringify(appState));return true}catch(e){appNotice('演示状态保存失败；当前输入仍在页面中。');return false}}
 function appNotice(text){let el=by('productNotice');if(!el){el=document.createElement('div');el.id='productNotice';el.setAttribute('role','status');document.body.append(el)}el.textContent=text;el.hidden=false;clearTimeout(appNoticeTimer);appNoticeTimer=setTimeout(()=>el.hidden=true,4200)}
@@ -887,7 +905,7 @@ function appInspector(){
 function appSelectPanel(i){appState.selectedPanel=i;appPersist();appInspector()}
 function appToggleInspector(){appState.inspectorCollapsed=!appState.inspectorCollapsed;appPersist();appFrame.classList.toggle('inspector-collapsed',appState.inspectorCollapsed);appTop();appInspector()}
 function appTop(){const route=appState.route,p=appProject(),project=appIsProject(route);by('productTop').innerHTML='<strong>叙漫</strong><span class="product-breadcrumb">'+(project?'<a href="#projects" onclick="appGo(\'projects\');return false">作品库</a> / '+esc(p?.name||'项目')+' / ':'产品 / ')+esc(appLabels[route]||route)+'</span><span class="top-spacer"></span>'+(route==='workbench'?'<button onclick="appToggleInspector()" aria-expanded="'+(!appState.inspectorCollapsed)+'" aria-controls="productInspector">'+(appState.inspectorCollapsed?'显示画格属性':'收起画格属性')+'</button><button onclick="settings()">作品设定</button><button onclick="publishCheck()">发布前检查</button>':'')+'<button onclick="appGo(\'tasks\')" aria-label="通知和任务">通知</button><button onclick="appHelp()">帮助</button><button onclick="appGo(\'account\')">账户</button>'}
-function appSide(){const route=appState.route,project=appIsProject(route),items=project?appProjectNav:appGlobalNav;by('productSide').innerHTML='<div class="product-logo">叙漫</div>'+(project?'<button class="back-link" onclick="appGo(\'projects\')">← 返回作品库</button><h3>《'+esc(appProject()?.name||'项目')+'》</h3>':'<h3>产品导航</h3>')+items.map(([id,label])=>'<button aria-current="'+(route===id||id==='publish'&&['versions','exports'].includes(route)?'page':'false')+'" onclick="appGo(\''+id+'\')">'+label+'</button>').join('')+(project?'<h3>发布</h3><button onclick="appGo(\'versions\')">已发布版本</button><button onclick="appGo(\'exports\')">导出成果</button><h3>后续规划</h3><button class="planned" onclick="appGo(\'planned\')">素材库等 · M2</button>':'<h3>更多</h3><button onclick="appGo(\'trash\')">回收站</button>'+(appState.role==='operator'?'<button onclick="appGo(\'admin\')">权限管理</button>':''))}
+function appSide(){const route=appState.route,project=appIsProject(route),items=project?appProjectNav:appGlobalNav;by('productSide').innerHTML='<div class="product-logo">叙漫</div>'+(project?'<button class="back-link" onclick="appGo(\'projects\')">← 返回作品库</button><h3>《'+esc(appProject()?.name||'项目')+'》</h3>':'<h3>产品导航</h3>')+items.map(([id,label])=>'<button aria-current="'+(route===id?'page':'false')+'" onclick="appGo(\''+id+'\')">'+label+'</button>').join('')+(project?'<h3>发布</h3><button aria-current="'+(route==='versions'?'page':'false')+'" onclick="appGo(\'versions\')">已发布版本</button><button aria-current="'+(route==='exports'?'page':'false')+'" onclick="appGo(\'exports\')">导出成果</button><h3>后续规划</h3><button class="planned" onclick="appGo(\'planned\')">素材库等 · M2</button>':'<h3>更多</h3><button onclick="appGo(\'trash\')">回收站</button>'+(appState.role==='operator'?'<button onclick="appGo(\'admin\')">权限管理</button>':''))}
 function appRender(){
  const route=appState.route;
  appFrame.classList.toggle('workbench-layout',route==='workbench');appFrame.classList.toggle('inspector-collapsed',!!appState.inspectorCollapsed);
@@ -1078,13 +1096,13 @@ function nahanFengboBaseState(){
   {name:'六斤',gender:'女',bio:'七斤与七斤嫂之女。',desc:'女童、双丫角，手拿炒豆。',ref:'',views:[]}
  ];
  const fbLooks=[
-  {name:'傍晚归村 · 粗布短衫',owner:0,ready:false,ref:'',views:[],intro:'F-01 一致性锚点当前造型',desc:'光头、粗布短衫、湘妃竹长烟管'},
-  {name:'土场晚饭',owner:1,ready:false,ref:'',views:[],intro:'F-01 基础造型',desc:'芭蕉扇、矮凳'},
-  {name:'饭桌惊疑',owner:2,ready:false,ref:'',views:[],intro:'F-01 基础造型',desc:'家常衣着、饭篮'},
-  {name:'乌桕树后',owner:3,ready:false,ref:'',views:[],intro:'F-01 基础造型',desc:'双丫角、炒豆'}
+  {name:'傍晚归村 · 粗布短衫',owner:0,ready:false,ref:'',views:[],intro:'本章一致性锚点造型',desc:'光头、粗布短衫、湘妃竹长烟管'},
+  {name:'土场晚饭',owner:1,ready:false,ref:'',views:[],intro:'本章基础造型',desc:'芭蕉扇、矮凳'},
+  {name:'饭桌惊疑',owner:2,ready:false,ref:'',views:[],intro:'本章基础造型',desc:'家常衣着、饭篮'},
+  {name:'乌桕树后',owner:3,ready:false,ref:'',views:[],intro:'本章基础造型',desc:'双丫角、炒豆'}
  ];
  const fbAssets=[
-  {type:'场景',name:'临河土场',bio:'暮色、乌桕树与农家炊烟；F-01 场景引用。',ref:paint('scene',0)},
+  {type:'场景',name:'临河土场',bio:'暮色、乌桕树与农家炊烟；本章场景素材。',ref:paint('scene',0)},
   {type:'场景',name:'饭桌',bio:'七斤归来后传闻展开的场景引用。',ref:paint('scene',3)},
   {type:'道具',name:'湘妃竹长烟管',bio:'七斤锚点造型的道具引用。',ref:paint('prop',0)},
   {type:'道具',name:'炒豆与矮凳',bio:'九斤老太与六斤画格的道具引用。',ref:paint('prop',1)}
@@ -1095,12 +1113,12 @@ function nahanFengboBaseState(){
   {title:'饭桌上的坏消息',chapter:0,boundLooks:[0,2],cells:[fengboImages[3],fengboImages[4]]},
   {title:'恐慌与余波',chapter:0,boundLooks:[2],cells:[fengboImages[5]]}
  ];
- return {pages:panels,people:fbPeople,looks:fbLooks,assets:fbAssets,config:{...config,style:'受控 Webtoon 风格（阶段 0 提示词版本）',ratio:'9:16',world:'鲁镇乡村，傍晚。',method:'连续剧情 · F-01',layout:'标准竖向排列'},settingVersion:1,releases:[],cover:{title:'风波',subtitle:'鲁迅 · F-01 阅读版本模拟',enabled:false}};
+ return {pages:panels,people:fbPeople,looks:fbLooks,assets:fbAssets,config:{...config,style:'受控 Webtoon 风格（阶段 0 提示词版本）',ratio:'9:16',world:'鲁镇乡村，傍晚。',method:'连续剧情',layout:'标准竖向排列'},settingVersion:1,releases:[],cover:{title:'风波',subtitle:'鲁迅 · 原型演示',enabled:false}};
 }
 function nahanFengboChapterState(chapter){
  const state=nahanFengboBaseState();
  state.releases=[];
- state.cover={title:'呐喊',subtitle:'风波 · 复用 F-01 工作区素材',enabled:false};
+ state.cover={title:'呐喊',subtitle:'狂人日记 · 原型演示',enabled:false};
  state.sourceProvenance={sourceNovel:'《呐喊.txt》',chapter:'《风波》',unit:'F-01',reuseBasis:'对应篇目中已验收的分镜页与画格素材',source:fengboTrace.source,trace:structuredClone(fengboTrace.panels),stage0Disposition:fengboTrace.stage0};
  state.config={...state.config,style:'未选择',ratio:'待规划',method:'当前章节分镜规划待确认'};
  state.assets=(state.assets||[]).map(asset=>({...asset,type:asset.type||(asset.name.includes('土场')||asset.name==='饭桌'?'场景':'道具')}));
@@ -1407,9 +1425,8 @@ const unifiedRenderBase=statusRenderBase;
 nahanRender=function(){const result=unifiedRenderBase();if(!result)return result;const chapter=shoutChapter<2?shoutNovel.front[shoutChapter]:shoutNovel.chapters[shoutChapter-2],front=shoutChapter<2,history=shoutChapter===8,sheets=history?[]:unifiedSheets();const section=by('pages').querySelector('.chapter-section');const nav=section.querySelector('.material-boundary').outerHTML;
  section.innerHTML='<header class="chapter-section-head"><div><h2>'+esc(chapter.name)+'</h2><p>原文已建立章节索引 · 摘要为原型人工整理；生产解析未开始</p></div></header>'+nav+'<div class="app-note">规划：'+(sheets.length?(unifiedPlan(sheets.flatMap(s=>s.items))==='已确认'?'当前页格已确认；全章覆盖待检查':'部分规划'):'未规划')+' · 图片采用：'+(sheets.length?all().filter(c=>unifiedPicture(c)==='已采用').length+'/'+all().length+' 张':'未开始')+' · 发布：'+(releases.length?releases.length+'个本章版本':'未发布')+'</div><article class="shout-summary"><h3>章节概要 · 原型整理</h3><p>'+esc(chapter.summary)+'</p></article><details><summary>剧情场景、事件与来源覆盖</summary><p>来源：《呐喊.txt》 · '+esc(chapter.range)+'。下列为人工整理索引，不是生产解析结果；测试页仅覆盖摘录，不表示全章覆盖完成。</p><p>剧情场景：'+chapter.scenes.map(esc).join('、')+'</p><ol>'+chapter.events.map((e,i)=>'<li>'+esc(e)+' · '+(chapter.eventRanges?.[i]?'原文范围 '+esc(chapter.eventRanges[i]):'精确事件锚点待补充')+' · 正式生产覆盖待规划</li>').join('')+'</ol></details>';
  if(sheets.length){section.insertAdjacentHTML('beforeend',sheets.map(s=>'<section class="storyboard-sheet"><header class="storyboard-sheet-head"><div><h2>分镜页 '+esc(s.id)+' · 交互测试数据</h2><p>'+s.items.length+' 个正式画格（本地测试对象） · 规划：'+unifiedPlan(s.items)+'；不代表模型解析成果</p></div><div class="actions">'+buttons('检查本页 '+s.id,'unifiedPageCheck(\''+s.id+'\')')+buttons('整页预览 '+s.id,'unifiedPreview(\''+s.id+'\')')+'</div></header><div class="storyboard-grid">'+s.items.map(({p,i})=>unifiedCard(p,i)).join('')+'</div></section>').join('')+'<div class="shout-empty">其余剧情尚未建立正式页格；候选规划与 UI 占位不计正式画格。</div>');}
- else section.insertAdjacentHTML('beforeend','<div class="shout-empty"><h3>尚未创建正式分镜页</h3><p>本内容单元正式生产页格：0；规划与图片生成尚未开始。</p>'+buttons('开始规划',"dlg('规划入口','<p>当前没有已确认的规划；前置内容的最终规划形式尚未冻结。</p>')")+'</div>');
- if(history)section.insertAdjacentHTML('beforeend','<details><summary>阶段0历史参考 · F-01（非当前小说解析成果）</summary><p>阶段 0 历史参考，仅用于历史成果追溯，不属于《呐喊》当前正式解析成果，不构成后续产品功能、数据模型、数据库结构、后端接口或前后端业务实现依据。</p><p>4格6图为阶段 0 历史生成成果，后来复用于当前工作台；历史图片及版本未删除。</p>'+storyboardSheetMarkup(pages,1,'F-01 · 历史参考')+'</details>');
- by('counts').textContent=front?'前置内容 · 正式 0 页 / 0 格':history?'正式生产 0 页 / 0 格 · 历史参考 F-01 1页4格6图':sheets.length?'正式生产 0 页 · 交互测试 '+sheets.length+' 页 / '+pages.length+' 个正式测试画格':'正式 0 页 / 0 格';return result;};
+ else section.insertAdjacentHTML('beforeend','<div class="shout-empty"><h3>尚未创建正式分镜页</h3><p>本内容单元正式生产页格：0；规划与图片生成尚未开始。</p>'+buttons('开始规划','publicationPlanningEntry()')+'</div>');
+ by('counts').textContent=front?'前置内容 · 正式 0 页 / 0 格':history?'本章尚未建立当前分镜页 / 画格':sheets.length?'正式生产 0 页 · 交互测试 '+sheets.length+' 页 / '+pages.length+' 个正式测试画格':'正式 0 页 / 0 格';return result;};
 function unifiedPreview(id,mode='panels'){const sheet=unifiedSheets().find(s=>s.id===id);if(!sheet)return;dlg('分镜页 '+id+' · '+(mode==='page'?'整页模式':'画格模式'),'<div class="actions">'+buttons('画格模式',"unifiedPreview('"+id+"','panels')")+buttons('整页模式',"unifiedPreview('"+id+"','page')")+'</div><div class="'+(mode==='page'?'storyboard-page-browser':'storyboard-panel-browser')+'">'+sheet.items.map(({p,i})=>'<section class="storyboard-page-panel"><span class="storyboard-panel-number">'+(i%4+1)+'</span><div class="comic-stack '+(p.cells.length>1?'multiple':'')+'" style="--image-count:'+p.cells.length+'">'+p.cells.map(c=>c.image?art(c):'<div class="empty">'+unifiedPicture(c)+'</div>').join('')+'</div></section>').join('')+'</div>')}
 const unifiedSaveBase=saveCell;saveCell=function(id){const c=cell(id);if(pages.some(p=>p.sample)){const changed=by('desc')?.value!==c.desc;if(changed){c.relation='待检查';pages.find(p=>p.cells.includes(c)).plan='需重新检查'}}unifiedSaveBase(id)};
 const unifiedPlanningSave=unifiedPlanSave;unifiedPlanSave=function(i){const p=pages[i];const hasImage=p.cells.some(c=>c.image);unifiedPlanningSave(i);if(hasImage&&p.plan==='待确认'){p.plan='需重新检查';p.cells.forEach(c=>{if(c.image)c.relation='待检查'});persist();refresh()}};
@@ -1432,7 +1449,7 @@ nahanRender=function(){const out=unifiedFinalRender();if(!out)return out;
 };
 function unifiedFinalRenderWithControls(rerender=true){if(rerender)unifiedFinalRender();const sample=pages.some(p=>p.sample),history=shoutChapter===8;
  if(sample)by('global').innerHTML='<h2>本次生成 · 交互测试</h2><p>本章2个测试分镜页；仅已确认画格可提交模拟图片任务。费用为0。</p><p>范围与成本确认在所属图片入口完成，成功图片保留。</p>'+buttons('检查本章范围',"unifiedPageCheck('')");
- if(history){by('global').innerHTML='<h2>本次生成</h2><p>历史参考不进入当前小说生成任务。</p>';by('nahan-material-boundary').innerHTML='<b>当前章节素材上下文：风波</b><p>本章素材按剧情关联展示；F-01 图片只作阶段0历史参考，不是当前小说解析成果。</p>';by('materialTrace').innerHTML='<p>阶段0历史图片与原始版本继续保留；当前小说正式规划未开始。</p>'}
+ if(history){by('global').innerHTML='<h2>本次生成</h2><p>请先确认本章剧情规划，再选择图片生成范围。</p>';by('nahan-material-boundary').innerHTML='<b>当前章节素材上下文：风波</b><p>本章素材按剧情关联展示；与其他章节保持独立。</p>';by('materialTrace').innerHTML='<p>正文剧情规划与图片生成分别确认，不会自动创建画格。</p>'}
  return true;
 }
 function unifiedLoad(id,fail){cell(id).loadFault=fail;persist();refresh()}
@@ -1730,4 +1747,273 @@ let flowInterrupted=false;for(const s of Object.values(chapterFlowStore.chapters
 if(appProject()?.id==='nahan'){flowApplyStored();flowRefresh()}
 </script>
 
+
+<style>
+/* Presentation only: existing material, layout and editing controls stay intact. */
+#pages .chapter-section-head{padding:24px 0 16px;border-bottom:1px solid #e6e0ec;margin-bottom:20px}
+#pages .storyboard-sheet{margin-top:28px;border:1px solid #ded5e8;border-radius:16px;background:#faf8fc;overflow:hidden}
+#pages .storyboard-sheet-head{padding:20px 24px;background:#f0eaf7;border-bottom:1px solid #ded5e8;align-items:center;gap:16px}
+#pages .storyboard-grid{padding:20px;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#pages .storyboard-grid>article{background:white;border:1px solid #e4ddeb;border-radius:12px;padding:20px;min-width:0;box-shadow:0 3px 12px #37234508}
+#pages .storyboard-grid blockquote{font-size:13px;line-height:1.8;border-left:3px solid #b9a4cd;background:#f9f6fc;padding:12px;margin:14px 0}
+#pages .storyboard-grid .actions{gap:8px;flex-wrap:wrap;margin-top:12px}
+#pages .flow-sources{padding:14px 0 0;border-top:1px solid #eee7f4;margin-top:20px;font-size:12px;color:#685976}
+.publication-checks{padding-left:22px;line-height:1.9}.publication-cover{padding:56px 24px;text-align:center;background:#f4eef8;color:#32223d;border:1px solid #ded2e8;border-radius:12px;margin:0 auto 24px;max-width:720px}.publication-cover h1{font-size:38px}.publication-cover small{display:block;margin-top:28px}.publication-summary{display:flex;gap:14px;flex-wrap:wrap}.publication-summary>span{padding:10px 14px;background:#f4eef9;border-radius:8px}.publication-action{margin-top:20px;padding:20px;background:#f8f5fb;border-radius:12px}.publication-action button{margin:4px}.publication-action button:disabled{opacity:.5;cursor:not-allowed}
+@media(min-width:1900px){#pages .storyboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){#pages .storyboard-grid{grid-template-columns:1fr;padding:12px;gap:16px}#pages .storyboard-sheet-head{padding:16px;flex-wrap:wrap}.publication-cover h1{font-size:28px}}
+</style>
+<script>
+// Dec 11: scoped prototype publication draft. Never repair accepted workbench data to publish.
+function publicationPlanningEntry(){const front=shoutChapter<2;const title=shoutChapter===0?'前置简介规划':shoutChapter===1?'自序规划':'正文剧情规划';dlg(title,'<p>'+(shoutChapter===0?'当前为前置简介。可先整理作品介绍与阅读展示，不按正文剧情自动建格。':shoutChapter===1?'当前为作者自序。请先确认自序的叙述与展示范围，再决定是否建立分镜。':'当前为正文《'+esc(shoutNovel.chapters[shoutChapter-2].name)+'》。请先审阅章节概要、顺序事件及人物、场景、道具关联，再确认分镜规划范围。')+'</p><p>此入口仅展示规划引导，不自动解析、生成图片或覆盖已有画格。</p>'+appButton('关闭','discardDialog()'))}
+function publicationStore(){return appProject().prototypePublication}
+function publicationFreeze(value){if(value&&typeof value==='object'){Object.values(value).forEach(publicationFreeze);Object.freeze(value)}return value}
+function publicationCreateDraft(){const source=nahanLoadedChapterIndex===0?snapshot():nahanEnsureChapterState(0);const grouped=[];source.pages.forEach((p,i)=>{const id=p.sheetId||'T-01';let sheet=grouped.find(x=>x.id===id);if(!sheet){sheet={id,title:'狂人日记 · '+id,panels:[]};grouped.push(sheet)}const data=structuredClone(p);data.cells.forEach((c,j)=>{if(!c.image||c.loadFault){c.image=sampleArt(i,j);c.prototypePlaceholder=true}c.status='已生成';c.loadFault=false;c.relation='匹配';c.bubbles=[]});data.composition=structuredClone(layoutSaved['nahan:2:'+(p.id||p.title||i)]||null);sheet.panels.push({id:'demo-panel-'+(i+1),data})});return {pages:grouped,cover:{title:'呐喊',subtitle:'狂人日记 · 原型演示',enabled:true},settings:structuredClone(source.config),aigc:true,coverSaved:false,updated:new Date().toISOString()}}
+function publicationSnapshot(draft,id){return {id,date:new Date().toISOString(),prototypeDemo:true,demo:true,chapter:'第01章 · 狂人日记',settingVersion,settings:structuredClone(draft.settings),pages:structuredClone(draft.pages),cover:structuredClone(draft.cover),aigc:true,source:'当前狂人日记画格的独立演示副本；缺图使用现有原型示意图；不代表全章完成或真实生成',schema:'ReadingRelease',textPolicy:'演示副本不带编辑态文字气泡；不修改工作台原图与气泡'}}
+function publicationEnsure(){if(appProject()?.id!=='nahan')return;const p=appProject();if(!p.prototypePublication){const draft=publicationCreateDraft();p.prototypePublication={draft,releases:[publicationSnapshot(draft,'DEMO-01')],status:'已准备原型演示版本；未执行本次发布'};appPersist()}p.prototypePublication.releases.forEach(publicationFreeze)}
+function publicationChecks(){const d=publicationStore().draft,rows=[];for(const page of d.pages)for(const panel of page.panels){const p=panel.data;for(const c of p.cells){if(!c.image)rows.push({type:'缺图',where:page.id+' / '+p.title,reason:'内部图片 '+c.id+' 缺少图片'});if(c.status!=='已生成')rows.push({type:'未采用图片',where:page.id+' / '+p.title,reason:'内部图片 '+c.id+' 尚未采用'});for(const b of c.bubbles||[]){if(b.x<0||b.y<0||b.x+(b.w||48)>100||b.y+(b.h||30)>100)rows.push({type:'文字边界',where:page.id+' / '+p.title,reason:'气泡超出图片边界'})}}}if(!d.pages.length)rows.push({type:'缺图',where:'正文',reason:'没有正文分镜页'});if(!d.cover.title.trim())rows.push({type:'封面',where:'封面',reason:'标题不能为空'});if(!d.coverSaved)rows.push({type:'封面',where:'封面',reason:'请保存当前封面后继续发布'});if(!d.aigc)rows.push({type:'AIGC 标识',where:'发布设置',reason:'请确认原型演示与 AIGC 标识'});return rows}
+function publicationCheckHTML(){const errors=publicationChecks();return '<ul class="publication-checks">'+['缺图','未采用图片','文字边界','封面','AIGC 标识'].map(type=>{const list=errors.filter(x=>x.type===type);return '<li><b>'+type+'：'+(list.length?'未通过':'通过')+'</b>'+list.map(x=>'<div>'+esc(x.where)+'：'+esc(x.reason)+'</div>').join('')+'</li>'}).join('')+'</ul>'}
+function publicationActions(){const errors=publicationChecks();return '<div class="publication-action"><p role="status">'+(errors.length?'暂不可发布：'+errors.map(x=>esc(x.where+' · '+x.reason)).join('；'):'检查全部通过，可以显式发布。')+'</p><button class="primary" '+(errors.length?'disabled aria-disabled="true"':'')+' onclick="publicationPublish()">发布</button>'+appButton('封面 · 特殊阅读展示项','publicationEditCover()')+appButton('整页预览','publicationPreview()')+'</div>'}
+function publicationCheck(){publicationEnsure();dlg('发布前检查 · 原型演示',publicationCheckHTML()+'<label><input type="checkbox" id="publicationAigc" '+(publicationStore().draft.aigc?'checked':'')+' onchange="publicationSetAigc(this.checked)"> 确认原型演示与 AIGC 标识</label>'+publicationActions()+appButton('返回发布与导出',"discardDialog();appGo('publish')"))}
+function publicationSetAigc(value){const d=publicationStore().draft,old=d.aigc;d.aigc=value;if(!appPersist()){d.aigc=old;return}publicationCheck()}
+function publicationEditCover(){publicationEnsure();const c=publicationStore().draft.cover;dlg('封面 · 特殊阅读展示项',field('标题','coverTitle',c.title)+field('副标题','coverSubtitle',c.subtitle)+'<p>封面随发布版本保存，不计入正文分镜页和画格数量；阅读三种模式不额外插入封面卡。保存封面不等于发布。</p>'+appButton('保存封面','publicationSaveCover()','primary')+appButton('关闭',"discardDialog();appGo('publish')"));trackForm(publicationSaveCover)}
+function publicationSaveCover(){const store=publicationStore(),old=structuredClone(store.draft),status=store.status;store.draft.cover={title:by('coverTitle').value,subtitle:by('coverSubtitle').value,enabled:true};store.draft.coverSaved=true;store.draft.updated=new Date().toISOString();store.status='封面已保存；尚未发布';if(saveFault||!appPersist()){store.draft=old;store.status=status;appNotice('封面保存失败，请保留输入并重试');return false}dirty=false;discardDialog();appGo('publish');appNotice('封面已保存；检查已更新，请点击发布创建新版本');return true}
+function publicationPreview(){const d=publicationStore().draft;dlg('整页预览 · 原型演示',publicationCoverHTML(d.cover)+d.pages.map((page,pi)=>'<section><h3>'+esc(page.title)+'</h3>'+page.panels.map((panel,i)=>renderReleasedPanel({prototypeDemo:true,id:'draft'},page,panel,0,i).replaceAll('id="release-panel-0-', 'id="draft-panel-'+pi+'-')).join('')+'</section>').join('')+'<p>预览不会创建发布版本。</p>')}
+function publicationPublish(){const store=publicationStore();if(publicationChecks().length)return publicationCheck();const oldStatus=store.status;let count=store.releases.length+1,id;do{id='DEMO-'+String(count++).padStart(2,'0')}while(store.releases.some(r=>r.id===id));const release=publicationSnapshot(store.draft,id);store.releases.push(release);store.status='发布成功：'+id+' · 原型演示快照已创建';if(saveFault||!appPersist()){store.releases.pop();store.status=oldStatus;appNotice('发布保存失败，未创建新版本；请重试');return}publicationFreeze(release);discardDialog();appGo('publish');appNotice(store.status)}
+function publicationVersionRows(){return publicationStore().releases.map((r,i)=>'<article class="web-card"><span class="app-pill">原型演示版本</span><h3>'+esc(r.id)+' · '+esc(r.chapter)+'</h3><p>'+r.pages.length+' 页 / '+r.pages.reduce((n,p)=>n+p.panels.length,0)+' 格 · '+esc(r.date)+'</p>'+appButton('版本信息 '+r.id,'publicationInfo('+i+')')+appButton('进入阅读 '+r.id,'publicationRead('+i+')','primary')+'</article>').join('')}
+function publicationInfo(i){const r=publicationStore().releases[i];dlg('版本信息 · '+r.id,'<p>ReadingRelease · 固定本地演示快照</p><p>'+esc(r.source)+'</p><p>'+esc(r.textPolicy)+'</p><p>封面：'+esc(r.cover.title)+' / '+esc(r.cover.subtitle)+'</p><p>'+esc(r.date)+' · 工作台、封面草稿后续编辑不会覆盖本版本。</p>'+appButton('进入阅读 '+r.id,'publicationRead('+i+')')+appButton('关闭','discardDialog()'))}
+const publicationAppPublishBase=appPublish;appPublish=function(){if(appProject()?.id!=='nahan'||shoutChapter===8)return publicationAppPublishBase();publicationEnsure();const store=publicationStore(),d=store.draft;return appSection('发布与导出','<div class="app-note">原型演示：使用《狂人日记》现有画格的独立副本。缺图采用现有示意图，演示副本不带工作台编辑气泡；不是云端发布或真实 AI 生成，不修改工作台。</div><p role="status">'+esc(store.status)+'</p><div class="web-card"><h2>发布前检查</h2><p>封面状态：'+(d.coverSaved?'已保存':'待保存')+' · 已发布 '+store.releases.length+' 个演示版本</p>'+publicationCheckHTML()+appButton('打开检查','publicationCheck()','primary')+publicationActions()+'</div><h2>已发布版本</h2><div class="web-cards">'+publicationVersionRows()+'</div>','保存封面、打开检查和预览不会发布；显式发布才创建新快照。')};
+const publicationAppVersionsBase=appVersions;appVersions=function(){if(appProject()?.id!=='nahan'||shoutChapter===8)return publicationAppVersionsBase();publicationEnsure();return appSection('已发布版本','<div class="web-cards">'+publicationVersionRows()+'</div>'+(releases.length?'<h2>原有章节版本</h2>'+publicationAppVersionsBase():''),'ReadingRelease 原型演示版本与工作台独立保存；历史版本不覆盖。')};
+let publicationReaderPrevious=null;
+function publicationRead(i){publicationEnsure();appState.readerReturn=appState.route;appPersist();if(publicationReaderPrevious===null)publicationReaderPrevious=releases;releases=publicationStore().releases;readRelease(i)}
+const publicationCloseReaderBase=closePublishedReader;closePublishedReader=function(){publicationCloseReaderBase();if(publicationReaderPrevious!==null){releases=publicationReaderPrevious;publicationReaderPrevious=null}appRender()};
+function publicationCoverHTML(c){return '<section class="publication-cover" aria-label="阅读封面"><p>原型演示版本</p><h1>'+esc(c.title)+'</h1><p>'+esc(c.subtitle)+'</p><small>特殊阅读展示项 · 不计入正文页格</small></section>'}
+const publicationReleasedPanelBase=renderReleasedPanel;renderReleasedPanel=function(release,page,panel,pi,ci,options={}){if(!release.prototypeDemo)return publicationReleasedPanelBase(release,page,panel,pi,ci,options);return '<article class="publication-snapshot-panel" style="width:100%;aspect-ratio:620/520">'+publicationPanelSVG(panel,ci)+'</article>'};
+// One snapshot renderer for page thumbnails, Page, Webtoon and Guided.
+function publicationImageSVG(c,x,y,w,h){if(!c)return '';return '<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 800 1424" preserveAspectRatio="xMidYMid meet">'+(c.image?'<image href="'+esc(c.image)+'" width="800" height="1424"/>':'<text x="400" y="712" text-anchor="middle" fill="#51455c">图片待生成</text>')+((c.bubbles||[]).length?'<foreignObject width="800" height="1424"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:800px;height:1424px">'+c.bubbles.map((b,j)=>shapeMarkup({...b,w:b.w||48,h:b.h||30,size:b.size||18,font:b.font||'sans-serif',align:b.align||'center',color:b.color||'#272030',fill:b.fill||'#fff',stroke:b.stroke||'#302637',border:b.border??1.5,opacity:b.opacity??100},0,j,false)).join('')+'</div></foreignObject>':'')+'</svg>'}
+function publicationPanelSVG(panel,index){const data=releasePanel(panel),cells=data.cells||[],saved=data.composition,regions=saved?.regions||cells.map((c,j)=>({x:0,y:100*j/Math.max(1,cells.length),w:100,h:100/Math.max(1,cells.length),image:c.id,shape:'rect'}));return '<svg viewBox="0 0 620 520" width="100%" height="100%" data-panel-id="'+esc(panel.id||data.id||index)+'" role="img" aria-label="画格 '+(index+1)+' · '+esc(data.title||'画格')+'"><rect width="620" height="520" fill="#eee"/>'+regions.map((r,j)=>{const c=cells.find(c=>c.id===r.image),x=r.x*6.2,y=r.y*5.2,w=r.w*6.2,h=r.h*5.2;return '<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" style="clip-path:'+layoutClip(r.shape)+'"><rect width="100%" height="100%" fill="#eee"/>'+publicationImageSVG(c,0,0,w,h)+(saved?'<rect x="1" y="1" width="'+Math.max(0,w-2)+'" height="'+Math.max(0,h-2)+'" fill="none" stroke="'+esc(saved.borderColor||'#776197')+'" stroke-width="2"/>':'')+'</svg>'}).join('')+'<circle cx="23" cy="497" r="15" fill="#19151dcc"/><text x="23" y="502" text-anchor="middle" fill="white" font-size="13">'+(index+1)+'</text></svg>'}
+function publicationPageSVG(page,{focus=-1}={}){const height=Math.max(1,page.panels.length)*520;return '<svg class="publication-page-art" data-page-id="'+esc(page.id)+'" viewBox="0 0 620 '+height+'" role="img" aria-label="分镜页 '+esc(page.id)+' · '+page.panels.length+' 个画格"><rect width="620" height="'+height+'" fill="#28232c"/>'+page.panels.map((panel,i)=>'<svg x="0" y="'+i*520+'" width="620" height="520" style="opacity:'+(focus<0||focus===i?1:.38)+'">'+publicationPanelSVG(panel,i)+'</svg>').join('')+'</svg>'}
+function publicationReaderGrid(view){return '<aside id="readerGrid" class="reader-grid publication-page-grid" aria-label="分镜页定位">'+view.map((page,pi)=>'<button class="reader-grid-unit '+(pi===readerState.page?'selected':'')+'" data-reader-page="'+pi+'" aria-label="跳到分镜页 '+esc(page.id)+'" aria-pressed="'+(pi===readerState.page)+'" onclick="readerSet('+pi+',0,{scroll:true})"><span class="publication-page-thumb">'+publicationPageSVG(page)+'</span><span>'+esc(page.id)+' · '+page.panels.length+' 格</span></button>').join('')+'</aside>'}
+let publicationReaderObserver=null;
+function publicationFitReader(){const stage=by('readerStage'),canvas=stage?.querySelector('.publication-fit-canvas');if(!canvas)return;const guided=readerState.mode==='guided',page=releaseView()[readerState.page],height=Math.max(1,page.panels.length)*520;const scale=Math.min((stage.clientWidth-16)/620,(stage.clientHeight-16)/(guided?520:height));canvas.style.width='620px';canvas.style.height=height+'px';canvas.style.transform='translate(-50%,-50%) scale('+Math.max(.01,scale)+') translateY('+(guided?(height/2-readerState.panel*520-260):0)+'px)'}
+function publicationRenderReader(){const release=releases[readerState.release],view=readReleasePages(release);if(!view.length||!view[0].panels.length)return;readerState.page=Math.max(0,Math.min(view.length-1,readerState.page));readerState.panel=Math.max(0,Math.min(view[readerState.page].panels.length-1,readerState.panel));const s=readerState,page=view[s.page],saved=readerSave();let host=by('publishedReader');if(!host){host=document.createElement('section');host.id='publishedReader';host.className='reader-full';host.setAttribute('aria-label','已发布漫画阅读');document.body.append(host)}document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';const content=s.mode==='webtoon'?'<div class="reader-current publication-webtoon" id="readerCurrent">'+view.map((p,pi)=>'<section class="publication-reader-sheet" data-reader-page="'+pi+'"><h2>'+esc(p.id)+'</h2>'+publicationPageSVG(p)+'</section>').join('')+'</div>':'<div class="publication-fit-canvas">'+publicationPageSVG(page,{focus:s.mode==='guided'?s.panel:-1})+'</div>';
+ host.innerHTML='<div class="reader-top"><button onclick="closePublishedReader()" aria-label="退出阅读">✕ 返回</button><strong>《呐喊》 · '+esc(release.chapter)+' · '+esc(release.id)+'（原型演示版本）</strong><label>版本 <select aria-label="阅读版本" onchange="switchPublishedRelease(+this.value)">'+releases.map((v,i)=>'<option value="'+i+'" '+(i===s.release?'selected':'')+'>'+esc(v.id)+'</option>').join('')+'</select></label>'+[['page','📖 Page'],['webtoon','📜 Webtoon'],['guided','🎬 Guided']].map(([key,label])=>'<button aria-pressed="'+(s.mode===key)+'" onclick="readerMode(\''+key+'\')">'+label+'</button>').join('')+'<button aria-label="切换阅读方向" onclick="readerDirection()">'+s.direction+'</button><span id="readerPosition" class="reader-position" role="status">'+readerPositionText(view)+'</span><button aria-label="分镜页网格" aria-controls="readerGrid" aria-expanded="'+s.grid+'" onclick="readerToggleGrid()">▦ 分镜页网格</button></div><div class="reader-stage" id="readerStage">'+content+'</div>'+(s.grid?publicationReaderGrid(view):'')+'<div class="reader-bottom"><button onclick="readerStep(-1)">'+(s.mode==='guided'?'上一格':'上一页')+'</button><span>'+(saved?'阅读位置已保存':'位置保存失败 · 可重试')+' · AIGC · '+esc(release.id)+'</span><button onclick="readerStep(1)">'+(s.mode==='guided'?'下一格':'下一页')+'</button></div>';
+ const stage=by('readerStage');publicationReaderObserver?.disconnect();publicationReaderObserver=new ResizeObserver(publicationFitReader);publicationReaderObserver.observe(stage);publicationFitReader();if(s.mode==='webtoon'){const current=by('readerCurrent'),target=current.querySelector('[data-reader-page="'+s.page+'"]');if(target)current.scrollTop=target.offsetTop-current.offsetTop;current.onscroll=()=>{let best=0,distance=Infinity;current.querySelectorAll('.publication-reader-sheet').forEach((el,i)=>{const box=el.getBoundingClientRect(),anchor=current.getBoundingClientRect().top+Math.min(100,current.clientHeight*.25),d=box.top<=anchor&&box.bottom>=anchor?0:Math.min(Math.abs(box.top-anchor),Math.abs(box.bottom-anchor));if(d<distance){best=i;distance=d}});if(s.page===best)return;s.page=best;s.panel=0;readerSave();by('readerPosition').textContent=readerPositionText(view);host.querySelectorAll('#readerGrid button').forEach((b,i)=>{b.classList.toggle('selected',i===best);b.setAttribute('aria-pressed',i===best?'true':'false')})}}else{bindReaderGestures(stage);if(s.mode==='guided')stage.onclick=e=>{if(!e.target.closest('button,select'))readerStep(readerInputIntent(e.clientX/innerWidth<.3?'click-left':'click-right'))}}
+}
+const publicationRenderReaderBase=renderPublishedReader;renderPublishedReader=function(){return releases[readerState.release]?.prototypeDemo?publicationRenderReader():publicationRenderReaderBase()};
+const publicationReadReleaseBase=readRelease;readRelease=function(i){if(!releases[i]?.prototypeDemo)return publicationReadReleaseBase(i);if(modal.open)discardDialog();const prior=readerProgress[releases[i].id]||{};readerState={release:i,page:0,panel:0,image:0,mode:prior.mode||'page',direction:prior.direction||'LTR',grid:true,zoom:false};renderPublishedReader()};
+const publicationSwitchReleaseBase=switchPublishedRelease;switchPublishedRelease=function(i){return releases[i]?.prototypeDemo?readRelease(i):publicationSwitchReleaseBase(i)};
+const publicationReaderModeBase=readerMode;readerMode=function(mode){if(!releases[readerState.release]?.prototypeDemo)return publicationReaderModeBase(mode);readerState.mode=mode;readerState.image=0;readerState.zoom=false;renderPublishedReader()};
+const publicationReaderStepBase=readerStep;readerStep=function(delta){if(!releases[readerState.release]?.prototypeDemo)return publicationReaderStepBase(delta);const view=releaseView();if(readerState.mode!=='guided')return readerSet(Math.max(0,Math.min(view.length-1,readerState.page+delta)),0,{scroll:true});let pi=readerState.page,ci=readerState.panel+delta;if(ci<0&&pi>0){pi--;ci=view[pi].panels.length-1}else if(ci>=view[pi].panels.length&&pi<view.length-1){pi++;ci=0}else ci=Math.max(0,Math.min(view[pi].panels.length-1,ci));readerSet(pi,ci)};
+const publicationCheckBase=publishCheck;publishCheck=function(){return appProject()?.id==='nahan'&&shoutChapter!==8?publicationCheck():publicationCheckBase()};
+const publicationEditCoverBase=editCover;editCover=function(){return appProject()?.id==='nahan'&&shoutChapter!==8?publicationEditCover():publicationEditCoverBase()};
+const publicationRenderBase=nahanRender;nahanRender=function(){const result=publicationRenderBase();if(appProject()?.id==='nahan'&&shoutChapter===8){const panel=by('productInspector');if(panel)panel.innerHTML='<h2>画格属性</h2><p>本章尚未选择当前画格。先确认正文剧情规划。</p>'}return result};
+function publicationCleanLabels(state){if(state.config?.method?.includes('F-01'))state.config.method=state.config.method.replace(/\s*·?\s*F-01/g,'');for(const look of state.looks||[])if(look.intro?.includes('F-01'))look.intro=look.intro.replaceAll('F-01','本章');for(const asset of state.assets||[])if(asset.bio?.includes('F-01'))asset.bio=asset.bio.replaceAll('F-01','本章');if(state.cover?.subtitle?.includes('F-01'))state.cover.subtitle='狂人日记 · 原型演示'}
+publicationCleanLabels({config,looks,assets,cover});
+// Reconnect the saved Fengbo workspace through its chapter, without touching
+// published snapshots or the accepted material/editing modules.
+const publicationEnsureChapterBase=nahanEnsureChapterState;
+nahanEnsureChapterState=function(index){
+ const state=publicationEnsureChapterBase(index);
+ if(index===6&&(!state.fengboReadingLinked||!state.pages?.length)){
+  if(!state.pages?.length){const prior=appProject().retiredReferenceWorkspace;state.pages=structuredClone(prior?.pages?.length?prior.pages:nahanFengboBaseState().pages)}
+  state.pages.forEach(p=>{p.sheetId||='F-01'});state.fengboReadingLinked=true;
+ }else if(index!==6)publicationCleanLabels(state);
+ return state;
+};
+if(appProject()?.id==='nahan'){publicationEnsure();if(!appProject().primarySampleDec11){nahanActivateChapter(0);shoutChapter=2;appProject().selectedNovelChapter=2;appProject().primarySampleDec11=true;appPersist()}appRender();nahanRender()}
+</script>
+
+<style>
+.reader-full .publication-reader-stage{position:relative;padding:8px;overflow:hidden}.publication-fit-canvas{position:absolute;left:50%;top:50%;transform-origin:center;max-width:none}.publication-page-art{display:block;width:100%;height:100%;overflow:hidden}.publication-page-art .shape-layer{font-size:inherit}.reader-full .publication-reader-sheet{width:min(100%,620px);margin:0 auto 24px}.publication-reader-sheet h2{font-size:14px;color:#ddd;margin:8px 0}.publication-reader-sheet>.publication-page-art{height:auto}.reader-full .publication-page-grid button{height:170px;width:120px;min-width:120px;font-size:12px}.publication-page-thumb{display:block;width:100%;height:134px;overflow:hidden;background:#28232c}.publication-page-thumb>.publication-page-art{height:100%;width:100%}
+</style>
+
+<style>
+.reader-full{z-index:50}.reader-full .reader-top{flex-wrap:wrap;flex-shrink:0}.reader-full .reader-top label{display:flex;align-items:center;gap:5px}.reader-full .reader-top select{max-width:165px}.reader-full .chapterReader-webtoon-panel{display:block;width:100%;aspect-ratio:620/520;overflow:hidden}.chapterReader-webtoon-panel>svg{display:block;width:100%;height:100%}.reader-full .chapterReader-scroll-tail{height:calc(100% - 80px);min-height:420px}.reader-full .publication-webtoon{scroll-behavior:auto;overflow-anchor:none;width:100%;height:100%}.reader-full .publication-reader-sheet{margin-bottom:24px}.reader-full .reader-stage{min-height:80px}.reader-full .publication-page-grid{flex-shrink:0;max-height:185px}.reader-full .reader-bottom{flex-shrink:0}@media(max-width:700px){.reader-full .publication-page-grid{max-height:120px}.reader-full .publication-page-grid button{height:100px}.reader-full .publication-page-thumb{height:65px}.reader-full .reader-top strong{font-size:12px}.reader-full .reader-top button{padding:5px}.reader-full .reader-top select{max-width:125px}}
+
+</style>
+<script>
+// Normal chapter reading chain, migrated from the historical prototype.
+const chapterReaderPanelSVGBase=publicationPanelSVG;
+// The accepted 520px workbench composes multiple internal images horizontally.
+// Explicit saved compositions always win; legacy layouts are adapted in memory.
+publicationPanelSVG=function(panel,index){
+ const data=releasePanel(panel);if(data.composition)return chapterReaderPanelSVGBase(panel,index);
+ const cells=data.cells||[],horizontal=data.imageLayout!=='vertical';
+ const adapted={...data,composition:{regions:cells.map((c,i)=>({image:c.id,shape:'rect',x:horizontal?100*i/cells.length:0,y:horizontal?0:100*i/cells.length,w:horizontal?100/cells.length:100,h:horizontal?100:100/cells.length})),borderColor:'#776197'}};
+ return chapterReaderPanelSVGBase({id:panel.id,data:adapted},index);
+};
+findReaderPosition=function(view,progress){
+ if(!view.length)return {page:0,panel:0};
+ const pi=view.findIndex(p=>p.id===progress?.pageId),ci=pi<0?-1:view[pi].panels.findIndex(p=>p.id===progress?.panelId);
+ if(pi>=0&&ci>=0)return {page:pi,panel:ci};
+ const page=progress?.page,panel=progress?.panel;
+ return Number.isInteger(page)&&page>=0&&page<view.length&&Number.isInteger(panel)&&panel>=0&&panel<view[page].panels.length?{page,panel}:{page:0,panel:0};
+};
+function readerProgressId(r){return (appProject()?.id||'project')+':'+(publicationReaderPrevious!==null?'publication':shoutChapter)+':'+r.id+'@'+(r.date||'legacy')}
+function chapterReaderPrior(r){
+ const scoped=readerProgress[readerProgressId(r)];if(scoped)return scoped;
+ const legacy=readerProgress[r.id],view=readReleasePages(r),page=view.find(p=>p.id===legacy?.pageId);
+ return page?.panels.some(p=>p.id===legacy.panelId)?legacy:{};
+}
+readerSave=function(){
+ const r=releases[readerState.release],view=releaseView(),p=view[readerState.page],c=p?.panels[readerState.panel];if(!r||!p||!c)return false;
+ readerProgress[readerProgressId(r)]={pageId:p.id,panelId:c.id,page:readerState.page,panel:readerState.panel,image:readerState.image||0,mode:readerState.mode,direction:readerState.direction};
+ try{const stored=JSON.parse(localStorage.getItem(readerProgressKey)||'null')||readerProgress;readerProgress={...stored,[readerProgressId(r)]:readerProgress[readerProgressId(r)]};localStorage.setItem(readerProgressKey,JSON.stringify(readerProgress));return true}catch{return false}
+};
+readerPosition=function(i){const r=releases[i],v=readReleasePages(r);return v.length?findReaderPosition(v,chapterReaderPrior(r)):{page:0,panel:0}};
+readerMode=function(mode){const next=({continuous:'webtoon',panel:'guided'})[mode]||mode;readerSave();readerState.mode=next;readerState.guidedComplete=false;readerState.zoom=false;renderPublishedReader()};
+// Historical Page navigation advances complete panels, preserving internal images.
+// Adapter exposes panels as the old cells list.
+readerStep=function(delta){
+ const view=releaseView(),r={pages:view.map(p=>({cells:p.panels}))},s=readerState;
+ if(s.mode==='guided'){
+  // Restore the historical six image-focus stops within the four panels.
+  const steps=guidedFocusSteps(view),at=steps.findIndex(step=>step.page===s.page&&step.panel===s.panel&&step.image===(s.image||0));
+  if(s.guidedComplete&&delta<0){s.guidedComplete=false;renderPublishedReader();return}
+  if(at===steps.length-1&&delta>0){s.guidedComplete=true;renderPublishedReader();return}
+  const next=steps[Math.max(0,Math.min(steps.length-1,(at<0?0:at)+delta))];if(!next)return;
+  Object.assign(s,next,{guidedComplete:false,scrollToPanel:false});renderPublishedReader();return;
+ }
+ let page=s.page,panel=s.panel;
+ {panel+=delta;if(panel<0&&page>0)panel=r.pages[--page].cells.length-1;else if(panel>=r.pages[page].cells.length&&page<r.pages.length-1)panel=0,page++;else panel=Math.max(0,Math.min(r.pages[page].cells.length-1,panel))}
+ readerSet(page,panel,{scroll:s.mode==='webtoon'});
+};
+readRelease=function(i){
+ const r=releases[i],v=readReleasePages(r);if(!r||!v.length||!v[0].panels.length){appNotice('此版本没有可阅读的分镜页');return}
+ if(modal.open)discardDialog();publicationFreeze(r);const prior=chapterReaderPrior(r);
+ readerState={release:i,...readerPosition(i),image:Number.isInteger(prior.image)?Math.max(0,prior.image):0,mode:({continuous:'webtoon',panel:'guided'})[prior.mode]||prior.mode||'webtoon',direction:prior.direction||'LTR',grid:true,zoom:false};
+ try{sessionStorage.setItem('narrapanel-reader-session-v1',JSON.stringify({source:publicationReaderPrevious!==null?'publication':'chapter',project:appProject()?.id,chapter:shoutChapter,id:r.id,date:r.date||null}))}catch{}renderPublishedReader();
+};
+switchPublishedRelease=function(i){readerSave();readRelease(i)};
+
+function chapterReaderWebtoonPanel(p,pi,ci){return '<article class="chapterReader-webtoon-panel" id="release-panel-'+pi+'-'+ci+'" data-reader-page="'+pi+'" data-reader-panel="'+ci+'">'+publicationPanelSVG(p,ci)+'</article>'}
+function chapterReaderSyncPosition(v){
+ by('readerPosition').textContent=readerPositionText(v);
+ const selector=by('publishedReader').querySelector('[aria-label="页内画格定位"]');
+ if(selector)selector.innerHTML=v[readerState.page].panels.map((p,i)=>'<option value="'+i+'" '+(i===readerState.panel?'selected':'')+'>画格 '+(i+1)+'</option>').join('');
+ by('readerGrid')?.querySelectorAll('[data-reader-page]').forEach(el=>{let active=+el.dataset.readerPage===readerState.page&&+el.dataset.readerPanel===readerState.panel;el.classList.toggle('selected',active);el.setAttribute('aria-pressed',String(active))});
+}
+function chapterReaderBindWebtoon(current,v){
+ fitReaderWebtoon(current);
+ let lastWidth=current.clientWidth,lastHeight=current.clientHeight;
+ publicationReaderObserver=new ResizeObserver(()=>{
+  if(!current.isConnected||by('readerCurrent')!==current)return;
+  fitReaderWebtoon(current);
+  if(lastWidth===current.clientWidth&&lastHeight===current.clientHeight)return;
+  lastWidth=current.clientWidth;lastHeight=current.clientHeight;
+  readerScrollReady=false;
+  by('release-panel-'+readerState.page+'-'+readerState.panel)?.scrollIntoView({block:'center'});
+  requestAnimationFrame(()=>{readerScrollReady=true});
+ });
+ publicationReaderObserver.observe(current);
+ current.querySelectorAll('.released-image').forEach(image=>publicationReaderObserver.observe(image));
+ // Historical bindWebtoonPosition: center the complete panel and track at 40%.
+ readerScrollReady=false;
+ requestAnimationFrame(()=>{
+  if(!current.isConnected||by('readerCurrent')!==current)return;
+  const target=by('release-panel-'+readerState.page+'-'+readerState.panel);
+  if(target)target.scrollIntoView({block:'center'});
+  readerState.scrollToPanel=false;readerScrollReady=true;
+ });
+ current.onscroll=()=>{
+  if(!readerScrollReady||!current.isConnected||by('readerCurrent')!==current)return;
+  const anchor=current.getBoundingClientRect().top+current.clientHeight*.4;let nearest=null,distance=Infinity;
+  current.querySelectorAll('.released-panel').forEach(el=>{const box=el.getBoundingClientRect(),d=box.top<=anchor&&box.bottom>=anchor?0:Math.min(Math.abs(box.top-anchor),Math.abs(box.bottom-anchor));if(d<distance){distance=d;nearest=el}});
+  if(!nearest)return;const [pi,ci]=nearest.id.match(/release-panel-(\d+)-(\d+)/).slice(1).map(Number);
+  if(pi===readerState.page&&ci===readerState.panel)return;
+  Object.assign(readerState,{page:pi,panel:ci,image:0});readerSave();chapterReaderSyncPosition(v);
+ };
+}
+// Shared actual reader for both legacy and prototypeDemo entry points.
+renderPublishedReader=function(){
+ const r=releases[readerState.release],v=releaseView();if(!r||!v.length)return;
+ const s=readerState;s.page=Math.max(0,Math.min(v.length-1,s.page));s.panel=Math.max(0,Math.min(v[s.page].panels.length-1,s.panel));
+ if(s.mode==='guided')s.image=Math.max(0,Math.min(Math.max(0,(releasePanel(v[s.page].panels[s.panel]).cells||[]).length-1),s.image||0));
+ const p=v[s.page],saved=readerSave();let host=by('publishedReader');
+ if(!host){host=document.createElement('section');host.id='publishedReader';host.className='reader-full';host.setAttribute('aria-label','已发布漫画阅读');document.body.append(host)}
+ document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';
+ const activePanel=p.panels[s.panel],activeData=releasePanel(activePanel),activeLayout=(activeData.cells||[]).length<2?'single':resolvePanelLayout(r,p,activePanel);
+ const pageDimensions=activeData.composition||r.prototypeDemo?{width:620,height:520}:readerPanelDimensions(activePanel,activeLayout);
+ const content=s.mode==='webtoon'?'<div class="reader-current" id="readerCurrent">'+v.map((page,pi)=>readerSheet(r,page,pi,{heading:false})).join('')+'</div>':s.mode==='guided'?'<div class="reader-guided-stage" onclick="readerStageClick(event)">'+renderGuidedPage(r,p,s.page,s.panel,s.image||0)+(s.guidedComplete?'<p class="reader-guided-end" role="status">The end — Esc to close</p>':'')+'</div>':'<div class="reader-page-stage"><div class="reader-page-fit" data-panel-width="'+pageDimensions.width+'" data-panel-height="'+pageDimensions.height+'" style="--reader-panel-width:'+pageDimensions.width+'px;--reader-panel-height:'+pageDimensions.height+'px">'+readerSheet(r,p,s.page,{only:s.panel,heading:false})+'<span class="reader-page-number" aria-label="画格 '+String(s.panel+1).padStart(2,'0')+'">'+String(s.panel+1).padStart(2,'0')+'</span></div></div>';
+ const title='《'+(r.prototypeDemo?String(r.chapter||'呐喊').split(' · ').at(-1):shoutChapter>=2?shoutNovel.chapters[shoutChapter-2].name.split('：')[0]:r.cover?.title||projectTitle)+'》';
+ host.innerHTML='<div class="reader-top"><button onclick="closePublishedReader()" aria-label="退出阅读">✕ 返回</button><strong>'+esc(title)+' · '+esc(r.id)+'</strong><label>版本 <select aria-label="阅读版本" onchange="switchPublishedRelease(+this.value)">'+releases.map((x,i)=>'<option value="'+i+'" '+(i===s.release?'selected':'')+'>'+esc(x.id)+'</option>').join('')+'</select></label>'+[['page','📖 Page'],['webtoon','📜 Webtoon'],['guided','🎬 Guided']].map(([key,label])=>'<button aria-pressed="'+(s.mode===key)+'" onclick="readerMode(\''+key+'\')">'+label+'</button>').join('')+'<button aria-label="切换阅读方向" onclick="readerDirection()">'+s.direction+'</button><span id="readerPosition" class="reader-position" role="status">'+readerPositionText(v)+'</span><button aria-label="分镜页网格" aria-expanded="'+s.grid+'" onclick="readerToggleGrid()">▦ 分镜页网格</button></div><div class="reader-stage" id="readerStage">'+content+'</div>'+(s.grid?readerGrid():'')+'<div class="reader-bottom"><button onclick="readerStep(-1)">'+'上一格'+'</button><span>'+(saved?'阅读位置已保存':'位置保存失败')+' · AIGC · '+esc(r.id)+(saved?'':' <button onclick="renderPublishedReader()">重试保存</button>')+'</span><button onclick="readerStep(1)">'+'下一格'+'</button></div>';
+ publicationReaderObserver?.disconnect();guidedResizeObserver?.disconnect();if(s.mode==='guided')bindGuidedCamera(by('readerStage'));else if(s.mode==='page'){publicationReaderObserver=new ResizeObserver(chapterReaderFitReader);publicationReaderObserver.observe(by('readerStage'));chapterReaderFitReader()}
+ if(s.mode==='webtoon')chapterReaderBindWebtoon(by('readerCurrent'),v);else bindReaderGestures(by('readerStage'))
+};
+function chapterReaderFitReader(){
+ const stage=by('readerStage');if(readerState.mode==='page'){if(stage)fitReaderPage(stage);return}
+ const canvas=stage?.querySelector('.publication-fit-canvas');if(!canvas)return;
+ const height=readerState.mode==='guided'?520:releaseView()[readerState.page].panels.length*520;
+ const scale=Math.max(.01,Math.min((stage.clientWidth-16)/620,(stage.clientHeight-16)/height));
+ Object.assign(canvas.style,{width:'620px',height:height+'px',transform:'translate(-50%,-50%) scale('+scale+')'});
+}
+
+// Preserve the historical storyboardSheetMarkup / storyboardPreview / checks.
+// Only reconnect their Fengbo entry; other chapters keep their accepted UI.
+const chapterReadingIssuesBase=issues;
+issues=function(){return appProject()?.id==='nahan'&&shoutChapter===8?unifiedIssuesBase():chapterReadingIssuesBase()};
+const chapterReadingBuildBase=buildReadingRelease;
+buildReadingRelease=function(id){
+ const result=chapterReadingBuildBase(id);
+ if(appProject()?.id==='nahan'&&shoutChapter===8){
+  result.chapter='第07章 · 风波';result.pages[0].id='F-01';
+  result.pages[0].panels.forEach((panel,i)=>{panel.imageLayout='horizontal';const layout=layoutGet(i);if(layout)panel.composition=structuredClone(layout)});
+ }
+ return result;
+};
+function chapterReadingPresentList(){
+ if(appProject()?.id!=='nahan'||appState.route!=='workbench')return;
+ const section=by('pages')?.querySelector('.chapter-section');if(!section)return;
+ if(shoutChapter===8){
+  section.querySelectorAll(':scope > .shout-empty').forEach(el=>el.remove());
+  if(!section.querySelector('.storyboard-sheet'))section.insertAdjacentHTML('beforeend',storyboardSheetMarkup(pages,1,'风波 · F-01'));
+  const actions=section.querySelector('.storyboard-sheet-actions');
+  if(actions&&!actions.querySelector('[data-chapter-versions]')){actions.insertAdjacentHTML('beforeend',appButton('已发布版本',"appGo('versions')"));actions.lastElementChild.dataset.chapterVersions='true'}
+  const sheet=section.querySelector('.storyboard-sheet'),head=sheet?.querySelector('.storyboard-sheet-head');
+  head?.querySelector(':scope > div:not(.storyboard-sheet-actions)')?.remove();
+  sheet?.querySelector(':scope > .storyboard-flow')?.remove();
+  if(head)head.style.justifyContent='flex-end';
+  if(sheet){sheet.removeAttribute('aria-labelledby');sheet.setAttribute('aria-label','分镜页 01')}
+  section.querySelector('[data-chapter-reading-note]')?.remove();
+  const status=[...section.children].find(el=>el.classList.contains('app-note')&&el.textContent.startsWith('规划：'));
+  if(status)status.textContent='规划：F-01 已有分镜页，其余剧情待规划 · 图片采用：'+all().filter(c=>c.status==='已生成').length+'/'+all().length+' 张 · 发布：'+(releases.length?releases.length+' 个本章版本':'未发布');
+  by('counts').textContent='第07章 · 风波 · 1 张分镜页 / '+pages.length+' 个画格 / '+all().length+' 张内部图片';
+ }else{
+  by('pages').querySelectorAll('.storyboard-sheet-head .actions').forEach(actions=>{if(!actions.querySelector('[data-chapter-versions]')){actions.insertAdjacentHTML('beforeend',appButton('已发布版本',"appGo('versions')"));actions.lastElementChild.dataset.chapterVersions='true'}});
+ }
+}
+const chapterReadingRenderBase=nahanRender;
+nahanRender=function(){const result=chapterReadingRenderBase();chapterReadingPresentList();return result};
+const chapterReadingAppRenderBase=appRender;
+appRender=function(){chapterReadingAppRenderBase();chapterReadingPresentList()};
+const chapterReadingCloseBase=closePublishedReader;
+closePublishedReader=function(){readerSave();publicationReaderObserver?.disconnect();guidedResizeObserver?.disconnect();try{sessionStorage.removeItem('narrapanel-reader-session-v1')}catch{}chapterReadingCloseBase()};
+window.addEventListener('pagehide',()=>{if(by('publishedReader'))readerSave()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&by('publishedReader'))readerSave()});
+// Return to the same normal published-version entry after refresh.
+try{
+ const last=JSON.parse(sessionStorage.getItem('narrapanel-reader-session-v1')||'null');
+ if(last&&last.project===appProject()?.id&&['chapter','publication'].includes(last.source)){
+  if(last.source==='chapter'){shoutChapter=last.chapter;nahanActivateChapter(last.chapter-2);const i=releases.findIndex(r=>r.id===last.id&&(!last.date||r.date===last.date));if(i>=0)readRelease(i)}
+  else{const i=publicationStore()?.releases.findIndex(r=>r.id===last.id&&(!last.date||r.date===last.date));if(i>=0)publicationRead(i)}
+ }
+}catch{}
+if(appProject()?.id==='nahan'&&!by('publishedReader')){if(shoutChapter===8&&!pages.length){nahanLoadedChapterIndex=null;nahanActivateChapter(6)}nahanRender();appTop();appInspector()}
+
+</script>
+
+<style>
+/* R1 reference chrome: keep its compact header, padded stage and four-unit strip. */
+.reader-full .reader-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 20px;min-height:68px;background:#0b0c12;border-bottom:1px solid #373847}
+.reader-full .reader-top strong{margin-right:auto}.reader-full .reader-top label{display:inline}.reader-full .reader-top select{max-width:none}.reader-full .reader-stage{min-height:0;overflow:hidden;flex:1;background:#37383e;padding:18px;position:relative}
+.reader-full .reader-grid{display:flex;gap:12px;overflow-x:auto;padding:10px 16px;background:#0b0c12;border-top:1px solid #373847;flex:none;max-height:224px}
+.reader-full .reader-grid button{width:116px;min-width:116px;height:154px;padding:5px;display:flex;flex-direction:column;gap:4px;text-align:center;border:2px solid #515163;overflow:hidden}
+.reader-full .reader-grid button.selected{border-color:#eacb35;box-shadow:0 0 0 2px #eacb35}
+.reader-full .reader-guided-stage{height:100%;min-height:100%}.reader-full .reader-guided-page .composed-panel:not(.current-panel){filter:brightness(.38) saturate(.7);opacity:.82}.reader-full .reader-guided-page .composed-panel>svg{display:block;width:100%;height:100%}
+@media(max-width:700px){.reader-full .reader-top{padding:8px;gap:5px}.reader-full .reader-top strong{flex-basis:100%}.reader-full .reader-top button,.reader-full .reader-top select{padding:7px;font-size:12px}.reader-full .reader-stage{padding:8px}.reader-full .reader-grid{max-height:205px;padding:8px}.reader-full .reader-grid button{width:100px;min-width:100px;height:132px}}
+</style>
 </body></html>
+
+<style>
+.reader-full .released-canvas .shape-layer{font-size:44px!important;overflow:visible!important}
+</style>

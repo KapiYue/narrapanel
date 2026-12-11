@@ -1,0 +1,1194 @@
+{
+  "schema": 1,
+  "sourceOrigin": "http://localhost:5500",
+  "sourceKey": "narrapanel-web-product-ui-v1",
+  "sourcePath": "projects[0].novelChapterWorkspaces[0].releases",
+  "recoveredOn": "2026-12-11",
+  "releases": [
+    {
+      "id": "R1",
+      "date": "2026-12-06T06:18:52.381Z",
+      "sample": true,
+      "source": "《呐喊.txt》",
+      "sourceHash": "912f326c033f9cb29fbdf9f06ecc26d9343d8afba91aef5773e35511f587d8d7",
+      "chapter": 2,
+      "pages": [
+        {
+          "id": "T-01",
+          "title": "T-01 · 狂人日记交互测试",
+          "panels": [
+            {
+              "id": "T-panel-1",
+              "title": "月光",
+              "cells": [
+                {
+                  "id": 11001,
+                  "title": "月光",
+                  "desc": "狂人在庭院看月亮。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d7d8e9%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E6%9C%88%E5%85%89%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%201%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [
+                    {
+                      "text": "今天晚上, 很好的月光。",
+                      "x": 8,
+                      "y": 8,
+                      "w": 78,
+                      "h": 32,
+                      "style": "旁白",
+                      "size": 12,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center",
+                      "bold": false,
+                      "dashed": false
+                    },
+                    {
+                      "text": "测试对白",
+                      "x": 8,
+                      "y": 12,
+                      "w": 48,
+                      "h": 36,
+                      "style": "对白",
+                      "size": 18,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center",
+                      "bold": false,
+                      "dashed": false
+                    }
+                  ],
+                  "sampleTextLayout": true
+                },
+                {
+                  "id": 11009,
+                  "title": "月光 · 细节",
+                  "desc": "狂人在庭院看月亮。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d9d0c2%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E6%9C%88%E5%85%89%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%202%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [],
+                  "sampleTextLayout": true
+                }
+              ],
+              "imageLayout": "horizontal"
+            },
+            {
+              "id": "T-panel-2",
+              "title": "街巷的眼色",
+              "cells": [
+                {
+                  "id": 11002,
+                  "title": "街巷的眼色",
+                  "desc": "狂人走入街巷，感到路人的目光。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d9d0c2%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E8%A1%97%E5%B7%B7%E7%9A%84%E7%9C%BC%E8%89%B2%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%202%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [
+                    {
+                      "text": "今天全没月光, 我知道不妙。早上小心出门, 赵贵翁的眼色便",
+                      "x": 8,
+                      "y": 8,
+                      "w": 78,
+                      "h": 32,
+                      "style": "旁白",
+                      "size": 12,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center"
+                    }
+                  ],
+                  "sampleTextLayout": true
+                }
+              ],
+              "imageLayout": "single"
+            },
+            {
+              "id": "T-panel-3",
+              "title": "夜间研究",
+              "cells": [
+                {
+                  "id": 11003,
+                  "title": "夜间研究",
+                  "desc": "狂人夜间翻看古书。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d9d0c2%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E5%A4%9C%E9%97%B4%E7%A0%94%E7%A9%B6%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%202%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [
+                    {
+                      "text": "晚上总是睡不着。凡事须得研究, 才会明白。",
+                      "x": 8,
+                      "y": 8,
+                      "w": 78,
+                      "h": 32,
+                      "style": "旁白",
+                      "size": 12,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center"
+                    }
+                  ],
+                  "sampleTextLayout": true
+                }
+              ],
+              "imageLayout": "single"
+            },
+            {
+              "id": "T-panel-4",
+              "title": "送饭",
+              "cells": [
+                {
+                  "id": 11004,
+                  "title": "送饭",
+                  "desc": "陈老五送饭，狂人注视蒸鱼。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d9d0c2%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E9%80%81%E9%A5%AD%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%202%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [
+                    {
+                      "text": "早上, 我静坐了一会。陈老五送进饭来, 一碗菜, 一碗蒸鱼；",
+                      "x": 8,
+                      "y": 8,
+                      "w": 78,
+                      "h": 32,
+                      "style": "旁白",
+                      "size": 12,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center"
+                    }
+                  ],
+                  "sampleTextLayout": true
+                }
+              ],
+              "imageLayout": "single"
+            }
+          ]
+        },
+        {
+          "id": "T-02",
+          "title": "T-02 · 狂人日记交互测试",
+          "panels": [
+            {
+              "id": "T-panel-5",
+              "title": "猜疑医生",
+              "cells": [
+                {
+                  "id": 11005,
+                  "title": "猜疑医生",
+                  "desc": "狂人反复思量医生的身份。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d7d8e9%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E7%8C%9C%E7%96%91%E5%8C%BB%E7%94%9F%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%201%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [
+                    {
+                      "text": "这几天是退一步想：假使那老头子不是刽子手扮的, 真是医",
+                      "x": 8,
+                      "y": 8,
+                      "w": 78,
+                      "h": 32,
+                      "style": "旁白",
+                      "size": 12,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center"
+                    }
+                  ],
+                  "sampleTextLayout": true
+                }
+              ],
+              "imageLayout": "single"
+            },
+            {
+              "id": "T-panel-6",
+              "title": "黑暗中的狗叫",
+              "cells": [
+                {
+                  "id": 11006,
+                  "title": "黑暗中的狗叫",
+                  "desc": "黑暗中传来狗叫，狂人更加不安。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d7d8e9%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E9%BB%91%E6%9A%97%E4%B8%AD%E7%9A%84%E7%8B%97%E5%8F%AB%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%201%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [
+                    {
+                      "text": "黑漆漆的, 不知是日是夜。赵家的狗又叫起来了。",
+                      "x": 8,
+                      "y": 8,
+                      "w": 78,
+                      "h": 32,
+                      "style": "旁白",
+                      "size": 12,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center"
+                    }
+                  ],
+                  "sampleTextLayout": true
+                }
+              ],
+              "imageLayout": "single"
+            },
+            {
+              "id": "T-panel-7",
+              "title": "揣测",
+              "cells": [
+                {
+                  "id": 11007,
+                  "title": "揣测",
+                  "desc": "狂人独处，揣测周围人的意图。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d9d0c2%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E6%8F%A3%E6%B5%8B%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%202%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [
+                    {
+                      "text": "我晓得他们的方法, 直捷杀了, 是不肯的, 而且也不敢, 怕有",
+                      "x": 8,
+                      "y": 8,
+                      "w": 78,
+                      "h": 32,
+                      "style": "旁白",
+                      "size": 12,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center"
+                    }
+                  ],
+                  "sampleTextLayout": true
+                }
+              ],
+              "imageLayout": "single"
+            },
+            {
+              "id": "T-panel-8",
+              "title": "劝说",
+              "cells": [
+                {
+                  "id": 11008,
+                  "title": "劝说",
+                  "desc": "狂人试图劝说对方。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d7d8e9%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E5%8A%9D%E8%AF%B4%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%201%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [
+                    {
+                      "text": "其实这种道理, 到了现在, 他们也该早已懂得, ……",
+                      "x": 8,
+                      "y": 8,
+                      "w": 78,
+                      "h": 32,
+                      "style": "旁白",
+                      "size": 12,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center"
+                    }
+                  ],
+                  "sampleTextLayout": true
+                }
+              ],
+              "imageLayout": "single"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "title": "呐喊 · 狂人日记（交互测试）",
+        "subtitle": "仅本地原型测试发布",
+        "enabled": false
+      },
+      "settings": {
+        "style": "叙事插画",
+        "ratio": "800:1424",
+        "world": "待按当前作品原文整理",
+        "method": "连续剧情 · F-01",
+        "layout": "标准竖向排列"
+      },
+      "settingVersion": 1,
+      "aigc": true
+    },
+    {
+      "id": "R2",
+      "date": "2026-12-06T06:22:04.784Z",
+      "sample": true,
+      "source": "《呐喊.txt》",
+      "sourceHash": "912f326c033f9cb29fbdf9f06ecc26d9343d8afba91aef5773e35511f587d8d7",
+      "chapter": 2,
+      "pages": [
+        {
+          "id": "T-01",
+          "title": "T-01 · 狂人日记交互测试",
+          "panels": [
+            {
+              "id": "T-panel-1",
+              "title": "月光",
+              "cells": [
+                {
+                  "id": 11001,
+                  "title": "月光",
+                  "desc": "狂人在庭院抬头看月亮，构图变更测试。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d9d0c2%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E6%9C%88%E5%85%89%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%202%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [
+                    "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d7d8e9%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E6%9C%88%E5%85%89%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%201%3C%2Ftext%3E%3C%2Fsvg%3E"
+                  ],
+                  "relation": "匹配",
+                  "bubbles": [
+                    {
+                      "text": "今天晚上, 很好的月光。",
+                      "x": 8,
+                      "y": 8,
+                      "w": 78,
+                      "h": 32,
+                      "style": "旁白",
+                      "size": 12,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center",
+                      "bold": false,
+                      "dashed": false
+                    },
+                    {
+                      "text": "发布后修改",
+                      "x": 8,
+                      "y": 12,
+                      "w": 48,
+                      "h": 36,
+                      "style": "对白",
+                      "size": 18,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center",
+                      "bold": false,
+                      "dashed": false
+                    }
+                  ],
+                  "sampleTextLayout": true,
+                  "loadFault": false
+                },
+                {
+                  "id": 11009,
+                  "title": "月光 · 细节",
+                  "desc": "狂人在庭院看月亮。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d9d0c2%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E6%9C%88%E5%85%89%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%202%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [],
+                  "sampleTextLayout": true
+                }
+              ],
+              "imageLayout": "horizontal"
+            },
+            {
+              "id": "T-panel-2",
+              "title": "街巷的眼色",
+              "cells": [
+                {
+                  "id": 11002,
+                  "title": "街巷的眼色",
+                  "desc": "狂人走入街巷，感到路人的目光。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d9d0c2%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E8%A1%97%E5%B7%B7%E7%9A%84%E7%9C%BC%E8%89%B2%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%202%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [
+                    {
+                      "text": "今天全没月光, 我知道不妙。早上小心出门, 赵贵翁的眼色便",
+                      "x": 8,
+                      "y": 8,
+                      "w": 78,
+                      "h": 32,
+                      "style": "旁白",
+                      "size": 12,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center"
+                    }
+                  ],
+                  "sampleTextLayout": true
+                }
+              ],
+              "imageLayout": "single"
+            },
+            {
+              "id": "T-panel-3",
+              "title": "夜间研究",
+              "cells": [
+                {
+                  "id": 11003,
+                  "title": "夜间研究",
+                  "desc": "狂人夜间翻看古书。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d9d0c2%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E5%A4%9C%E9%97%B4%E7%A0%94%E7%A9%B6%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%202%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [
+                    {
+                      "text": "晚上总是睡不着。凡事须得研究, 才会明白。",
+                      "x": 8,
+                      "y": 8,
+                      "w": 78,
+                      "h": 32,
+                      "style": "旁白",
+                      "size": 12,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center"
+                    }
+                  ],
+                  "sampleTextLayout": true
+                }
+              ],
+              "imageLayout": "single"
+            },
+            {
+              "id": "T-panel-4",
+              "title": "送饭",
+              "cells": [
+                {
+                  "id": 11004,
+                  "title": "送饭",
+                  "desc": "陈老五送饭，狂人注视蒸鱼。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d9d0c2%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E9%80%81%E9%A5%AD%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%202%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [
+                    {
+                      "text": "早上, 我静坐了一会。陈老五送进饭来, 一碗菜, 一碗蒸鱼；",
+                      "x": 8,
+                      "y": 8,
+                      "w": 78,
+                      "h": 32,
+                      "style": "旁白",
+                      "size": 12,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center"
+                    }
+                  ],
+                  "sampleTextLayout": true
+                }
+              ],
+              "imageLayout": "single"
+            }
+          ]
+        },
+        {
+          "id": "T-02",
+          "title": "T-02 · 狂人日记交互测试",
+          "panels": [
+            {
+              "id": "T-panel-5",
+              "title": "猜疑医生",
+              "cells": [
+                {
+                  "id": 11005,
+                  "title": "猜疑医生",
+                  "desc": "狂人反复思量医生的身份。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d7d8e9%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E7%8C%9C%E7%96%91%E5%8C%BB%E7%94%9F%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%201%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [
+                    {
+                      "text": "这几天是退一步想：假使那老头子不是刽子手扮的, 真是医",
+                      "x": 8,
+                      "y": 8,
+                      "w": 78,
+                      "h": 32,
+                      "style": "旁白",
+                      "size": 12,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center"
+                    }
+                  ],
+                  "sampleTextLayout": true
+                }
+              ],
+              "imageLayout": "single"
+            },
+            {
+              "id": "T-panel-6",
+              "title": "黑暗中的狗叫",
+              "cells": [
+                {
+                  "id": 11006,
+                  "title": "黑暗中的狗叫",
+                  "desc": "黑暗中传来狗叫，狂人更加不安。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d7d8e9%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E9%BB%91%E6%9A%97%E4%B8%AD%E7%9A%84%E7%8B%97%E5%8F%AB%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%201%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [
+                    {
+                      "text": "黑漆漆的, 不知是日是夜。赵家的狗又叫起来了。",
+                      "x": 8,
+                      "y": 8,
+                      "w": 78,
+                      "h": 32,
+                      "style": "旁白",
+                      "size": 12,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center"
+                    }
+                  ],
+                  "sampleTextLayout": true
+                }
+              ],
+              "imageLayout": "single"
+            },
+            {
+              "id": "T-panel-7",
+              "title": "揣测",
+              "cells": [
+                {
+                  "id": 11007,
+                  "title": "揣测",
+                  "desc": "狂人独处，揣测周围人的意图。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d9d0c2%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E6%8F%A3%E6%B5%8B%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%202%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [
+                    {
+                      "text": "我晓得他们的方法, 直捷杀了, 是不肯的, 而且也不敢, 怕有",
+                      "x": 8,
+                      "y": 8,
+                      "w": 78,
+                      "h": 32,
+                      "style": "旁白",
+                      "size": 12,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center"
+                    }
+                  ],
+                  "sampleTextLayout": true
+                }
+              ],
+              "imageLayout": "single"
+            },
+            {
+              "id": "T-panel-8",
+              "title": "劝说",
+              "cells": [
+                {
+                  "id": 11008,
+                  "title": "劝说",
+                  "desc": "狂人试图劝说对方。",
+                  "look": 0,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22800%22%20height%3D%221424%22%20viewBox%3D%220%200%20800%201424%22%3E%3Crect%20width%3D%22800%22%20height%3D%221424%22%20fill%3D%22%23d7d8e9%22%2F%3E%3Ccircle%20cx%3D%22610%22%20cy%3D%22220%22%20r%3D%22100%22%20fill%3D%22%23fff5cf%22%2F%3E%3Cpath%20d%3D%22M0%20900L260%20650%20450%20850%20800%20530V1424H0Z%22%20fill%3D%22%23706b83%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22700%22%20rx%3D%2280%22%20ry%3D%2295%22%20fill%3D%22%23a98e84%22%2F%3E%3Cpath%20d%3D%22M315%20800H485L540%201300H260Z%22%20fill%3D%22%23393c56%22%2F%3E%3Ctext%20x%3D%22400%22%20y%3D%22100%22%20text-anchor%3D%22middle%22%20font-size%3D%2234%22%20fill%3D%22%2328263c%22%3E%E4%BA%A4%E4%BA%92%E6%B5%8B%E8%AF%95%E7%A4%BA%E6%84%8F%E5%9B%BE%20%C2%B7%20%E5%8A%9D%E8%AF%B4%3C%2Ftext%3E%3Ctext%20x%3D%22400%22%20y%3D%221380%22%20text-anchor%3D%22middle%22%20font-size%3D%2226%22%20fill%3D%22white%22%3E%E9%9D%9E%E6%A8%A1%E5%9E%8B%E7%94%9F%E6%88%90%20%C2%B7%20%E7%89%88%E6%9C%AC%201%3C%2Ftext%3E%3C%2Fsvg%3E",
+                  "versions": [],
+                  "relation": "匹配",
+                  "bubbles": [
+                    {
+                      "text": "其实这种道理, 到了现在, 他们也该早已懂得, ……",
+                      "x": 8,
+                      "y": 8,
+                      "w": 78,
+                      "h": 32,
+                      "style": "旁白",
+                      "size": 12,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center"
+                    }
+                  ],
+                  "sampleTextLayout": true
+                }
+              ],
+              "imageLayout": "single"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "title": "呐喊 · 狂人日记（交互测试）",
+        "subtitle": "仅本地原型测试发布",
+        "enabled": false
+      },
+      "settings": {
+        "style": "叙事插画",
+        "ratio": "800:1424",
+        "world": "待按当前作品原文整理",
+        "method": "连续剧情 · F-01",
+        "layout": "标准竖向排列"
+      },
+      "settingVersion": 1,
+      "aigc": true
+    }
+  ],
+  "originalProgress": {
+    "R1": {
+      "pageId": "T-01",
+      "panelId": "T-panel-1",
+      "page": 0,
+      "panel": 0,
+      "image": 0,
+      "mode": "webtoon",
+      "direction": "LTR"
+    },
+    "R2": {
+      "pageId": "T-01",
+      "panelId": "T-panel-1",
+      "page": 0,
+      "panel": 0,
+      "image": 0,
+      "mode": "webtoon",
+      "direction": "LTR"
+    }
+  },
+  "fengboSourceKey": "narrapanel-workbench-unified-1",
+  "fengboReleases": [
+    {
+      "id": "R1",
+      "date": "2026-12-06T07:55:28.715Z",
+      "pages": [
+        {
+          "id": "page-01",
+          "title": "F-01 · 暮色土场至饭桌上的坏消息",
+          "panels": [
+            {
+              "id": "panel-01",
+              "title": "土场与晚饭",
+              "cells": [
+                {
+                  "id": 1,
+                  "title": "暮色土场",
+                  "desc": "临河土场与晚饭将近。",
+                  "look": 1,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-053.png",
+                  "versions": [],
+                  "bubbles": [
+                    {
+                      "text": "临河的土场上，晚饭时候。",
+                      "x": 8,
+                      "y": 8,
+                      "w": 56,
+                      "h": 23,
+                      "style": "旁白"
+                    }
+                  ],
+                  "source": "“临河的土场上” / “这已经是晚饭时候了”",
+                  "beats": "B01 环境与晚饭",
+                  "evidence": "CALL-053 · P01 v1"
+                },
+                {
+                  "id": 2,
+                  "title": "一代不如一代",
+                  "desc": "九斤老太责骂六斤，又发出代际抱怨。",
+                  "look": 1,
+                  "asset": 3,
+                  "status": "已生成",
+                  "image": "../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-054.png",
+                  "versions": [],
+                  "bubbles": [
+                    {
+                      "text": "“这真是一代不如一代！”",
+                      "x": 8,
+                      "y": 8,
+                      "w": 56,
+                      "h": 23,
+                      "style": "对白"
+                    }
+                  ],
+                  "source": "“九斤老太正在大怒” / “这真是一代不如一代”",
+                  "beats": "B02 九斤老太责骂六斤；B03 代际抱怨",
+                  "evidence": "CALL-054 · P02 v1"
+                }
+              ],
+              "imageLayout": "horizontal"
+            },
+            {
+              "id": "panel-02",
+              "title": "七斤归来",
+              "cells": [
+                {
+                  "id": 3,
+                  "title": "七斤归来",
+                  "desc": "七斤低头归来，没有回应女儿。",
+                  "look": 0,
+                  "asset": 2,
+                  "status": "已生成",
+                  "image": "../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-055.png",
+                  "versions": [],
+                  "bubbles": [
+                    {
+                      "text": "七斤低着头，慢慢地走来。",
+                      "x": 8,
+                      "y": 8,
+                      "w": 56,
+                      "h": 23,
+                      "style": "旁白"
+                    }
+                  ],
+                  "source": "“低着头，慢慢地走来”",
+                  "beats": "B04 七斤归来沉默",
+                  "evidence": "CALL-055 · P03 v1"
+                }
+              ],
+              "imageLayout": "single"
+            },
+            {
+              "id": "panel-03",
+              "title": "饭桌上的坏消息",
+              "cells": [
+                {
+                  "id": 4,
+                  "title": "皇帝坐龙庭",
+                  "desc": "七斤说出传闻，饭桌气氛骤变。",
+                  "look": 2,
+                  "asset": 1,
+                  "status": "已生成",
+                  "image": "../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-056.png",
+                  "versions": [],
+                  "bubbles": [
+                    {
+                      "text": "“皇帝坐了龙庭了。”",
+                      "x": 8,
+                      "y": 8,
+                      "w": 56,
+                      "h": 23,
+                      "style": "对白"
+                    }
+                  ],
+                  "source": "“皇帝坐了龙庭了”",
+                  "beats": "B05 皇帝坐龙庭",
+                  "evidence": "CALL-056 · P04 v1"
+                },
+                {
+                  "id": 5,
+                  "title": "我没有辫子",
+                  "desc": "七斤说出自身危险；旧图保留，采用单格重试 v2。",
+                  "look": 0,
+                  "asset": 1,
+                  "status": "已生成",
+                  "image": "../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-059.png",
+                  "versions": [
+                    "../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-057.png"
+                  ],
+                  "bubbles": [
+                    {
+                      "text": "“我没有辫子。”",
+                      "x": 8,
+                      "y": 8,
+                      "w": 56,
+                      "h": 23,
+                      "style": "对白"
+                    }
+                  ],
+                  "source": "“我没有辫子”",
+                  "beats": "B06 没有辫子",
+                  "evidence": "CALL-057 · P05 v1（质量偏离，保留） → CALL-059 · P05 v2（当前采用）"
+                }
+              ],
+              "imageLayout": "vertical"
+            },
+            {
+              "id": "panel-04",
+              "title": "恐慌与余波",
+              "cells": [
+                {
+                  "id": 6,
+                  "title": "七斤嫂恐慌",
+                  "desc": "七斤嫂意识到危险，神情转为着急。",
+                  "look": 2,
+                  "asset": 1,
+                  "status": "已生成",
+                  "image": "../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-058.png",
+                  "versions": [],
+                  "bubbles": [
+                    {
+                      "text": "七斤嫂有些着急。",
+                      "x": 8,
+                      "y": 8,
+                      "w": 56,
+                      "h": 23,
+                      "style": "旁白"
+                    }
+                  ],
+                  "source": "“七斤嫂有些着急”",
+                  "beats": "B07 七斤嫂恐慌",
+                  "evidence": "CALL-058 · P06 v1"
+                }
+              ],
+              "imageLayout": "single"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "title": "风波",
+        "subtitle": "鲁迅 · F-01 阅读版本模拟",
+        "enabled": true
+      },
+      "settings": {
+        "style": "受控 Webtoon 风格（阶段 0 提示词版本）",
+        "ratio": "9:16",
+        "world": "鲁镇乡村，傍晚。",
+        "method": "连续剧情 · F-01",
+        "layout": "标准竖向排列"
+      },
+      "settingVersion": 1,
+      "aigc": true
+    },
+    {
+      "id": "R2",
+      "date": "2026-12-03T07:56:23.917Z",
+      "pages": [
+        {
+          "id": "page-01",
+          "title": "F-01 · 暮色土场至饭桌上的坏消息",
+          "panels": [
+            {
+              "id": "panel-01",
+              "title": "土场与晚饭",
+              "cells": [
+                {
+                  "id": 1,
+                  "title": "暮色土场",
+                  "desc": "临河土场与晚饭将近。",
+                  "look": 1,
+                  "asset": 0,
+                  "status": "已生成",
+                  "image": "data:image/jpeg;base64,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",
+                  "versions": [
+                    "../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-053.png"
+                  ],
+                  "bubbles": [
+                    {
+                      "text": "临河的土场上，晚饭时候。",
+                      "x": 8,
+                      "y": 8,
+                      "w": 56,
+                      "h": 23,
+                      "style": "旁白",
+                      "size": 18,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center",
+                      "bold": false,
+                      "dashed": false
+                    },
+                    {
+                      "text": "新对白",
+                      "x": 8,
+                      "y": 12,
+                      "w": 48,
+                      "h": 36,
+                      "style": "对白",
+                      "size": 18,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center",
+                      "bold": false,
+                      "dashed": false
+                    }
+                  ],
+                  "source": "“临河的土场上” / “这已经是晚饭时候了”",
+                  "beats": "B01 环境与晚饭",
+                  "evidence": "CALL-053 · P01 v1",
+                  "settingVersion": 1
+                },
+                {
+                  "id": 2,
+                  "title": "一代不如一代",
+                  "desc": "九斤老太责骂六斤，又发出代际抱怨。",
+                  "look": 1,
+                  "asset": 3,
+                  "status": "已生成",
+                  "image": "../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-054.png",
+                  "versions": [],
+                  "bubbles": [
+                    {
+                      "text": "“这真是一代不如一代！”",
+                      "x": 8,
+                      "y": 8,
+                      "w": 56,
+                      "h": 23,
+                      "style": "对白",
+                      "size": 18,
+                      "color": "#272030",
+                      "fill": "#ffffff",
+                      "stroke": "#302637",
+                      "border": 1.5,
+                      "opacity": 100,
+                      "font": "sans-serif",
+                      "align": "center",
+                      "bold": false,
+                      "dashed": false
+                    }
+                  ],
+                  "source": "“九斤老太正在大怒” / “这真是一代不如一代”",
+                  "beats": "B02 九斤老太责骂六斤；B03 代际抱怨",
+                  "evidence": "CALL-054 · P02 v1"
+                }
+              ],
+              "imageLayout": "horizontal"
+            },
+            {
+              "id": "panel-02",
+              "title": "七斤归来",
+              "cells": [
+                {
+                  "id": 3,
+                  "title": "七斤归来",
+                  "desc": "七斤低头归来，没有回应女儿。",
+                  "look": 0,
+                  "asset": 2,
+                  "status": "已生成",
+                  "image": "../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-055.png",
+                  "versions": [],
+                  "bubbles": [
+                    {
+                      "text": "七斤低着头，慢慢地走来。",
+                      "x": 8,
+                      "y": 8,
+                      "w": 56,
+                      "h": 23,
+                      "style": "旁白"
+                    }
+                  ],
+                  "source": "“低着头，慢慢地走来”",
+                  "beats": "B04 七斤归来沉默",
+                  "evidence": "CALL-055 · P03 v1"
+                }
+              ],
+              "imageLayout": "single"
+            },
+            {
+              "id": "panel-03",
+              "title": "饭桌上的坏消息",
+              "cells": [
+                {
+                  "id": 4,
+                  "title": "皇帝坐龙庭",
+                  "desc": "七斤说出传闻，饭桌气氛骤变。",
+                  "look": 2,
+                  "asset": 1,
+                  "status": "已生成",
+                  "image": "../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-056.png",
+                  "versions": [],
+                  "bubbles": [
+                    {
+                      "text": "“皇帝坐了龙庭了。”",
+                      "x": 8,
+                      "y": 8,
+                      "w": 56,
+                      "h": 23,
+                      "style": "对白"
+                    }
+                  ],
+                  "source": "“皇帝坐了龙庭了”",
+                  "beats": "B05 皇帝坐龙庭",
+                  "evidence": "CALL-056 · P04 v1"
+                },
+                {
+                  "id": 5,
+                  "title": "我没有辫子",
+                  "desc": "七斤说出自身危险；旧图保留，采用单格重试 v2。",
+                  "look": 0,
+                  "asset": 1,
+                  "status": "已生成",
+                  "image": "../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-059.png",
+                  "versions": [
+                    "../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-057.png"
+                  ],
+                  "bubbles": [
+                    {
+                      "text": "“我没有辫子。”",
+                      "x": 8,
+                      "y": 8,
+                      "w": 56,
+                      "h": 23,
+                      "style": "对白"
+                    }
+                  ],
+                  "source": "“我没有辫子”",
+                  "beats": "B06 没有辫子",
+                  "evidence": "CALL-057 · P05 v1（质量偏离，保留） → CALL-059 · P05 v2（当前采用）"
+                }
+              ],
+              "imageLayout": "vertical"
+            },
+            {
+              "id": "panel-04",
+              "title": "恐慌与余波",
+              "cells": [
+                {
+                  "id": 6,
+                  "title": "七斤嫂恐慌",
+                  "desc": "七斤嫂意识到危险，神情转为着急。",
+                  "look": 2,
+                  "asset": 1,
+                  "status": "已生成",
+                  "image": "../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-058.png",
+                  "versions": [],
+                  "bubbles": [
+                    {
+                      "text": "七斤嫂有些着急。",
+                      "x": 8,
+                      "y": 8,
+                      "w": 56,
+                      "h": 23,
+                      "style": "旁白"
+                    }
+                  ],
+                  "source": "“七斤嫂有些着急”",
+                  "beats": "B07 七斤嫂恐慌",
+                  "evidence": "CALL-058 · P06 v1"
+                }
+              ],
+              "imageLayout": "single"
+            }
+          ]
+        }
+      ],
+      "cover": {
+        "title": "风波",
+        "subtitle": "鲁迅 · F-01 阅读版本模拟",
+        "enabled": true
+      },
+      "settings": {
+        "style": "受控 Webtoon 风格（阶段 0 提示词版本）",
+        "ratio": "9:16",
+        "world": "鲁镇乡村，傍晚。",
+        "method": "连续剧情 · F-01",
+        "layout": "标准竖向排列"
+      },
+      "settingVersion": 1,
+      "aigc": true
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>阅读器历史恢复与回归记录 · 2026-12-11</title><style>body{margin:0;background:#f7f5fa;color:#332b3c;font:15px/1.75 system-ui}main{max-width:1100px;margin:auto;padding:30px}h1{font-size:28px}h2{margin-top:32px;font-size:21px}table{border-collapse:collapse;width:100%;background:white}th,td{border:1px solid #e0d9e9;padding:10px;text-align:left;vertical-align:top}a{color:#6044a2}code{overflow-wrap:anywhere}small{color:#756a80}.note{background:#fff;border-left:4px solid #8063ac;padding:16px}li{margin:7px 0}</style></head><body><main>
+<h1>阅读器历史恢复与回归记录</h1><p>日期：2026-12-11（Asia/Shanghai）。状态：原型修复与 AI 浏览器回归完成，等待用户人工验收。未提交 Git；未修改 OpenSpec、任务复选框或 current-task.md。</p>
+<p><a href="../web-prototype.html#reader-acceptance">打开集中人工验收入口</a> · <a href="../reader-history-snapshots.json">原样导出的历史 R1/R2</a> · <a href="../reader-recovery.js">共享实际阅读器修复</a></p>
+<div class="note">验收入口位于正式原型内，调用实际 readRelease / renderPublishedReader；没有另建展示用阅读器。历史 F-01 不计入正式章节规划，不改变《狂人日记》当前 UI 样本。</div>
+<h2>1. F-01 历史交互恢复</h2>
+<p>从原型中保留的 fengboImages / fengboTrace、Git 的历史四格分组和已确认 520px 画格排版恢复第07章《风波》F-01：一页、四格、六张内部图片，分组为 2 / 1 / 2 / 1。保留 P01–P06、P05 v1/v2 追溯及六层原有文字。多图在各自画格内横向排布，单图按原比例居中；阅读与预览使用相同 SVG 图文渲染。</p>
+<p>独立历史样本支持整页预览、历史草稿文字修改、显式发布新的测试快照，以及实际三模式阅读、网格、定位、版本和进度交互。F01-RESTORED 明确为本轮历史结构恢复样本；F01-TEST-1 是本轮编辑后再发布的测试版本，包含测试文字。原历史草稿已恢复原旁白；测试快照保留用于证明旧版本不变。没有把历史样本塞回正式分镜规划。</p>
+<h2>2. 历史代码来源与实际复用</h2>
+<table><tr><th>来源</th><th>保留、移植或排除</th></tr>
+<tr><td>953c4e0 · 早期 readerMode / readerStep / readerPosition / readerSheet</td><td>恢复切模式不归零、Page 按页移动、逐格以画格跨页、进度恢复和整页展示全部画格的语义与推进代码。其后置 publishedPages 会复制画格制造跨页数据，未复用该错误部分。</td></tr>
+<tr><td>0cde7f0 · F-01 四格分组、readReleasePages、findReaderPosition、readerPanelKey、bindWebtoonPosition、readerInputIntent</td><td>直接保留当前已继承的真实页格适配、稳定 ID 查找、方向键/手势映射；移植 Webtoon 按画格锚点跟踪与恢复的方法。补充有效进度检查、精确滚动定位和首尾留白。</td></tr>
+<tr><td>969304d、ac39498、b355b8b、1ba7739 及当前未提交原型</td><td>核查章节切换、T-01/T-02 测试模型、布局设计、创作及发布存储。保留当前 publicationPageSVG / publicationPanelSVG / publicationImageSVG / shapeMarkup / layoutClip 与页缩略图，实现快照图文同源渲染；复用 publicationSnapshot、publicationChecks、publicationFreeze 建立明确测试版本。</td></tr>
+<tr><td>未采用的历史行为</td><td>R1 初始化过滤重建、Guided 按内部图片推进、进入 Guided 强制归零、Page 只显示当前格、画格充当一级页缩略图。没有将任何提交认定为完整正确版本，也没有整体回滚。</td></tr></table>
+<p>额外追查了 Git 可达历史、悬空提交、历史验收页及浏览器历史；真正的 R1/R2 快照来自浏览器 localhost 源，并非由 Git 或当前工作台重建。</p>
+<h2>3. 三组数据与 R1/R2 恢复证据</h2>
+<table><tr><th>组别</th><th>来源与身份</th><th>本轮处理</th></tr>
+<tr><td>《风波》F-01</td><td>一页四格六图；127.0.0.1 的旧本机 R1 是 12 月 11 日初始化重建记录。</td><td>保留旧 R1 原值；同源 localhost 还找回 12月3日 F-01 原始 R2 及 12月6日重建 R1，均原样导出并有独立阅读入口。另恢复 F01-RESTORED 历史结构样本，明确不冒充原始发布。</td></tr>
+<tr><td>《狂人日记》历史 R1/R2</td><td>http://localhost:5500，narrapanel-web-product-ui-v1 → projects[0].novelChapterWorkspaces[0].releases；workbenchState 另有相同副本。</td><td>原样导出到 reader-history-snapshots.json；两版均为 T-01/T-02 两页八格九图。原 ID、时间、图片、气泡、设定、来源信息全部保留。</td></tr>
+<tr><td>DEMO-01～05</td><td>127.0.0.1 的 prototypePublication；12 月 11 日已有五个演示发布版本。</td><td>原内容、数量与时间均未改变；原发布入口使用同一修复后的阅读器。</td></tr>
+<tr><td>REGRESSION-A/B、F01-TEST-1</td><td>本轮显式创建的独立回归快照。</td><td>存放 narrapanel-reader-regression-v1，不混入 DEMO、历史 R1/R2 或正式章节发布。</td></tr></table>
+<p>历史 R1 发布于 2026-12-06 14:18:52.381，R2 发布于 14:22:04.784（北京时间）。两版首格具有真实差异：R1 为“测试对白”，R2 为“发布后修改”；底图及画面描述亦不同。原历史进度记录也随文件保留；阅读器使用 history:localhost5500:R1/R2 独立键，避免与《风波》同名 R1 串进度。</p>
+<p>导出文件 SHA-256：<code>6782872631a05a6393e946523aa122653526337c5d81e0a026055bd1871ecfce</code>。该哈希覆盖原样导出文件，包括来源与原进度。</p>
+<h2>4. 功能退化修复范围</h2>
+<ul><li>Page：渲染同页所有画格并完整适配；按分镜页翻页。</li><li>Webtoon：按真实页格顺序连续呈现；手动滚动跟踪页内格；恢复到具体画格而非页首。</li><li>Guided：一次显示一个完整画格；内部多图一起呈现；跨页推进，首尾停止；切入不归零。</li><li>模式切换：共用同一不可变快照，保持页格语义；旧、新分支共用同一实际 renderPublishedReader。</li><li>进度：进入、退出重入、刷新、切版、切模式恢复对应版本有效页格；无有效进度从第一页第一格开始。</li><li>导航：以分镜页为一级缩略图，页内下拉定位画格；底部语义前后，左右键按 LTR/RTL 映射，上下键及 PageUp/Down 按语义前后；1/2/3 切三模式。</li><li>安全：删除初始化过滤重建 R1；显式发布选取未占用的版本 ID；阅读呈现不写回快照；新测试存储独立；历史快照深冻结。</li></ul>
+<h2>A. F-01 浏览器实测</h2>
+<table><tr><th>检查</th><th>实际操作与结果</th></tr>
+<tr><td>完整结构</td><td>F01-RESTORED → Page：正文 4 个画格、6 个 SVG image；可见完整纵向页及六层原文字，内部图分组 2/1/2/1。</td></tr>
+<tr><td>Guided 步数与边界</td><td>从第1格连续点击下一格：1→2→3→4→4；第三格同时显示两张内部图及对应对白。</td></tr>
+<tr><td>Webtoon 精确定位</td><td>下拉选择第3格→Webtoon，第三格顶部与滚动视口顶部一致；四个连续画格的内部图数量实测为 2/1/2/1。</td></tr>
+<tr><td>退出、重入、刷新</td><td>保持第1页第3格；刷新自动恢复同一实际阅读入口。</td></tr>
+<tr><td>找回的原始F-01 R2</td><td>localhost 12月3日原始R2：Page实测4格6图，保留历史新增“新对白”；Guided为1→2→3→4→4。阅读前后与原始文件比较完全一致。</td></tr>
+<tr><td>旧真实发布入口</td><td>验收入口“阅读现存旧快照 R1”：Page 同样为四格六图；Guided 与刷新保持第三格，证明并非只修 DEMO。</td></tr>
+<tr><td>编辑与再发布隔离</td><td>历史草稿改为测试旁白并保存预览；F01-RESTORED 仍为原旁白；显式发布 F01-TEST-1 后新版本出现测试旁白。随后草稿恢复原旁白。</td></tr></table>
+<h2>B. 两页阅读浏览器实测</h2>
+<table><tr><th>检查</th><th>实际结果</th></tr>
+<tr><td>跨页与页导航</td><td>Guided T-01第4格→下一格→T-02第1格→上一格→T-01第4格；Page 下一页/上一页在两页间移动，不按内部图移动。真实历史 R2 和回归版本均操作验证。</td></tr>
+<tr><td>首尾边界</td><td>首页首格上一格保持；末页末格下一格保持；Page 首尾翻页保持边界。</td></tr>
+<tr><td>缩略图与页内定位</td><td>两张一级缩略图 T-01/T-02；点击页缩略图与页内下拉后正文、状态和高亮对应。</td></tr>
+<tr><td>三模式往返</td><td>第二页第三格 Page→Webtoon→Guided、键盘1/2/3往返保持同一页格。</td></tr>
+<tr><td>手动滚动</td><td>真实鼠标滚轮使第二页第三格滚到第四格，状态跟随；切 Guided 显示第四格。历史 R2 从第一页末格滚向第二页，切 Guided 对应第二页首格。</td></tr>
+<tr><td>方向和键盘</td><td>LTR ArrowRight 前进；RTL ArrowRight 后退、ArrowLeft 前进；ArrowUp/Down 与上一格/下一格语义一致。PageDown 已操作首尾边界；模式快捷键不清零。</td></tr>
+<tr><td>进度保存失败与恢复</td><td>临时只对阅读进度写入注入失败，点击下一格仍可读且提示“位置保存失败 / 重试保存”；解除故障后点击重试，恢复“阅读位置已保存”。测试补丁已撤销。</td></tr>
+<tr><td>响应式</td><td>实际默认视口、1440×1000 与390×844核对。390px宽下无横向溢出，顶部/底部导航可见，Page 全页画布位于舞台内；修正旧样式覆盖导致的缩略图区过高。测试尺寸已重置。</td></tr></table>
+<h2>C. 真实历史 R1/R2 与发布隔离浏览器实测</h2>
+<table><tr><th>检查</th><th>实际结果</th></tr>
+<tr><td>各自进入与内容不同</td><td>分别从“阅读历史 R1/R2”进入实际阅读器；首格分别看到“测试对白”与“发布后修改”。底图差异可由原样数据及渲染核对。</td></tr>
+<tr><td>独立位置</td><td>R1停在T-02第3格，R2停在T-01第2格；往返切版正确恢复。退出重入和刷新后对应位置仍正确。</td></tr>
+<tr><td>初始化不覆盖</td><td>多次刷新后127.0.0.1原有五个DEMO、旧R1内容保持；历史原始导出不变。三模式操作后的 readerHistory.releases 与重新读取的原始文件完全一致，且快照、页及格数组深冻结。</td></tr>
+<tr><td>工作区与新发布隔离</td><td>历史样本草稿修改和再发布不影响旧版；当前正式《狂人日记》的V4文本、布局与历史R1/R2不同，阅读仍读取原快照。未为测试修改正式工作区内容。</td></tr>
+<tr><td>DEMO实际入口</td><td>“已发布版本→进入阅读DEMO-01/02”：各自保留第二页第三格/第一页第二格，切版与刷新正确；共享同一修复函数。</td></tr></table>
+<h2>5. 已验收模块保护</h2>
+<p>与修复前浏览器备份逐值对比：DEMO 整个发布存储、旧 R1 发布快照、退役历史工作区、改写记录、章节创作流程、布局存储和已保存人物设定板保持相同。章节0仅出现原有初始化逻辑补写的 unifiedNovelSample=true 标志；正式页格、图片、气泡、素材与版本记录无差异。之后回归样本准备已改为克隆现有发布草稿，不再调用补写标志的章节初始化函数。</p>
+<p>实际打开并关闭/取消验证：服装与造型阅读组及独立人物设定板、画格布局设计器（原自由分区组合）、画格文字编辑器、内部图片与剧情管理、T-01整页预览、发布前检查。发布页仍为DEMO-01～05共5版。未重新生成/采用图片、保存布局、修改正式改写版本或重跑已验收完整创作链。</p>
+<h2>6. 文件与数据修改清单</h2>
+<table><tr><th>文件</th><th>本轮修改</th></tr>
+<tr><td>docs/product/ui/web-prototype.html</td><td>移除初始化R1重建；发布ID避开已有值；加载 reader-recovery.js。其余原有未提交变更保留。</td></tr>
+<tr><td>docs/product/ui/reader-recovery.js</td><td>统一实际阅读状态、导航与渲染；原页SVG复用；独立历史/测试验收入口及进度恢复。</td></tr>
+<tr><td>docs/product/ui/reader-history-snapshots.json</td><td>从 localhost 原样导出的真实历史R1/R2和来源、时间、原进度，不以当前工作区替代。</td></tr>
+<tr><td>docs/product/ui/ui-interaction-spec.md</td><td>只定点修正NUI-30及对应段落的“进入/切版归零”冲突，并将旧RC归零验证记录标明为已被修复取代；没有重写完整阅读规则。</td></tr>
+<tr><td>本HTML回归记录</td><td>交付来源、代码复用、实际操作结果及限制。</td></tr></table>
+<p>浏览器新增：两个源各有 narrapanel-reader-repair-backup-2026-12-11 完整修复前备份；127.0.0.1 新增独立回归样本存储、历史进度命名空间及会话恢复记录。当前源备份可在验收入口下载。历史 localhost 发布数据未迁入正式章节工作区，也未覆盖当前源同名R1。</p>
+<h2>7. 尚未验证与人工验收边界</h2>
+<ul><li>原始《狂人日记》R1/R2 已找回，不再是快照缺失。未宣称任何 Git 提交整体正确，也未把回归版本当成历史发布。</li><li>本轮未对生产后端、云端/跨设备缓存、Flutter App、服务端权限或网络故障进行验证；本轮仅修复正式Web交互原型。</li><li>未重跑冻结模块全部生成、采用、改写与按需更新链；验证的是原入口可用、取消、快照隔离以及保存数据未变，不能替代此前完整人工验收。</li><li>390px Page整页适配会缩小文字；需要细读时可切Guided/Webtoon。未新增阅读器缩放交互或重新设计UI。</li><li>未测浏览器存储完全损坏、配额整体耗尽、所有资源断网和触摸手势真机。已实测阅读进度局部保存失败及重试。</li><li>本轮人工视觉验收与最终完整阅读文字规则同步仍待用户；不改变OpenSpec生命周期，不启动生产开发或后续阶段。</li></ul>
+<h2>8. 人工验收路径</h2><ol><li>打开集中入口，先选真实历史R1/R2，核对不同首格内容；分别停在不同页格，切版、退出、刷新。</li><li>选F01-RESTORED，Page核对一页四格六图、文字及布局；Guided只走四步；Webtoon按四格滚动并定位第三格。</li><li>用真实历史两页样本验证T-01末格↔T-02首格、页缩略图、页内下拉、三模式往返和方向键；对照入口内预期。</li><li>需要观察再次发布隔离时使用明确的历史草稿测试按钮；正式DEMO入口仍在原“已发布版本”页面。</li></ol><p>唯一下一步：用户人工验收本轮阅读器恢复结果。</p>
+</main></body></html>
