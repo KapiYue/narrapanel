@@ -1449,7 +1449,7 @@ nahanRender=function(){const out=unifiedFinalRender();if(!out)return out;
 };
 function unifiedFinalRenderWithControls(rerender=true){if(rerender)unifiedFinalRender();const sample=pages.some(p=>p.sample),history=shoutChapter===8;
  if(sample)by('global').innerHTML='<h2>本次生成 · 交互测试</h2><p>本章2个测试分镜页；仅已确认画格可提交模拟图片任务。费用为0。</p><p>范围与成本确认在所属图片入口完成，成功图片保留。</p>'+buttons('检查本章范围',"unifiedPageCheck('')");
- if(history){by('global').innerHTML='<h2>本次生成</h2><p>请先确认本章剧情规划，再选择图片生成范围。</p>';by('nahan-material-boundary').innerHTML='<b>当前章节素材上下文：风波</b><p>本章素材按剧情关联展示；与其他章节保持独立。</p>';by('materialTrace').innerHTML='<p>正文剧情规划与图片生成分别确认，不会自动创建画格。</p>'}
+ if(history){by('global')?.remove();by('nahan-material-boundary').innerHTML='<b>当前章节素材上下文：风波</b><p>本章素材按剧情关联展示；与其他章节保持独立。</p>';by('materialTrace').innerHTML='<p>正文剧情规划与图片生成分别确认，不会自动创建画格。</p>'}
  return true;
 }
 function unifiedLoad(id,fail){cell(id).loadFault=fail;persist();refresh()}
@@ -1831,6 +1831,60 @@ if(appProject()?.id==='nahan'){publicationEnsure();if(!appProject().primarySampl
 .reader-full{z-index:50}.reader-full .reader-top{flex-wrap:wrap;flex-shrink:0}.reader-full .reader-top label{display:flex;align-items:center;gap:5px}.reader-full .reader-top select{max-width:165px}.reader-full .chapterReader-webtoon-panel{display:block;width:100%;aspect-ratio:620/520;overflow:hidden}.chapterReader-webtoon-panel>svg{display:block;width:100%;height:100%}.reader-full .chapterReader-scroll-tail{height:calc(100% - 80px);min-height:420px}.reader-full .publication-webtoon{scroll-behavior:auto;overflow-anchor:none;width:100%;height:100%}.reader-full .publication-reader-sheet{margin-bottom:24px}.reader-full .reader-stage{min-height:80px}.reader-full .publication-page-grid{flex-shrink:0;max-height:185px}.reader-full .reader-bottom{flex-shrink:0}@media(max-width:700px){.reader-full .publication-page-grid{max-height:120px}.reader-full .publication-page-grid button{height:100px}.reader-full .publication-page-thumb{height:65px}.reader-full .reader-top strong{font-size:12px}.reader-full .reader-top button{padding:5px}.reader-full .reader-top select{max-width:125px}}
 
 </style>
+<style>
+/* D07 layout regions and their image/text canvas share the full available area. */
+.fengbo-layout-dialog .layout-canvas .layout-region{pointer-events:none}
+.fengbo-layout-dialog .layout-canvas .layout-region-content,.fengbo-layout-dialog .layout-canvas .layout-resize,.fengbo-layout-dialog .layout-canvas .fengbo-image-resize{pointer-events:auto}
+.fengbo-image-resize{position:absolute;left:4px;bottom:4px;width:18px;height:18px;background:#3687d8;cursor:nwse-resize}
+.fengbo-image-controls{margin-top:16px;padding:12px;border:1px solid #ddd2ed;border-radius:8px;text-align:left}.fengbo-image-controls label{display:inline-block;margin:6px;max-width:150px}.fengbo-image-controls input{width:90px}.fengbo-image-controls .fengbo-zoom-slider{display:block;max-width:none}.fengbo-image-controls input[type="range"]{display:block;width:100%;accent-color:#6044ae}.fengbo-image-controls p{font-size:12px}
+.fengbo-image-editor .fengbo-editor-composition{height:520px;aspect-ratio:auto}
+.fengbo-region-text{position:absolute;inset:0;container-type:size;pointer-events:none;overflow:hidden}
+.fengbo-region-text>.editor-picture{position:absolute!important;left:0!important;top:0!important;width:800px!important;height:calc(800px * (100cqh / 100cqw))!important;transform:scale(calc(100cqw / 800px))!important;transform-origin:top left!important;background:transparent!important;border:0!important}
+.fengbo-region-text .edit-layer{pointer-events:none}.fengbo-text-composition .fengbo-region-text .edit-layer{pointer-events:auto}
+.fengbo-text-composition{position:relative;display:block!important;background:#28232c;overflow:hidden;min-width:620px}
+.fengbo-text-composition .layout-region{pointer-events:none}.fengbo-text-composition .layout-region-content{pointer-events:auto;container-type:size}
+.fengbo-text-composition .edit-layer{pointer-events:auto;cursor:move;touch-action:none}.fengbo-text-composition .v7-art{background:#28232c}.fengbo-text-composition .editor-picture{background:#28232c}
+.fengbo-text-summary{margin:10px 0 16px;padding:10px 12px;background:#faf8fd;border:1px solid #e5dcef;border-radius:8px}.fengbo-text-summary h4{margin:0 0 6px;font-size:13px}.fengbo-text-summary ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.fengbo-text-summary li{display:flex;align-items:baseline;gap:7px;font-size:12px}.fengbo-text-summary li small{margin-left:auto;color:#887b96}.fengbo-text-kind,.fengbo-source-kind{display:inline-block;padding:2px 5px;border-radius:4px;font-size:11px;line-height:1.2}.fengbo-text-kind-narration,.fengbo-source-kind-narration{color:#5b438d;background:#eee8fa}.fengbo-text-kind-dialogue,.fengbo-source-kind-dialogue{color:#8a5a24;background:#fff0d9}.fengbo-source-kind{font-size:10px}
+.fengbo-text-composition .layout-region{border:2px solid var(--layout-border,#776197);box-sizing:border-box;background:transparent}
+
+.fengbo-layout-dialog .layout-thumb[aria-pressed="true"]{background:#6044ae;color:#fff;border:2px solid #6044ae;box-shadow:0 0 0 2px #c7b5ed;border-radius:6px}
+.fengbo-layout-dialog .layout-thumb[aria-pressed="true"] svg{border-color:#fff}
+.fengbo-layout-dialog .layout-thumb:disabled{opacity:.45;cursor:not-allowed}
+.fengbo-layout-dialog .layout-canvas .layout-region.selected{z-index:var(--fengbo-region-z,1)!important}
+.fengbo-layout-summary{font-size:13px;color:#6044ae;margin:8px 0;font-weight:600}
+.fengbo-layout-dialog .layout-asset[aria-pressed="true"]{border:2px solid #6044ae;background:#eee7f8}
+.fengbo-layout-dialog .fengbo-image-controls{margin:0 0 16px;padding:8px;background:#fff}.fengbo-layout-dialog .fengbo-image-controls h3{margin:0 0 8px}.fengbo-layout-dialog .fengbo-image-controls label{margin-left:0}.fengbo-layout-dialog .fengbo-image-controls button{margin:3px 0}
+
+
+/* Match the accepted panel letterbox fill, including unassigned regions. */
+.fengbo-layout-dialog .layout-canvas,.fengbo-panel-composition{background:#28232c;color:#f1edf5}
+.fengbo-layout-dialog .layout-canvas .layout-region-content,.fengbo-panel-composition .layout-region-content{background:#28232c;color:#f1edf5}
+.fengbo-layout-dialog .layout-canvas .layout-region-content>.v7-art,.fengbo-panel-composition .layout-region-content>.v7-art,.fengbo-text-composition .layout-region-content>.v7-art{background:#28232c}
+.fengbo-layout-dialog .layout-canvas .layout-region-content .editor-picture,.fengbo-panel-composition .layout-region-content .editor-picture{background:#28232c}
+
+.fengbo-layout-dialog .layout-canvas .layout-region-content>.v7-art,.fengbo-panel-composition .layout-region-content>.v7-art,.fengbo-text-composition .layout-region-content>.v7-art{width:100%;height:100%;aspect-ratio:auto!important;container-type:size!important}
+.fengbo-layout-dialog .layout-canvas .layout-region-content>.v7-art>.editor-picture,.fengbo-text-composition .layout-region-content>.v7-art>.editor-picture{position:absolute;left:calc(50% + var(--fengbo-image-x,0%));top:calc(50% + var(--fengbo-image-y,0%));width:800px;height:1424px;transform:translate(-50%,-50%) scale(calc(max(calc(100cqw / 800px),calc(100cqh / 1424px)) * var(--fengbo-image-scale,1)))!important;transform-origin:center!important}
+.fengbo-panel-composition .layout-region-content>.v7-art>.editor-picture{position:absolute;left:50%;top:50%;width:800px;height:1424px;transform:translate(-50%,-50%) scale(calc(min(calc(100cqw / 800px),calc(100cqh / 1424px)) * var(--fengbo-image-scale,1)))!important;transform-origin:center!important}
+.fengbo-layout-dialog .layout-canvas .layout-region-content>.v7-art>.editor-picture>img,.fengbo-panel-composition .layout-region-content>.v7-art>.editor-picture>img,.fengbo-text-composition .layout-region-content>.v7-art>.editor-picture>img{width:800px;height:1424px;object-fit:contain}
+.storyboard-grid .fengbo-panel-composition,.storyboard-page-panel .fengbo-panel-composition{height:auto!important;width:100%;aspect-ratio:560/460;max-height:none}
+.storyboard-page-browser .storyboard-page-panel{background:#28232c}
+.storyboard-page-browser .storyboard-page-panel .fengbo-panel-composition{height:520px!important;aspect-ratio:auto!important;background:#28232c}
+.storyboard-preview-dialog .storyboard-page-panel{background:#28232c}
+.storyboard-preview-dialog .storyboard-page-panel .layout-preview{height:520px!important;aspect-ratio:auto!important;background:#28232c}
+.storyboard-preview-dialog .storyboard-page-panel .comic-stack{height:520px!important;background:#28232c}
+.storyboard-panel-browser .storyboard-page-panel{background:#28232c}
+.storyboard-panel-browser .storyboard-page-panel .layout-preview{height:520px!important;aspect-ratio:auto!important;background:#28232c}
+.fengbo-layout-dialog .layout-canvas .shape-layer,.fengbo-panel-composition .shape-layer{font-size:44px!important}
+#pages .fengbo-card-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#pages .fengbo-card-heading h3{margin:0;min-width:0}
+#pages .fengbo-plan-status{margin-left:auto;color:#287044;font-size:12px;font-weight:400;white-space:nowrap}
+#pages .fengbo-list-preview{margin:16px 0}.fengbo-image-choice[aria-pressed="true"]{background:#eee7f8;border-color:#8065a9;color:#503a74}
+#pages .fengbo-shot-field{margin:16px 0}#pages .fengbo-shot-field label{display:block;margin-bottom:6px}#pages .fengbo-shot-field textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:84px}#pages .fengbo-shot-field [hidden]{display:none!important}
+.editor-dialog:has(.fengbo-editor-tabs){overflow-y:auto;overflow-x:hidden}.editor-dialog:has(.fengbo-editor-tabs) .editor-top{position:sticky;top:0;z-index:5;background:white;flex-shrink:0}.editor-dialog:has(.fengbo-editor-tabs) .editor-layout{height:calc(94vh - 124px)}.fengbo-image-editor main h3{white-space:normal;overflow-wrap:anywhere;font-size:16px;line-height:1.5}.fengbo-editor-tabs{display:flex;gap:12px;align-items:center;margin:12px 0}.fengbo-editor-tabs [aria-current]{font-weight:700;color:#6044ae}
+.fengbo-image-editor{display:grid;grid-template-columns:170px minmax(0,1fr) 250px;gap:16px;min-height:0}.fengbo-image-editor>*{min-width:0}.fengbo-image-editor aside{background:#f7f3fb;padding:12px;border-radius:12px}.fengbo-image-choice{display:block;width:100%;margin:8px 0;text-align:left;padding:10px}.fengbo-image-choice small{display:block;margin-top:4px}.fengbo-image-editor .comic-stack{display:grid;grid-template-columns:minmax(0,1fr);height:520px}.fengbo-image-editor .comic-stack>div{position:relative;container-type:size!important;overflow:hidden;width:100%;height:100%;aspect-ratio:auto!important}.fengbo-image-editor .comic-stack .editor-picture{position:absolute;left:50%;top:50%;width:800px;height:1424px;transform:translate(-50%,-50%) scale(min(calc(100cqw / 800px),calc(100cqh / 1424px)))!important;transform-origin:center!important}.fengbo-image-editor .comic-stack .editor-picture>img{width:800px;height:1424px;object-fit:contain}.fengbo-image-editor .comic-stack .shape-layer{font-size:44px!important}.fengbo-editor-history figure{margin:12px 0}.fengbo-editor-history img{display:block;max-width:100%;max-height:220px;object-fit:contain}
+@media(max-width:800px){.fengbo-image-editor{grid-template-columns:minmax(0,1fr)}.fengbo-image-editor .comic-stack{height:420px}.fengbo-image-editor aside:first-child{display:flex;gap:8px;flex-wrap:wrap}.fengbo-image-choice{width:auto;flex:1;min-width:100px}}
+
+</style>
 <script>
 // Normal chapter reading chain, migrated from the historical prototype.
 const chapterReaderPanelSVGBase=publicationPanelSVG;
@@ -1961,23 +2015,368 @@ buildReadingRelease=function(id){
  }
  return result;
 };
+// Fengbo uses the current chapter-list controls without changing releases or reader code.
+function fengboListActive(){return appProject()?.id==='nahan'&&shoutChapter===8}
+function fengboListPrepare(list){
+ let changed=false;
+ list.forEach((p,i)=>{
+  // Add only missing workflow metadata; image, text, layout and adopted versions stay intact.
+  if(!p.flowPanelId){p.flowPanelId='fengbo-panel-'+(p.cells[0]?.id??i);changed=true}
+  if(!p.plan){p.plan='待确认';changed=true}
+ });
+ return changed;
+}
+const fengboListEnsureBase=nahanEnsureChapterState;
+nahanEnsureChapterState=function(index){const state=fengboListEnsureBase(index);if(index===nahanFengboIndex)fengboListPrepare(state.pages);return state};
+const fengboListPanelKeyBase=flowPanelKey;
+flowPanelKey=function(p){return fengboListActive()?(p.id||p.flowPanelId):fengboListPanelKeyBase(p)};
+const fengboListLegacySourceBase=flowLegacySource;
+flowLegacySource=function(p){
+ if(!fengboListActive())return fengboListLegacySourceBase(p);
+ const excerpt=p.cells.map(c=>c.source).filter(Boolean).join('；');
+ return {textKey:'original',analysisId:1,eventId:null,eventTitle:'既有画格来源，解析事件关联待核对',excerpt,anchor:'《风波》既有来源摘录；精确行号及解析事件关联待核对',legacy:true};
+};
+function fengboListCommitPlan(i,after){
+ if(saveFault){appNotice('保存失败；规划输入已保留，请重试');return false}
+ flowState();const p=pages[i],before=flowPlanningSnapshot(p),next=flowClone();
+ const s=next.chapters[shoutChapter],revision=++s.revision,id=flowPanelKey(p);
+ s.transactions.push({id:revision,time:new Date().toLocaleString('zh-CN'),updates:[{panelId:id,label:flowPanelLabel(p),before,after}]});
+ s.patches[id]={revision,plan:after};if(!flowCommit(next))return false;
+ flowApplyPlan(p,after,revision);persist();return true;
+}
+const fengboListPlanEditorBase=unifiedPlanEditor;
+unifiedPlanEditor=function(i){
+ if(!fengboListActive())return fengboListPlanEditorBase(i);
+ const p=pages[i],ref=flowProvenance(p);
+ dlg('规划画格 · '+esc(p.title),'<p>'+esc(ref.anchor)+'</p><blockquote>'+esc(ref.excerpt||'精确摘录待补充')+'</blockquote>'+field('景别与构图','novelShot',p.shot||'')+p.cells.map((c,j)=>'<label>内部图片 '+(j+1)+' · 画面描述<textarea id="fengboDescription'+j+'">'+esc(c.desc||'')+'</textarea></label>').join('')+'<p>保存后为待确认；已采用图片、气泡和历史版本保留。有描述变化的图片标记待检查。</p>'+buttons('保存规划草稿','unifiedPlanSave('+i+')')+buttons('取消','modal.close()'));
+ trackForm(()=>unifiedPlanSave(i));
+};
+const fengboListPlanSaveBase=unifiedPlanSave;
+unifiedPlanSave=function(i){
+ if(!fengboListActive())return fengboListPlanSaveBase(i);
+ const p=pages[i],shot=by('novelShot').value.trim(),descriptions=p.cells.map((c,j)=>by('fengboDescription'+j).value.trim());
+ if(!shot||descriptions.some(d=>!d))return appNotice('请补充景别与构图及每张内部图片的画面描述');
+ const after=flowPlanningSnapshot(p);after.shot=shot;after.plan='待确认';
+ after.cells.forEach((c,j)=>{if(c.desc!==descriptions[j]&&p.cells[j].image)c.relation='待检查';c.desc=descriptions[j]});
+ if(!fengboListCommitPlan(i,after))return;discardDialog();refresh();
+};
+const fengboListConfirmBase=unifiedConfirm;
+unifiedConfirm=function(i){
+ if(!fengboListActive())return fengboListConfirmBase(i);
+ const p=pages[i];if(!p.shot?.trim()||p.cells.some(c=>!c.desc?.trim()))return unifiedPlanEditor(i);
+ const after=flowPlanningSnapshot(p);after.plan='已确认';if(fengboListCommitPlan(i,after))refresh();
+};
+const fengboListSaveCellBase=saveCell;
+saveCell=function(id){
+ if(!fengboListActive())return fengboListSaveCellBase(id);
+ const c=cell(id),i=pages.findIndex(p=>p.cells.includes(c)),p=pages[i],after=flowPlanningSnapshot(p),item=after.cells.find(c=>c.id===id);
+ const desc=by('desc').value,look=+by('pickLook').value,asset=+by('pickAsset').value;
+ if(c.desc===desc&&c.look===look&&c.asset===asset)return fengboListSaveCellBase(id);
+ Object.assign(item,{desc,look,asset,relation:c.image?'待检查':c.relation});after.plan='需重新检查';
+ if(!fengboListCommitPlan(i,after))return;discardDialog();refresh();
+};
+const fengboListAdvanceBase=unifiedAdvance;
+unifiedAdvance=function(id){
+ if(!fengboListActive())return fengboListAdvanceBase(id);
+ const c=cell(id);if(c.status==='排队中')c.status='生成中';else{
+  // A local simulation reuses this image, never another chapter's sample art.
+  if(!c.image){c.status='失败';persist();refresh();return appNotice('本图没有可复用的演示底图；原型未接入真实生成，可单独重试')}
+  c.versions.push(c.image);c.status='候选待采用';
+ }
+ persist();refresh();
+};
+const fengboListGenerateBase=unifiedGenerate;
+unifiedGenerate=function(id){
+ if(!fengboListActive())return fengboListGenerateBase(id);
+ const p=pages.find(p=>p.cells.some(c=>c.id===id));if(p.plan!=='已确认')return appNotice('请先补充景别与构图并确认画格规划');
+ dlg('确认模拟生成范围','<p>仅处理内部图片 #'+id+'；预计费用 ¥0。原型仅以本图现有底图建立演示候选副本，不调用模型；当前采用图片、文字和其他图片保留，候选须手动采用。</p>'+buttons('确认并排队','discardDialog();unifiedQueue('+id+')')+buttons('取消','discardDialog()'));
+};
+// Internal image menus must use the same scoped candidate workflow as the list.
+const fengboListActionsBase=actions;
+actions=function(id){
+ fengboListActionsBase(id);if(!fengboListActive())return;
+ const c=cell(id),gen=unifiedPicture(c);
+ modal.querySelectorAll('button').forEach(button=>{
+  if(button.textContent==='生成 / 重试'){
+   button.textContent=['排队','生成中'].includes(gen)?'推进本图任务':gen==='失败'?'仅重试此图':'生成本图候选';
+   button.setAttribute('onclick',['排队','生成中'].includes(gen)?'discardDialog();unifiedAdvance('+id+')':'unifiedGenerate('+id+')');
+  }
+  if(button.textContent==='历史结果')button.setAttribute('onclick','unifiedHistory('+id+')');
+ });
+};
+let fengboLayoutMoveMode='image';
+function fengboImageVars(r,j){return '--fengbo-region-z:'+(j+1)+';--fengbo-image-scale:'+(r.imageScale??1)+';--fengbo-image-x:'+(r.imageX??0)+'%;--fengbo-image-y:'+(r.imageY??0)+'%;'}
+const fengboRegionHTMLBase=layoutRegionHTML;
+layoutRegionHTML=function(r,j,interactive=true){
+ let html=fengboRegionHTMLBase(r,j,interactive);if(!fengboListActive())return html;
+ html=html.replace('style="left:','style="'+fengboImageVars(r,j)+'left:');
+ if(pages[layoutIndex].cells.some(c=>c.bubbles.some(b=>b.layoutRegion===j)))html=html.replace(/<\/div>((?:<span class="layout-resize"[^>]*><\/span>)?)<\/div>$/,fengboRegionText(pages[layoutIndex].cells,j)+'</div>$1</div>');
+ if(interactive&&j===layoutSelected&&r.image!=null)html=html.replace(/<\/div>$/,'<span class="fengbo-image-resize" data-image-resize="1" title="缩放图片" aria-label="缩放图片"></span></div>');
+ return html;
+};
+function fengboLayoutMode(value){fengboLayoutMoveMode=value;layoutRender()}
+function fengboLayoutSelect(j){layoutSelected=j;layoutRender()}
+// Match the approved comparison: zoom around the selected region's centre.
+function fengboSetImageScale(r,next){
+ const previous=r.imageScale??1,scale=Math.max(.01,next),ratio=scale/previous;
+ if(r.imageX!=null)r.imageX*=ratio;if(r.imageY!=null)r.imageY*=ratio;
+ r.imageScale=scale;
+}
+function fengboImagesResetAll(){layoutPush();layoutDraft.regions.forEach(r=>{delete r.imageX;delete r.imageY;delete r.imageScale});layoutRender()}
+function fengboImageTransform(key,value){
+ const r=layoutDraft.regions[layoutSelected];if(!r||r.image==null)return;
+ value=Number(value);if(!Number.isFinite(value))return;layoutPush();
+ if(key==='imageScale')fengboSetImageScale(r,value/100);else r[key]=value;layoutRender();
+}
+let fengboScaleSliding=false;
+function fengboImageSliderInput(input){
+ const r=layoutDraft.regions[layoutSelected];if(!r||r.image==null)return;
+ if(!fengboScaleSliding){layoutPush();fengboScaleSliding=true}
+ fengboSetImageScale(r,Math.pow(4,Number(input.value)/100));
+ const percent=Math.round(r.imageScale*100);input.setAttribute('aria-valuetext',percent+'%');
+ by('fengboImageZoomValue').textContent=percent+'%';
+ modal.querySelector('[aria-label="图片缩放百分比"]').value=percent;
+ const region=by('layoutCanvas').querySelector('[data-region="'+layoutSelected+'"]');
+ region.style.setProperty('--fengbo-image-scale',r.imageScale);region.style.setProperty('--fengbo-image-x',(r.imageX??0)+'%');region.style.setProperty('--fengbo-image-y',(r.imageY??0)+'%');
+ modal.querySelector('[aria-label="图片水平位置"]').value=Math.round(r.imageX||0);modal.querySelector('[aria-label="图片垂直位置"]').value=Math.round(r.imageY||0);
+}
+function fengboImageSliderEnd(){fengboScaleSliding=false}
+function fengboImageReset(){const r=layoutDraft.regions[layoutSelected];if(!r)return;layoutPush();delete r.imageX;delete r.imageY;delete r.imageScale;layoutRender()}
+const fengboLayoutPointerBase=layoutPointer;
+layoutPointer=function(e,j){
+ if(!fengboListActive()||e.target.dataset.resize||fengboLayoutMoveMode==='region')return fengboLayoutPointerBase(e,j);
+ if(e.button!==0)return;e.preventDefault();e.stopPropagation();layoutSelected=j;
+ const r=layoutDraft.regions[j];if(r.image==null){layoutRender();return}
+ const target=e.currentTarget,box=target.getBoundingClientRect(),start={x:e.clientX,y:e.clientY,imageX:r.imageX||0,imageY:r.imageY||0,scale:r.imageScale??1},resize=!!e.target.dataset.imageResize;
+ layoutPush();target.setPointerCapture(e.pointerId);
+ target.onpointermove=ev=>{
+  const dx=ev.clientX-start.x,dy=ev.clientY-start.y;
+  if(resize){r.imageScale=start.scale;r.imageX=start.imageX;r.imageY=start.imageY;fengboSetImageScale(r,start.scale*(1+(dx+dy)/(box.width+box.height)))}
+  else{r.imageX=start.imageX+dx/box.width*100;r.imageY=start.imageY+dy/box.height*100}
+  target.style.setProperty('--fengbo-image-scale',r.imageScale??1);target.style.setProperty('--fengbo-image-x',(r.imageX??0)+'%');target.style.setProperty('--fengbo-image-y',(r.imageY??0)+'%');
+ };
+ target.onpointerup=()=>{target.onpointermove=null;target.onpointerup=null;layoutRender()};
+ target.onpointercancel=()=>{target.onpointermove=null;layoutRender()};
+};
+function fengboEditorComposition(i,cells){
+ const composition=layoutGet(i)||layoutDefault(i);
+ return '<div class="layout-preview fengbo-panel-composition fengbo-editor-composition" style="--layout-border:'+(composition.borderColor||'#776197')+'">'+composition.regions.map((r,j)=>{
+  const c=cells.find(c=>c.id===r.image);
+  return '<div class="layout-region" data-composition-image="'+(r.image??'')+'" style="'+fengboImageVars(r,j)+'left:'+r.x+'%;top:'+r.y+'%;width:'+r.w+'%;height:'+r.h+'%;z-index:'+(j+1)+'"><div class="layout-region-content" style="clip-path:'+layoutClip(r.shape)+'">'+(c?(c.loadFault?'<span>图片加载异常，请重试加载</span>':art(c)):(cells.some(c=>c.bubbles.some(b=>b.layoutRegion===j))?'':'<span>空区域 '+(j+1)+'</span>'))+fengboRegionText(cells,j)+'</div></div>';
+ }).join('')+'</div>';
+}
+// Region text is stored in the existing cancellable bubble draft, without creating images.
+function fengboRegionText(cells,j,editable=false){
+ return '<div class="fengbo-region-text"><div class="editor-picture">'+cells.flatMap((c,ci)=>c.bubbles.map((b,bi)=>b.layoutRegion===j?shapeMarkup(b,ci,bi,editable):'')).join('')+'</div></div>';
+}
+function fengboTextTarget(j){editor.fengboTargetRegion=j;const target=by('editorTarget');if(target)target.value='region:'+j}
+function fengboRegionHit(x,y){return document.elementsFromPoint(x,y).map(n=>n.closest?.('[data-editor-region]')).find(Boolean)}
+function fengboComposeTextEditor(){
+ const paper=modal.querySelector('.editor-paper');if(!paper)return;
+ const pictures=[...paper.querySelectorAll('.editor-picture')],composition=layoutGet(editor.index)||layoutDefault(editor.index);
+ paper.classList.add('fengbo-text-composition');paper.classList.remove('editor-panel-paper');paper.style.width='620px';paper.style.height='520px';paper.style.setProperty('--layout-border',composition.borderColor||'#776197');
+ paper.innerHTML=composition.regions.map((r,j)=>'<div class="layout-region" style="'+fengboImageVars(r,j)+'left:'+r.x+'%;top:'+r.y+'%;width:'+r.w+'%;height:'+r.h+'%;z-index:'+(j+1)+'"><div class="layout-region-content" data-editor-region="'+j+'" onclick="fengboTextTarget('+j+')" style="clip-path:'+layoutClip(r.shape)+'"><div class="v7-art" data-editor-image="'+(r.image??'')+'"></div>'+fengboRegionText(editor.cells,j,true)+'</div></div>').join('');
+ paper.querySelectorAll('[data-editor-image]').forEach(host=>{const ci=editor.cells.findIndex(c=>String(c.id)===host.dataset.editorImage);if(ci>=0&&pictures[ci]){pictures[ci].querySelectorAll('.edit-layer').forEach((layer,bi)=>{if(editor.cells[ci].bubbles[bi].layoutRegion!=null)layer.remove()});host.append(pictures[ci])}});
+ const target=by('editorTarget'),selected=selectedLayer();
+ if(selected)editor.fengboTargetRegion=selected.layoutRegion??composition.regions.findIndex(r=>r.image===editor.cells[editor.selected[0]].id);
+ target.setAttribute('aria-label','添加到区域');target.innerHTML=composition.regions.map((r,j)=>'<option value="region:'+j+'">区域 '+(j+1)+(r.image!=null?' · 图片 '+(editor.cells.findIndex(c=>c.id===r.image)+1):' · 空区域')+'</option>').join('');target.value='region:'+Math.max(0,Math.min(composition.regions.length-1,editor.fengboTargetRegion??0));
+ modal.querySelector('.editor-left .editor-help').textContent='选择目标区域后添加，或将组件拖入区域；已有文字可跨区域拖动，右下角缩放。';
+ modal.querySelectorAll('.editor-source small').forEach((label,k)=>{const b=editor.cells.flatMap(c=>c.bubbles)[k];if(b.layoutRegion!=null)label.textContent='区域 '+(b.layoutRegion+1)+' · 已放入'});
+ modal.querySelectorAll('.editor-source').forEach((button,k)=>{const b=editor.cells.flatMap(c=>c.bubbles)[k];if(b)button.insertAdjacentHTML('afterbegin','<span class="fengbo-source-kind fengbo-source-kind-'+(fengboTextKind(b)==='对白'?'dialogue':'narration')+'">'+fengboTextKind(b)+'</span> ') });
+ modal.querySelectorAll('.editor-templates button').forEach(button=>{button.style.touchAction='none';button.onpointerdown=e=>fengboTemplatePointer(e,button.getAttribute('aria-label')?.replace(/气泡$/,'')||button.textContent)});
+}
+const fengboRegionSelectLayerBase=selectLayer;
+selectLayer=function(ci,bi){fengboRegionSelectLayerBase(ci,bi);if(fengboListActive()&&editor&&modal.querySelector('.fengbo-text-composition')){const b=selectedLayer(),regions=(layoutGet(editor.index)||layoutDefault(editor.index)).regions;fengboTextTarget(b.layoutRegion??regions.findIndex(r=>r.image===editor.cells[ci].id))}};
+const fengboAddLayerBase=addEditorLayer;
+addEditorLayer=function(style){
+ if(!fengboListActive()||!modal.querySelector('.fengbo-text-composition'))return fengboAddLayerBase(style);
+ if(editor.fengboSkipTemplateClick){editor.fengboSkipTemplateClick=false;return}
+ const j=Number(by('editorTarget').value.split(':')[1]),r=(layoutGet(editor.index)||layoutDefault(editor.index)).regions[j];if(!r)return;
+ const ci=Math.max(0,editor.cells.findIndex(c=>c.id===r.image));by('editorTarget').innerHTML='<option value="'+ci+'">图片</option>';by('editorTarget').value=ci;
+ fengboAddLayerBase(style);const b=selectedLayer();b.size=44;if(r.image==null)b.layoutRegion=j;editor.fengboTargetRegion=j;renderEditor();
+};
+function fengboTemplatePointer(e,style){
+ if(e.button!==0)return;const button=e.currentTarget,start={x:e.clientX,y:e.clientY};let moved=false;button.setPointerCapture(e.pointerId);
+ button.onpointermove=ev=>{if(Math.hypot(ev.clientX-start.x,ev.clientY-start.y)>4)moved=true};
+ button.onpointerup=ev=>{button.onpointermove=null;button.onpointerup=null;if(!moved)return;
+ const hit=fengboRegionHit(ev.clientX,ev.clientY);if(hit){const j=Number(hit.dataset.editorRegion);fengboTextTarget(j);addEditorLayer(style);const b=selectedLayer(),content=modal.querySelector('[data-editor-region="'+j+'"]'),target=b.layoutRegion!=null?content.querySelector('.fengbo-region-text .editor-picture'):content.querySelector('[data-editor-image] .editor-picture'),box=target.getBoundingClientRect();b.x=Math.max(0,Math.min(100-b.w,(ev.clientX-box.left)/box.width*100-b.w/2));b.y=Math.max(0,Math.min(100-b.h,(ev.clientY-box.top)/box.height*100-b.h/2));renderEditor()}
+ editor.fengboSkipTemplateClick=true;setTimeout(()=>{if(editor)editor.fengboSkipTemplateClick=false},0);
+ };button.onpointercancel=()=>{button.onpointermove=null;button.onpointerup=null};
+}
+function fengboLayoutPresetIndex(draft){
+ return layoutPresets.findIndex(([,regions])=>regions.length===draft.regions.length&&regions.every((r,j)=>{
+  const actual=draft.regions[j];return ['x','y','w','h'].every((key,k)=>Math.abs(actual[key]-r[k])<.01)&&actual.shape===r[4];
+ }));
+}
+const fengboLayoutApplyBase=layoutApply;
+layoutApply=function(k){
+ if(fengboListActive()&&layoutPresets[k][1].length<pages[layoutIndex].cells.length)return appNotice('这个布局的区域少于当前图片数量；请使用能容纳全部图片的布局，不会移除原图片');
+ return fengboLayoutApplyBase(k);
+};
+const fengboListLayoutRenderBase=layoutRender;
+layoutRender=function(){
+ modal.classList.toggle('fengbo-layout-dialog',fengboListActive());
+ fengboListLayoutRenderBase();if(!fengboListActive())return;fengboScaleSliding=false;
+ modal.querySelector('.editor-top>span').textContent='第 07 章 · 风波';
+ const selected=fengboLayoutPresetIndex(layoutDraft),count=pages[layoutIndex].cells.length;
+ modal.querySelectorAll('.layout-thumb').forEach((button,k)=>{
+  button.setAttribute('aria-pressed',String(k===selected));
+  button.disabled=layoutPresets[k][1].length<count;
+  if(button.disabled)button.title='区域不足以容纳当前全部 '+count+' 张图片';
+ });
+ // Selecting a region must never change the composition's actual stacking order.
+ modal.querySelectorAll('#layoutCanvas>.layout-region').forEach((region,j)=>region.style.setProperty('--fengbo-region-z',j+1));
+ by('layoutCanvas').insertAdjacentHTML('beforebegin','<p class="fengbo-layout-summary" role="status">当前布局：'+esc(selected>=0?layoutPresets[selected][0]:'自定义布局')+' · '+count+' 张内部图片（数量不变）</p>');
+ const r=layoutDraft.regions[layoutSelected],controls='<section class="fengbo-image-controls"><h3>图片调整</h3><label>拖动操作 <select aria-label="布局拖动操作" onchange="fengboLayoutMode(this.value)"><option value="image" '+(fengboLayoutMoveMode==='image'?'selected':'')+'>移动图片</option><option value="region" '+(fengboLayoutMoveMode==='region'?'selected':'')+'>移动区域</option></select></label><div class="actions" aria-label="选择布局区域">'+layoutDraft.regions.map((v,j)=>'<button aria-pressed="'+(j===layoutSelected)+'" onclick="fengboLayoutSelect('+j+')">区域 '+(j+1)+(v.image!=null?' · 图 '+(pages[layoutIndex].cells.findIndex(c=>c.id===v.image)+1):' · 空')+'</button>').join('')+'</div>'+(r?.image!=null?'<label class="fengbo-zoom-slider">图片缩放 <output id="fengboImageZoomValue">'+Math.round((r.imageScale??1)*100)+'%</output><input aria-label="图片缩放滑条" aria-valuetext="'+Math.round((r.imageScale??1)*100)+'%" type="range" min="-100" max="100" step="1" value="'+Math.max(-100,Math.min(100,Math.log(r.imageScale??1)/Math.log(4)*100))+'" oninput="fengboImageSliderInput(this)" onchange="fengboImageSliderEnd()" onpointercancel="fengboImageSliderEnd()"></label><p>滑条中点为默认铺满；向左缩小、向右放大，允许露空。</p><label>图片缩放（%）<input aria-label="图片缩放百分比" type="number" min="1" value="'+Math.round((r.imageScale??1)*100)+'" onchange="fengboImageTransform(\'imageScale\',this.value)"></label><label>水平位置（%）<input aria-label="图片水平位置" type="number" value="'+Math.round(r.imageX||0)+'" onchange="fengboImageTransform(\'imageX\',this.value)"></label><label>垂直位置（%）<input aria-label="图片垂直位置" type="number" value="'+Math.round(r.imageY||0)+'" onchange="fengboImageTransform(\'imageY\',this.value)"></label>'+buttons('重置当前图片','fengboImageReset()')+buttons('全部图片恢复默认','fengboImagesResetAll()')+'<p>图片可自由移动、缩小或放大；拖动蓝色手柄缩放。移动区域和橙色手柄用于调整分区。保存布局后才提交。</p>':'<p>此区域未放置图片。</p>')+'</section>';
+ modal.querySelector('.layout-shell>aside:last-child').insertAdjacentHTML('afterbegin',controls);
+ modal.querySelectorAll('.layout-asset').forEach((asset,i)=>{
+  const image=pages[layoutIndex].cells[i],region=layoutDraft.regions.findIndex(r=>r.image===image.id);
+  asset.setAttribute('role','button');asset.tabIndex=0;asset.setAttribute('aria-label','选择图 '+(i+1));asset.setAttribute('aria-pressed',String(layoutDraft.regions[layoutSelected]?.image===image.id));
+  asset.onclick=()=>{if(region>=0)fengboLayoutSelect(region)};
+  asset.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();asset.onclick()}};
+ });
+
+};
+// Saved D07 compositions use the same image/text coordinate canvas as the editor.
+const fengboSavedPanelBase=layoutPanel;
+layoutPanel=function(i){return fengboListActive()&&layoutGet(i)?fengboEditorComposition(i,pages[i].cells):fengboSavedPanelBase(i)};
+const fengboLayoutCloseBase=layoutClose;
+layoutClose=function(){modal.classList.remove('fengbo-layout-dialog');return fengboLayoutCloseBase()};
+// Keep source evidence available inside the existing trace entry, not on the card.
+const fengboListHistoryBase=flowPanelHistory;
+flowPanelHistory=function(i){
+ fengboListHistoryBase(i);if(!fengboListActive())return;
+ const ref=flowProvenance(pages[i]);
+ modal.insertAdjacentHTML('beforeend','<section class="flow-sources"><h3>来源信息</h3><p>'+flowLabel(ref.textKey)+' / 解析 V'+ref.analysisId+' · '+esc(ref.anchor)+'</p><blockquote class="flow-evidence">'+esc(ref.excerpt||'精确来源待补充')+'</blockquote></section>');
+};
+// D07 list previews preserve the complete panel; image selection belongs to its editor.
+const fengboShotDrafts={};
+function fengboSingleImage(c){return c?.loadFault?'<div class="empty">图片加载异常，请在编辑画格中重试加载。</div>':c?.image?'<div class="comic-stack single" style="--image-count:1">'+art(c)+'</div>':'<div class="empty">'+(c?unifiedPicture(c):'暂无内部图片')+' · 请在编辑画格中处理</div>'}
+function fengboTextKind(b){return b?.style==='对白'?'对白':'旁白'}
+function fengboTextSummary(cells){return cells.flatMap((c,ci)=>(c.bubbles||[]).map((b,bi)=>'<li><span class="fengbo-text-kind fengbo-text-kind-'+(fengboTextKind(b)==='对白'?'dialogue':'narration')+'">'+fengboTextKind(b)+'</span><span>'+esc(b.text||'')+'</span><small>图片 '+(ci+1)+'</small></li>')).join('')}
+function fengboFullPanel(i){
+ const composition=layoutPanel(i);return composition||fengboEditorComposition(i,pages[i].cells);
+}
+function fengboShotInput(i,value){const p=pages[i],key=flowPanelKey(p);fengboShotDrafts[key]=value;by('fengboShotActions'+i).hidden=value===(p.shot||'')}
+function fengboShotCancel(i){const p=pages[i];delete fengboShotDrafts[flowPanelKey(p)];by('fengboShot'+i).value=p.shot||'';by('fengboShotActions'+i).hidden=true}
+function fengboShotSave(i,confirm=false){
+ const p=pages[i],key=flowPanelKey(p),shot=(fengboShotDrafts[key]??p.shot??'').trim();
+ if(!shot)return appNotice('请填写景别与构图，当前输入已保留');
+ if(confirm&&p.cells.some(c=>!c.desc?.trim()))return unifiedPlanEditor(i);
+ if(shot===p.shot&&!confirm){delete fengboShotDrafts[key];return fengboShotCancel(i)}
+ const after=flowPlanningSnapshot(p);after.shot=shot;after.plan=confirm?'已确认':p.cells.some(c=>c.image)?'需重新检查':'待确认';
+ if(shot!==p.shot)after.cells.forEach((c,j)=>{if(p.cells[j].image)c.relation='待检查'});
+ if(!fengboListCommitPlan(i,after))return;delete fengboShotDrafts[key];refresh();
+}
+function fengboConfirmFromList(i){const p=pages[i],draft=fengboShotDrafts[flowPanelKey(p)];if(draft!==undefined&&draft!==(p.shot||''))return fengboShotSave(i,true);unifiedConfirm(i)}
+function fengboListCard(p,i){
+ const number=unifiedSheets().find(s=>s.items.some(x=>x.i===i)).items.findIndex(x=>x.i===i)+1,shot=fengboShotDrafts[flowPanelKey(p)]??p.shot??'',dirty=shot!==(p.shot||'');
+ return '<article id="novel-panel-'+i+'" class="page comic-panel"><div class="fengbo-card-heading"><h3>画格 '+String(number).padStart(2,'0')+'•'+esc(p.title)+'</h3><span class="fengbo-plan-status">规划：'+esc(p.plan||'待确认')+'</span></div><div class="fengbo-list-preview">'+fengboFullPanel(i)+'</div><div class="fengbo-shot-field"><label for="fengboShot'+i+'">景别与构图</label><textarea id="fengboShot'+i+'" rows="3" placeholder="填写本画格的景别与构图" oninput="fengboShotInput('+i+',this.value)">'+esc(shot)+'</textarea><div id="fengboShotActions'+i+'" class="actions" '+(dirty?'':'hidden')+'>'+buttons('保存景别与构图','fengboShotSave('+i+')')+buttons('取消修改','fengboShotCancel('+i+')')+'</div></div><div class="panel-card-actions">'+buttons('编辑画格','editPage('+i+')')+buttons('图片与剧情','manageComicImages('+i+')')+buttons(p.plan==='待规划'?'规划此格':'修改规划','unifiedPlanEditor('+i+')')+(p.plan!=='已确认'?buttons(p.plan==='需重新检查'?'重新确认规划':'确认规划','fengboConfirmFromList('+i+')'):'')+buttons('设计画格内部布局','layoutOpen('+i+')')+buttons('预览','preview('+i+')')+'</div><div class="flow-sources">'+(p.flowTextPlan?'<details><summary>本次文字规划草稿（未写入气泡）</summary><div class="flow-evidence">'+esc(p.flowTextPlan)+'</div></details>':'')+flowButton('查看规划及来源历史','flowPanelHistory('+i+')')+'</div></article>';
+}
+// Both image management and the accepted text editor work on one cancellable editor draft.
+const fengboEditPageBase=editPage;
+editPage=function(i){
+ fengboEditPageBase(i);if(!fengboListActive()||!editor||editor.index!==i)return;
+ // Legacy text without an explicit size uses the same 800px-canvas size as its preview.
+ editor.cells.forEach((c,ci)=>c.bubbles.forEach((bubble,bi)=>{const prior=pages[i].cells[ci].bubbles[bi];if(prior?.size==null)bubble.size=44;if(prior?.layoutRegion!=null)bubble.layoutRegion=prior.layoutRegion}));
+ editor.initialSnapshot=JSON.stringify(editor.cells);
+ editor.fengboMode='images';editor.fengboImageId=pages[i].cells[0]?.id;renderEditor();
+};
+// Preserve untouched legacy bubble records when image-only draft changes are saved.
+const fengboCloseEditorBase=closeEditor;
+closeEditor=function(save){
+ if(fengboListActive()&&editor&&save){
+  if(saveFault)return appNotice('保存失败；当前编辑草稿已保留，请重试');
+  const text=by('layerText');if(text&&selectedLayer())selectedLayer().text=text.value;
+  const initial=JSON.parse(editor.initialSnapshot||'[]'),original=pages[editor.index].cells;
+  editor.cells.forEach(c=>{const start=initial.find(x=>x.id===c.id),prior=original.find(x=>x.id===c.id);if(start&&prior&&JSON.stringify(start.bubbles)===JSON.stringify(c.bubbles))c.bubbles=structuredClone(prior.bubbles)});
+ }
+ return fengboCloseEditorBase(save);
+};
+function fengboEditorMode(mode){
+ const text=by('layerText');if(text&&selectedLayer())selectedLayer().text=text.value;
+ editor.fengboMode=mode;editor.fengboConfirmGeneration=false;renderEditor();
+}
+function fengboEditorSelect(id){if(!editor.cells.some(c=>c.id===id))return;editor.fengboImageId=id;editor.fengboConfirmGeneration=false;renderEditor()}
+function fengboEditorCell(){return editor.cells.find(c=>c.id===editor.fengboImageId)||editor.cells[0]}
+function fengboEditorChange(action,value){
+ const c=fengboEditorCell();if(!c)return;
+ if(action==='history'){editor.fengboHistory=!editor.fengboHistory;return renderEditor()}
+ if(action==='generate'){
+  if(pages[editor.index].plan!=='已确认')return appNotice('请先确认画格规划');
+  editor.fengboConfirmGeneration=true;return renderEditor();
+ }
+ if(action==='cancel-generation'){editor.fengboConfirmGeneration=false;return renderEditor()}
+ checkpoint();
+ if(action==='queue'){c.status='排队中';editor.fengboConfirmGeneration=false}
+ if(action==='advance'){
+  if(c.status==='排队中')c.status='生成中';
+  else if(c.image){c.versions.push(c.image);c.status='候选待采用'}else c.status='失败';
+ }
+ if(action==='adopt'){
+  const next=c.versions[value];if(!next)return;
+  if(c.image)c.versions.push(c.image);c.image=next;c.versions.splice(value,1);c.status='已生成';c.relation='匹配';
+ }
+ if(action==='relation')c.relation=value;
+ if(action==='load')c.loadFault=!c.loadFault;
+ renderEditor();
+}
+const fengboRegionArtBase=art;
+art=function(c,...args){return fengboRegionArtBase(fengboListActive()?{...c,bubbles:c.bubbles.filter(b=>b.layoutRegion==null)}:c,...args)};
+// Existing image text can move to another image or to any empty layout region.
+const fengboLayerPointerBase=layerPointer;
+layerPointer=function(e,ci,bi){
+ if(!fengboListActive()||!modal.querySelector('.fengbo-text-composition'))return fengboLayerPointerBase(e,ci,bi);
+ if(e.button!==0)return;e.preventDefault();e.stopPropagation();
+ const element=e.currentTarget,resize=e.target.dataset.resize==='true',text=by('layerText');
+ if(text&&selectedLayer())selectedLayer().text=text.value;
+ editor.selected=[ci,bi];checkpoint();
+ const b=selectedLayer(),picture=element.parentElement,box=picture.getBoundingClientRect(),rect=element.getBoundingClientRect(),start={x:e.clientX,y:e.clientY,bx:b.x,by:b.y,w:b.w,h:b.h},offset={x:e.clientX-rect.left,y:e.clientY-rect.top};
+ let ghost=null,moved=false;
+ element.setPointerCapture(e.pointerId);
+ element.onpointermove=ev=>{
+  const dx=ev.clientX-start.x,dy=ev.clientY-start.y;
+  if(!moved&&Math.hypot(dx,dy)<3)return;moved=true;
+  if(resize){b.w=Math.max(8,Math.min(100-b.x,start.w+dx/box.width*100));b.h=Math.max(6,Math.min(100-b.y,start.h+dy/box.height*100));element.setAttribute('style',layerStyle(b));return}
+  if(!ghost){ghost=element.cloneNode(true);ghost.removeAttribute('onpointerdown');ghost.removeAttribute('ondblclick');ghost.setAttribute('style',layerStyle(b));Object.assign(ghost.style,{position:'fixed',width:rect.width+'px',height:rect.height+'px',fontSize:(parseFloat(getComputedStyle(element).fontSize)*rect.width/element.offsetWidth)+'px',pointerEvents:'none',zIndex:'100',margin:'0',boxSizing:'border-box'});modal.append(ghost);element.style.visibility='hidden'}
+  ghost.style.left=(ev.clientX-offset.x)+'px';ghost.style.top=(ev.clientY-offset.y)+'px';
+ };
+ const finish=(ev,cancelled=false)=>{
+  element.onpointermove=null;element.onpointerup=null;element.onpointercancel=null;
+  if(moved&&!resize&&!cancelled){
+   const hit=fengboRegionHit(ev.clientX,ev.clientY),j=hit?Number(hit.dataset.editorRegion):-1,r=(layoutGet(editor.index)||layoutDefault(editor.index)).regions[j],targetIndex=r?.image!=null?editor.cells.findIndex(c=>c.id===r.image):ci,target=hit?.querySelector(r?.image!=null?'[data-editor-image] .editor-picture':'.fengbo-region-text .editor-picture');
+   if(target&&targetIndex>=0){
+    if(r.image==null)b.layoutRegion=j;else delete b.layoutRegion;editor.fengboTargetRegion=j;
+    const dest=target.getBoundingClientRect();b.x=Math.max(0,Math.min(100-b.w,(ev.clientX-offset.x-dest.left)/dest.width*100));b.y=Math.max(0,Math.min(100-b.h,(ev.clientY-offset.y-dest.top)/dest.height*100));
+    if(targetIndex!==ci){editor.cells[ci].bubbles.splice(bi,1);editor.cells[targetIndex].bubbles.push(b);editor.selected=[targetIndex,editor.cells[targetIndex].bubbles.length-1]}
+   }
+  }
+  if(cancelled){b.x=start.bx;b.y=start.by;b.w=start.w;b.h=start.h}
+  ghost?.remove();renderEditor();
+ };
+ element.onpointerup=ev=>finish(ev);element.onpointercancel=ev=>finish(ev,true);renderProperties();
+};
+const fengboRenderEditorBase=renderEditor;
+renderEditor=function(){
+ if(!fengboListActive()||!editor||editor.fengboMode!=='images'){
+  fengboRenderEditorBase();if(fengboListActive()&&editor){fengboComposeTextEditor()}if(fengboListActive()&&editor)modal.querySelector('.editor-top').insertAdjacentHTML('afterend','<div class="fengbo-editor-tabs">'+buttons('内部图片管理',"fengboEditorMode('images')")+'<span aria-current="page">文字与气泡</span></div>');return;
+ }
+ const p=pages[editor.index],c=fengboEditorCell(),j=editor.cells.indexOf(c),gen=c?unifiedPicture(c):'未生成',busy=['排队','生成中'].includes(gen),confirmed=p.plan==='已确认';
+ modal.innerHTML='<div class="editor-top"><strong>编辑画格 · '+esc(p.title)+'</strong>'+buttons('撤销','editorUndo()')+buttons('重做','editorRedo()')+buttons('取消','closeEditor(false)')+'<button class="primary" onclick="closeEditor(true)">保存</button></div><div class="fengbo-editor-tabs"><span aria-current="page">内部图片管理</span>'+buttons('文字与气泡',"fengboEditorMode('text')")+'</div><div class="fengbo-image-editor"><aside><h3>内部图片</h3>'+editor.cells.map((image,k)=>'<button class="fengbo-image-choice" aria-pressed="'+(image.id===c?.id)+'" onclick="fengboEditorSelect('+image.id+')">图 '+(k+1)+' · '+esc(image.title||'内部图片')+'<small>'+unifiedPicture(image)+'</small></button>').join('')+'</aside><main><h3>内部图片 '+(j+1)+' · 生成：'+gen+' · 规划关系：'+(c?.image?esc(c.relation||'待检查'):'不适用')+'</h3>'+fengboSingleImage(c)+'<p>画面描述：'+esc(c?.desc||'待补充')+'</p></main><aside><h3>本图操作</h3><p>本次修改仅在点击“保存”后提交；取消可放弃。</p>'+(c?'<div class="actions">'+(busy?buttons('推进本图任务',"fengboEditorChange('advance')"):'<button class="ghost" '+(confirmed?'':'disabled')+' onclick="fengboEditorChange(\'generate\')">'+(gen==='失败'?'仅重试此图':'生成本图候选')+'</button>')+buttons('候选与历史',"fengboEditorChange('history')")+(c.image?buttons('检查为匹配',"fengboEditorChange('relation','匹配')")+buttons('检查为不匹配',"fengboEditorChange('relation','不匹配')")+buttons(c.loadFault?'重试加载':'模拟加载异常',"fengboEditorChange('load')"):'')+'</div>':'')+(!confirmed?'<p role="status">规划'+esc(p.plan||'待确认')+'，请先在列表补充并确认规划后生成。现有图片仍可检查和编辑。</p>':'')+(editor.fengboConfirmGeneration?'<section class="issue"><p>仅为本图建立本地演示候选，费用 ¥0；使用现有底图副本，不调用模型，不自动采用，图片及文字保留。</p>'+buttons('确认并排队',"fengboEditorChange('queue')")+buttons('取消生成',"fengboEditorChange('cancel-generation')")+'</section>':'')+(editor.fengboHistory?'<section class="fengbo-editor-history"><h3>本图候选与历史</h3><p>采用后旧图保留；点击弹窗“保存”才提交。</p>'+(c?.versions.length?c.versions.map((src,v)=>'<figure><img src="'+esc(src)+'" alt="本图候选或历史 '+(v+1)+'">'+buttons('采用版本 '+(v+1),"fengboEditorChange('adopt',"+v+")")+'</figure>').join(''):'<p>暂无候选或历史图片。</p>')+'</section>':'')+'</aside></div>';
+ if(!modal.open)modal.showModal();modal.oncancel=e=>{e.preventDefault();closeEditor(false)};
+};
+window.addEventListener('beforeunload',e=>{if(fengboListActive()&&pages.some(p=>{const draft=fengboShotDrafts[flowPanelKey(p)];return draft!==undefined&&draft!==(p.shot||'')})){e.preventDefault();e.returnValue=''}});
 function chapterReadingPresentList(){
  if(appProject()?.id!=='nahan'||appState.route!=='workbench')return;
  const section=by('pages')?.querySelector('.chapter-section');if(!section)return;
  if(shoutChapter===8){
-  section.querySelectorAll(':scope > .shout-empty').forEach(el=>el.remove());
-  if(!section.querySelector('.storyboard-sheet'))section.insertAdjacentHTML('beforeend',storyboardSheetMarkup(pages,1,'风波 · F-01'));
-  const actions=section.querySelector('.storyboard-sheet-actions');
-  if(actions&&!actions.querySelector('[data-chapter-versions]')){actions.insertAdjacentHTML('beforeend',appButton('已发布版本',"appGo('versions')"));actions.lastElementChild.dataset.chapterVersions='true'}
-  const sheet=section.querySelector('.storyboard-sheet'),head=sheet?.querySelector('.storyboard-sheet-head');
-  head?.querySelector(':scope > div:not(.storyboard-sheet-actions)')?.remove();
-  sheet?.querySelector(':scope > .storyboard-flow')?.remove();
-  if(head)head.style.justifyContent='flex-end';
-  if(sheet){sheet.removeAttribute('aria-labelledby');sheet.setAttribute('aria-label','分镜页 01')}
-  section.querySelector('[data-chapter-reading-note]')?.remove();
+  if(fengboListPrepare(pages))persist();
+  section.querySelectorAll(':scope > .shout-empty,:scope > .storyboard-sheet').forEach(el=>el.remove());
+  const sheets=unifiedSheets();
+  section.insertAdjacentHTML('beforeend',sheets.map(s=>'<section class="storyboard-sheet"><header class="storyboard-sheet-head"><div class="actions">'+buttons('检查本页 '+s.id,"unifiedPageCheck('"+s.id+"')")+buttons('整页预览 '+s.id,"unifiedPreview('"+s.id+"')")+appButton('已发布版本',"appGo('versions')")+'</div></header><div class="storyboard-grid">'+s.items.map(({p,i})=>fengboListCard(p,i)).join('')+'</div></section>').join('')+'<div class="shout-empty">其余剧情尚未建立正式页格；不复制现有图片补齐后续剧情。</div>');
   const status=[...section.children].find(el=>el.classList.contains('app-note')&&el.textContent.startsWith('规划：'));
-  if(status)status.textContent='规划：F-01 已有分镜页，其余剧情待规划 · 图片采用：'+all().filter(c=>c.status==='已生成').length+'/'+all().length+' 张 · 发布：'+(releases.length?releases.length+' 个本章版本':'未发布');
-  by('counts').textContent='第07章 · 风波 · 1 张分镜页 / '+pages.length+' 个画格 / '+all().length+' 张内部图片';
+  if(status)status.textContent='规划：'+unifiedPlan(sheets.flatMap(s=>s.items))+'，其余剧情待规划 · 图片采用：'+all().filter(c=>unifiedPicture(c)==='已采用').length+'/'+all().length+' 张 · 发布：'+(releases.length?releases.length+' 个本章版本':'未发布');
+  by('counts').textContent='第07章 · 风波 · '+sheets.length+' 张分镜页 / '+pages.length+' 个画格 / '+all().length+' 张内部图片';
  }else{
   by('pages').querySelectorAll('.storyboard-sheet-head .actions').forEach(actions=>{if(!actions.querySelector('[data-chapter-versions]')){actions.insertAdjacentHTML('beforeend',appButton('已发布版本',"appGo('versions')"));actions.lastElementChild.dataset.chapterVersions='true'}});
  }

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>斜线布局 · 铺满与拖动缩放对比</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f4fb;color:#30283e;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.6}main{max-width:1120px;margin:auto;padding:26px 24px 40px}h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;margin:0}p{margin:4px 0 14px}.intro{color:#6b607a}.comparison{display:grid;grid-template-columns:1fr 1fr;gap:22px}.card{background:#fff;border:1px solid #ded4ea;border-radius:16px;padding:18px;min-width:0}.card header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}.pill{font-size:12px;color:#6044ae;background:#f0eafa;border-radius:20px;padding:3px 10px;white-space:nowrap}.viewport{position:relative;aspect-ratio:4/5;overflow:hidden;background:#28232c;border:2px solid #776197;isolation:isolate}.slice{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none}.slice:first-child{clip-path:polygon(0 0,100% 0,0 100%)}.slice:nth-child(2){clip-path:polygon(100% 0,100% 100%,0 100%)}.slice img{position:absolute;left:0;top:0;max-width:none;pointer-events:none;user-select:none}.interactive .slice{cursor:grab}.interactive .slice.dragging{cursor:grabbing}.viewport:focus-visible{outline:3px solid #9878d5;outline-offset:3px}.guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.guide line{stroke:#e3d5fa;stroke-width:.4}.caption{position:absolute;z-index:4;pointer-events:none;background:#fffdfb;color:#252132;border:2px solid #362c49;padding:10px 12px;font-size:clamp(12px,1.25vw,16px);text-align:center;line-height:1.5;box-shadow:0 2px 5px #0002}.caption.first{left:4%;top:6%;width:48%;border-radius:4px}.caption.second{right:4%;bottom:7%;width:48%;border-radius:45%}.note{font-size:13px;color:#6b607a;margin:10px 0 0}.controls{margin-top:14px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}button{font:inherit;border:1px solid #cbbcdf;background:#fff;color:#513b71;border-radius:9px;padding:7px 12px;cursor:pointer}button:hover{background:#f2ecfa}button[aria-pressed="true"]{background:#6044ae;color:white;border-color:#6044ae}.controls label{display:block;margin:12px 0 3px;font-weight:600}input[type=range]{width:100%;accent-color:#6044ae}output{font-variant-numeric:tabular-nums}.status{min-height:42px;font-size:13px;color:#5e526d;margin:8px 0}.foot{margin-top:18px;padding:12px 14px;background:#eee8f6;border-radius:10px;color:#665775;font-size:13px}.error{color:#a73131}.legend{font-size:12px;color:#796b87}@media(max-width:720px){main{padding:18px 12px}.comparison{grid-template-columns:1fr;gap:16px}.card{padding:14px}.caption{font-size:15px}h1{font-size:21px}.viewport{max-width:460px;margin:auto}}
+</style>
+</head>
+<body>
+<main>
+<h1>斜线布局对比</h1>
+<p class="intro">同一组两张图片、同一条斜线。比较默认铺满与调整构图后的效果。</p>
+<section class="comparison" aria-label="两个独立斜线布局示例">
+<article class="card">
+<header><h2>示例 01 · 默认铺满</h2><span class="pill">固定对照</span></header>
+<div class="viewport" id="defaultView" aria-label="示例01，两张图片默认铺满两个斜线分区">
+<div class="slice"><img src="../../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-053.png" alt="图1：临河土场与晚饭" draggable="false"></div>
+<div class="slice"><img src="../../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-054.png" alt="图2：九斤老太与六斤" draggable="false"></div>
+<svg class="guide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="100" x2="100" y2="0"/></svg>
+<div class="caption first">临河的土场上，晚饭时候。</div><div class="caption second">“这真是一代不如一代！”</div>
+</div>
+<p class="note">两图居中、等比铺满。部分原图会被裁切，斜线分区内不露空。</p>
+</article>
+<article class="card">
+<header><h2>示例 02 · 拖动与缩放</h2><span class="pill">可操作</span></header>
+<div class="viewport interactive" id="adjustedView" tabindex="0" aria-label="示例02，拖动任一侧图片调整构图；方向键移动选中图片，加减号缩放">
+<div class="slice" data-image="0"><img src="../../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-053.png" alt="图1：可拖动的临河土场画面" draggable="false"></div>
+<div class="slice" data-image="1"><img src="../../../validation/stage-0-real-models/runs/S0-20261123-volc-image-05/outputs/CALL-054.png" alt="图2：可拖动的九斤老太与六斤画面" draggable="false"></div>
+<svg class="guide" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="100" x2="100" y2="0"/></svg>
+<div class="caption first">临河的土场上，晚饭时候。</div><div class="caption second">“这真是一代不如一代！”</div>
+</div>
+<div class="controls">
+<div class="row" role="group" aria-label="选中图片"><button id="selectFirst" aria-pressed="true">图 1 · 左上</button><button id="selectSecond" aria-pressed="false">图 2 · 右下</button></div>
+<label for="zoom">选中图片缩放 <output id="zoomValue">100%</output><span class="legend"> · 中点为默认铺满，可向左缩小、向右放大</span></label>
+<input id="zoom" type="range" min="-100" max="100" step="1" value="0" aria-label="选中图片缩放百分比">
+<p class="status" id="status" role="status" aria-live="polite">默认铺满。图片可以自由拖动、缩小或放大，允许露空。</p>
+<div class="row"><button id="resetCurrent">重置当前图片</button><button id="resetAll">两图恢复默认</button><button id="showAdjusted">查看调整示例</button></div>
+</div>
+</article>
+</section>
+<p class="foot">独立演示：不读取或写入现有画格数据。两侧使用同一组原图和文字；文字固定在可见区域，方便比较图片的裁切与构图。</p>
+</main>
+<script>
+'use strict';
+function fitImage(width,height,zoom,x,y){
+ const scale=Math.max(width/800,height/1424)*Math.max(.01,zoom);
+ const imageWidth=800*scale,imageHeight=1424*scale;
+ return {width:imageWidth,height:imageHeight,x,y};
+}
+(function(){
+ const fixed=document.getElementById('defaultView'),adjusted=document.getElementById('adjustedView'),range=document.getElementById('zoom'),value=document.getElementById('zoomValue'),status=document.getElementById('status');
+ const buttons=[document.getElementById('selectFirst'),document.getElementById('selectSecond')];
+ const state=[{zoom:1,x:0,y:0},{zoom:1,x:0,y:0}];let active=0,size={width:0,height:0},drag=null;
+ function paintImage(img,g){Object.assign(img.style,{width:g.width+'px',height:g.height+'px',transform:'translate('+g.x+'px,'+g.y+'px)'});}
+ function render(){
+  const w=adjusted.clientWidth,h=adjusted.clientHeight;
+  fixed.querySelectorAll('img').forEach(img=>{const fw=fixed.clientWidth,fh=fixed.clientHeight,g=fitImage(fw,fh,1,0,0);paintImage(img,fitImage(fw,fh,1,(fw-g.width)/2,(fh-g.height)/2));});
+  adjusted.querySelectorAll('img').forEach((img,i)=>{const s=state[i],g=fitImage(w,h,s.zoom,s.x,s.y);s.x=g.x;s.y=g.y;paintImage(img,g);});
+  buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===active)));range.value=Math.max(-100,Math.min(100,Math.log(state[active].zoom)/Math.log(4)*100));value.value=Math.round(state[active].zoom*100)+'%';range.setAttribute('aria-valuetext',value.value);
+ }
+ function select(i){active=i;render();}
+ function reset(i){const g=fitImage(adjusted.clientWidth,adjusted.clientHeight,1,0,0);state[i]={zoom:1,x:(adjusted.clientWidth-g.width)/2,y:(adjusted.clientHeight-g.height)/2};}
+ function setZoom(percent){
+  const s=state[active],w=adjusted.clientWidth,h=adjusted.clientHeight,old=fitImage(w,h,s.zoom,s.x,s.y),fx=(w/2-s.x)/old.width,fy=(h/2-s.y)/old.height;
+  s.zoom=Math.max(.01,percent/100);const next=fitImage(w,h,s.zoom,0,0);s.x=w/2-fx*next.width;s.y=h/2-fy*next.height;render();status.textContent='图 '+(active+1)+' · '+Math.round(s.zoom*100)+'%；可继续调整，允许图片周围露空。';
+ }
+ function showAdjusted(){
+  [.75,1.25].forEach((zoom,i)=>{const w=adjusted.clientWidth,h=adjusted.clientHeight,g=fitImage(w,h,zoom,0,0);state[i]={zoom,x:(w-g.width)*(i===0?.25:.7),y:(h-g.height)*(i===0?.68:.3)};});
+  render();status.textContent='已显示调整示例：图 1 缩小至75%，图 2 放大至125%。可继续拖动或缩放。';
+ }
+ adjusted.querySelectorAll('.slice').forEach((slice,i)=>{
+  slice.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();active=i;render();drag={pointer:e.pointerId,index:i,startX:e.clientX,startY:e.clientY,x:state[i].x,y:state[i].y};slice.setPointerCapture(e.pointerId);slice.classList.add('dragging');adjusted.focus({preventScroll:true});});
+  slice.addEventListener('pointermove',e=>{if(!drag||drag.pointer!==e.pointerId)return;const s=state[drag.index],x=drag.x+e.clientX-drag.startX,y=drag.y+e.clientY-drag.startY,g=fitImage(adjusted.clientWidth,adjusted.clientHeight,s.zoom,x,y);s.x=g.x;s.y=g.y;render();status.textContent='正在自由移动图 '+(active+1)+'；允许露空，斜线边界保持不变。';});
+  const finish=()=>{drag=null;slice.classList.remove('dragging');};slice.addEventListener('pointerup',finish);slice.addEventListener('pointercancel',finish);slice.addEventListener('lostpointercapture',finish);
+ });
+ buttons.forEach((button,i)=>button.addEventListener('click',()=>select(i)));
+ range.addEventListener('input',()=>setZoom(Math.pow(4,Number(range.value)/100)*100));
+ document.getElementById('resetCurrent').addEventListener('click',()=>{reset(active);render();status.textContent='图 '+(active+1)+' 已恢复居中铺满。';});
+ document.getElementById('resetAll').addEventListener('click',()=>{reset(0);reset(1);render();status.textContent='两图已恢复默认；当前效果与示例 01 一致。';});
+ document.getElementById('showAdjusted').addEventListener('click',showAdjusted);
+ adjusted.addEventListener('keydown',e=>{if(['+','=','-'].includes(e.key)){e.preventDefault();setZoom(state[active].zoom*100+(e.key==='-'?-5:5));return;}const delta={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];if(!delta)return;e.preventDefault();state[active].x+=delta[0];state[active].y+=delta[1];render();status.textContent='已移动图 '+(active+1)+'，允许露空。';});
+ let initialized=false;
+ new ResizeObserver(()=>{
+  const w=adjusted.clientWidth,h=adjusted.clientHeight;if(!w||!h)return;
+  if(!initialized){size={width:w,height:h};initialized=true;reset(0);reset(1);render();return;}
+  if(w===size.width&&h===size.height){render();return;}
+  state.forEach(s=>{const old=fitImage(size.width,size.height,s.zoom,s.x,s.y),fx=(size.width/2-s.x)/old.width,fy=(size.height/2-s.y)/old.height,next=fitImage(w,h,s.zoom,0,0);s.x=w/2-fx*next.width;s.y=h/2-fy*next.height;});size={width:w,height:h};render();
+ }).observe(adjusted);
+ document.querySelectorAll('.slice img').forEach(img=>img.addEventListener('error',()=>{status.classList.add('error');status.textContent='原图加载失败，请刷新重试；演示没有替换原图。';}));
+})();
+</script>
+</body>
+</html>
