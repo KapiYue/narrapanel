@@ -285,7 +285,7 @@ else return '<svg class="shape-svg" viewBox="0 0 100 100" preserveAspectRatio="n
 return '<svg class="shape-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" vector-effect="non-scaling-stroke" stroke-linejoin="round"'+dash+'>'+shape+'</g></svg>'}
 const priorLayerStyle=layerStyle;
 layerStyle=function(b){return 'left:'+b.x+'%;top:'+b.y+'%;width:'+b.w+'%;height:'+b.h+'%;font:'+(b.bold?'bold ':'')+b.size+'px '+b.font+';text-align:'+b.align+';color:'+b.color+';opacity:'+(b.opacity/100)+';'};
-function shapeMarkup(b,ci,bi,editable){const active=editable&&editor.selected?.[0]===ci&&editor.selected?.[1]===bi;return '<div class="edit-layer shape-layer '+(active?'selected':'')+'" data-shape="'+esc(b.style)+'" style="'+layerStyle(b)+'" '+(editable?'onpointerdown="layerPointer(event,'+ci+','+bi+')" onclick="event.stopPropagation()" ondblclick="editLayerText('+ci+','+bi+')"':'')+'>'+bubbleSVG(b.style,b)+'<span class="shape-text" style="justify-content:'+(b.align==='left'?'flex-start':b.align==='right'?'flex-end':'center')+';'+(b.style==='底部旁白'?'inset:52% 6% 8%;':'')+'">'+esc(b.text)+'</span>'+(active?'<span class="layer-handle" data-resize="true"></span>':'')+'</div>'}
+function shapeMarkup(b,ci,bi,editable){const active=editable&&editor.selected?.[0]===ci&&editor.selected?.[1]===bi;return '<div class="edit-layer shape-layer '+(active?'selected':'')+'" data-shape="'+esc(b.style)+'" style="'+layerStyle(editable&&typeof fengboListActive==='function'&&fengboListActive()?{...b,size:b.size*5}:b)+'" '+(editable?'onpointerdown="layerPointer(event,'+ci+','+bi+')" onclick="event.stopPropagation()" ondblclick="editLayerText('+ci+','+bi+')"':'')+'>'+bubbleSVG(b.style,b)+'<span class="shape-text" style="justify-content:'+(b.align==='left'?'flex-start':b.align==='right'?'flex-end':'center')+';'+(b.style==='底部旁白'?'inset:52% 6% 8%;':'')+'">'+esc(b.text)+'</span>'+(active?'<span class="layer-handle" data-resize="true"></span>':'')+'</div>'}
 renderLayer=function(b,ci,bi){return shapeMarkup(b,ci,bi,true)};
 const priorRenderEditor=renderEditor;
 renderEditor=function(){priorRenderEditor();const tray=modal.querySelector('.editor-templates');tray.innerHTML=bubbleTypes.map(type=>'<button class="bubble-tool" draggable="true" title="点击添加，或拖到漫画图片上" aria-label="'+type+'气泡" onclick="addEditorLayer(\''+type+'\')" ondragstart="startBubbleDrag(event,\''+type+'\')">'+bubbleSVG(type,{tool:true})+'<span>'+type+'</span></button>').join('');modal.querySelectorAll('.editor-picture').forEach((picture,ci)=>{picture.ondragover=e=>{if(!e.dataTransfer.types.includes('application/x-narrapanel-bubble'))return;e.preventDefault();e.dataTransfer.dropEffect='copy';picture.classList.add('drag-target')};picture.ondragleave=()=>picture.classList.remove('drag-target');picture.ondrop=e=>{e.preventDefault();const type=e.dataTransfer.getData('application/x-narrapanel-bubble');if(!bubbleTypes.includes(type))return;const box=picture.getBoundingClientRect();const x=(e.clientX-box.left)/box.width*100,y=(e.clientY-box.top)/box.height*100;addShape(type,ci,x,y)}})};
@@ -802,7 +802,7 @@ readerPosition=function(i){const r=releases[i],view=readReleasePages(r);return v
 readerSave=function(){const r=releases[readerState.release],view=releaseView(),page=view[readerState.page],panel=page?.panels[readerState.panel];if(!r||!page||!panel)return false;readerProgress[r.id]={pageId:page.id,panelId:panel.id,page:readerState.page,panel:readerState.panel,image:readerState.image||0,mode:readerState.mode,direction:readerState.direction};try{localStorage.setItem(readerProgressKey,JSON.stringify(readerProgress));return true}catch(e){return false}};
 readerMode=function(mode){readerState.mode=mode;readerState.zoom=false;if(mode==='guided')Object.assign(readerState,{page:0,panel:0,image:0,guidedComplete:false});renderPublishedReader()};
 readerSet=function(page,panel,{scroll=false,image=0}={}){const view=releaseView();readerState.page=Math.max(0,Math.min(view.length-1,page));readerState.panel=Math.max(0,Math.min(view[readerState.page].panels.length-1,panel));readerState.image=image;readerState.guidedComplete=false;readerState.scrollToPanel=scroll;renderPublishedReader()};
-function guidedFocusSteps(view){return view.flatMap((page,pi)=>page.panels.flatMap((panel,ci)=>(releasePanel(panel).cells||[]).map((image,ii)=>({page:pi,panel:ci,image:ii}))))}
+function guidedFocusSteps(view){return view.flatMap((page,pi)=>page.panels.flatMap((panel,ci)=>shoutChapter===2?[{page:pi,panel:ci,image:0}]:(releasePanel(panel).cells||[]).map((image,ii)=>({page:pi,panel:ci,image:ii}))))}
 readerStep=function(delta){const view=releaseView(),s=readerState;if(!view.length)return;if(s.mode==='guided'){const steps=guidedFocusSteps(view),at=steps.findIndex(step=>step.page===s.page&&step.panel===s.panel&&step.image===(s.image||0));if(s.guidedComplete&&delta<0){s.guidedComplete=false;renderPublishedReader();return}if(at===steps.length-1&&delta>0){s.guidedComplete=true;renderPublishedReader();return}const next=steps[Math.max(0,Math.min(steps.length-1,(at<0?0:at)+delta))];if(!next)return;Object.assign(s,next,{guidedComplete:false,scrollToPanel:false});renderPublishedReader();return}let page=s.page,panel=s.panel+delta;if(panel<0&&page>0){page--;panel=view[page].panels.length-1}else if(panel>=view[page].panels.length&&page<view.length-1){page++;panel=0}else panel=Math.max(0,Math.min(view[page].panels.length-1,panel));readerSet(page,panel,{scroll:s.mode==='webtoon'})};
 function readerDirection(){readerState.direction=readerState.direction==='RTL'?'LTR':'RTL';readerSave();renderPublishedReader()}
 function renderReleasedImage(image,index){return '<div class="released-image" aria-label="图片 '+(index+1)+'"><div class="released-canvas">'+(image.image?'<img src="'+esc(image.image)+'" alt="'+esc(image.title||'剧情图片')+'">':'<p>图片待生成</p>')+(image.bubbles||[]).map((bubble,bi)=>shapeMarkup({...bubble,w:bubble.w||48,h:bubble.h||30,size:bubble.size||18,font:bubble.font||'sans-serif',align:bubble.align||'center',color:bubble.color||'#272030',fill:bubble.fill||'#ffffff',stroke:bubble.stroke||'#302637',border:bubble.border??1.5,opacity:bubble.opacity??100,bold:!!bubble.bold,dashed:!!bubble.dashed},index,bi,false)).join('')+'</div></div>'}
@@ -834,7 +834,7 @@ function fitReaderPage(stage){const fit=stage.querySelector('.reader-page-fit');
 let guidedResizeObserver=null;
 function guidedPageGeometry(release,page){const gap=12;let top=0,width=0;const panels=page.panels.map((panel,index)=>{const source=releasePanel(panel),layout=(source.cells||[]).length<2?'single':resolvePanelLayout(release,page,panel),size=source.composition?{width:620,height:520}:readerPanelDimensions(panel,layout),entry={panel,index,layout,width:size.width,height:size.height,top};top+=size.height+gap;width=Math.max(width,size.width);return entry});return {width,height:Math.max(0,top-gap),panels:panels.map(entry=>{const count=(releasePanel(entry.panel).cells||[]).length||1,left=(width-entry.width)/2;return {...entry,left,images:Array.from({length:count},(_,image)=>({image,left:left+(entry.layout==='horizontal'?image*803:0),top:entry.top+(entry.layout==='vertical'?image*1427:0),width:800,height:1424}))}})}}
 function renderGuidedPage(release,page,pi,current,currentImage){
- const geometry=guidedPageGeometry(release,page),entry=geometry.panels[current],focus=releasePanel(entry.panel).composition?entry:(entry.images[currentImage]||entry.images[0]);
+ const geometry=guidedPageGeometry(release,page),entry=geometry.panels[current],focus=shoutChapter===2?entry:releasePanel(entry.panel).composition?entry:(entry.images[currentImage]||entry.images[0]);
  return '<div class="reader-guided-camera" data-page-width="'+geometry.width+'" data-page-height="'+geometry.height+'" data-panel-x="'+focus.left+'" data-panel-y="'+focus.top+'" data-panel-width="'+focus.width+'" data-panel-height="'+focus.height+'" style="--reader-guided-page-width:'+geometry.width+'px;--reader-guided-page-height:'+geometry.height+'px"><section class="reader-sheet"><div class="released-page reader-guided-page">'+geometry.panels.map(entry=>{
   const source=releasePanel(entry.panel),images=source.cells||[],number=String(readerUnitNumber(pi,entry.index)).padStart(2,'0'),active=entry.index===current,composed=!!source.composition;
   const art=composed?publicationPanelSVG(entry.panel,entry.index):'<div class="released-panel-images" data-layout="'+entry.layout+'">'+images.map((image,index)=>renderReleasedImage(image,index).replace('class="released-image"','class="released-image guided-image'+(active&&index===currentImage?' current':'')+'"')).join('')+'</div>';
@@ -1389,9 +1389,22 @@ const novelSamples=[
  {line:243,text:'我晓得他们的方法, 直捷杀了, 是不肯的, 而且也不敢, 怕有',title:'揣测',shot:'近景；独处的人物',desc:'狂人揣测周围人的意图。'},
  {line:261,text:'其实这种道理, 到了现在, 他们也该早已懂得, ……',title:'劝说',shot:'中景；人物对话',desc:'狂人试图劝说对方。'}];
 function sampleArt(i,v=0){
- // Clearly labelled schematic art, never borrowed from another work or model output.
- const title=novelSamples[i%8].title,colors=['#d7d8e9','#d9d0c2','#bac4d1'];
- return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1424" viewBox="0 0 800 1424"><rect width="800" height="1424" fill="${colors[v%3]}"/><circle cx="610" cy="220" r="100" fill="#fff5cf"/><path d="M0 900L260 650 450 850 800 530V1424H0Z" fill="#706b83"/><ellipse cx="400" cy="700" rx="80" ry="95" fill="#a98e84"/><path d="M315 800H485L540 1300H260Z" fill="#393c56"/><text x="400" y="100" text-anchor="middle" font-size="34" fill="#28263c">交互测试示意图 · ${title}</text><text x="400" y="1380" text-anchor="middle" font-size="26" fill="white">非模型生成 · 版本 ${v+1}</text></svg>`);
+ // Chapter-specific, text-free vector sketches; the same dark coat and hair identify the narrator.
+ const scenes=[
+  '<circle cx="600" cy="210" r="100" fill="#f7edc5"/><path d="M0 1020L250 690 530 820 800 610V1424H0Z" fill="#565d77"/>',
+  '<path d="M0 960L270 720 520 760 800 590V1424H0Z" fill="#62677b"/><path d="M0 1100L800 850" stroke="#a79a8b" stroke-width="95"/><g fill="#3d4256"><circle cx="160" cy="650" r="48"/><circle cx="675" cy="590" r="46"/></g>',
+  '<rect x="110" y="230" width="580" height="930" fill="#463f4d"/><rect x="170" y="310" width="460" height="700" fill="#d6c9ae"/><path d="M235 520h330M235 610h300M235 700h330" stroke="#887b73" stroke-width="22"/><circle cx="570" cy="920" r="52" fill="#f1dba2"/>',
+  '<rect x="0" y="820" width="800" height="604" fill="#4b4250"/><ellipse cx="400" cy="990" rx="300" ry="90" fill="#8a746a"/><ellipse cx="400" cy="990" rx="210" ry="52" fill="#ddd2bd"/><ellipse cx="400" cy="980" rx="85" ry="30" fill="#96978f"/><circle cx="655" cy="610" r="56" fill="#c0a695"/><path d="M595 675h120l55 350H550Z" fill="#69616a"/>',
+  '<rect x="90" y="310" width="620" height="690" fill="#444352"/><ellipse cx="590" cy="690" rx="58" ry="68" fill="#c4ad9b"/><path d="M520 770h145l40 340H490Z" fill="#837b79"/><path d="M490 590q100-140 200 0" stroke="#d2d1cb" stroke-width="40" fill="none"/>',
+  '<rect x="110" y="180" width="580" height="930" fill="#282d42"/><rect x="200" y="280" width="400" height="710" fill="#161b31"/><circle cx="620" cy="890" r="55" fill="#363338"/><path d="M575 890q45-110 90 0" fill="#363338"/>',
+  '<path d="M60 930q340-360 680 0v494H60Z" fill="#454458"/><circle cx="590" cy="360" r="80" fill="#e8ddbd"/><path d="M110 640l150-160m280 70 140 190" stroke="#3b3b4b" stroke-width="36"/>',
+  '<circle cx="630" cy="350" r="95" fill="#e3d1ae"/><path d="M550 460h170l60 490H500Z" fill="#706b74"/><path d="M130 820q200-180 360 0" stroke="#c3b298" stroke-width="50" fill="none"/>'
+ ];
+ const narrator='<ellipse cx="330" cy="690" rx="76" ry="92" fill="#b59483"/><path d="M250 680q10-110 88-112 79 10 70 120" fill="#242637"/><path d="M245 790h170l95 600H160Z" fill="#34384b"/>';
+ const bg=['#bdc7d1','#c5bdaf','#a7abb9','#bbb0a9','#b5b0b8','#81889c','#9896a5','#b9ada5'][i%8];
+ const moonDetail=i===0&&v===1?'<rect width="800" height="1424" fill="#68758e"/><circle cx="410" cy="350" r="210" fill="#f7edc5"/><path d="M0 1110L260 830 490 990 800 760V1424H0Z" fill="#30394f"/><path d="M80 1210h650" stroke="#9aa4b1" stroke-width="28"/>':null;
+ const variation=v>0&&moonDetail==null?'<circle cx="'+(130+(v*83)%500)+'" cy="'+(310+(v*101)%400)+'" r="75" fill="#f2dfb1" opacity=".72"/><path d="M40 '+(1010-v*30)+'Q400 '+(830-v*25)+' 760 '+(1030-v*18)+'" fill="none" stroke="#d8c9a9" stroke-width="24" opacity=".8"/>':'';
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1424" viewBox="0 0 800 1424"><rect width="800" height="1424" fill="${bg}"/>${moonDetail||scenes[i%8]+variation+(v>0?'<g transform="translate('+(24*v)+',0) scale(.93,1)">'+narrator+'</g>':narrator)}<rect x="0" y="1335" width="800" height="89" fill="#282a3b" opacity=".25"/></svg>`);
 }
 const unifiedEnsureBase=nahanEnsureChapterState;
 nahanEnsureChapterState=function(index){const state=unifiedEnsureBase(index);
@@ -1464,7 +1477,7 @@ renderPublishedReader=function(){novelReaderRender();const title=document.queryS
 
 <script>
 const novelOriginalArt=art;
-art=function(c,editing=false){if(c.id<11000||c.id>11999)return novelOriginalArt(c,editing);return '<div class="novel-picture" style="container-type:inline-size;aspect-ratio:800/1424;position:relative;overflow:hidden"><div style="width:800px;height:1424px;position:absolute;left:0;top:0;transform:scale(calc(100cqw / 800px));transform-origin:top left">'+(c.image?'<img style="width:800px;height:1424px;object-fit:contain" src="'+esc(c.image)+'" alt="交互测试示意图">':'<p>图片未生成</p>')+(c.bubbles||[]).map((b,j)=>shapeMarkup(b,0,j,false)).join('')+'</div></div>'};
+art=function(c,editing=false){if((c.id<11000||c.id>11999)&&!(appProject()?.id==='nahan'&&shoutChapter===2))return novelOriginalArt(c,editing);return '<div class="novel-picture" style="container-type:inline-size;aspect-ratio:800/1424;position:relative;overflow:hidden"><div style="width:800px;height:1424px;position:absolute;left:0;top:0;transform:scale(calc(100cqw / 800px));transform-origin:top left">'+(c.image?'<img style="width:800px;height:1424px;object-fit:contain" src="'+esc(c.image)+'" alt="交互测试示意图">':'<p>图片未生成</p>')+(c.bubbles||[]).map((b,j)=>shapeMarkup(b,0,j,false)).join('')+'</div></div>'};
 function novelRestoreMixed(){dlg('恢复本章测试状态','<p>仅恢复本章交互测试对象的混合状态；已发布版本与其他章节保留。</p>'+buttons('确认恢复测试状态','discardDialog();novelResetApply()'))}
 function novelResetApply(){pages.forEach((p,i)=>{p.plan=i===6?'待规划':i===2?'待确认':'已确认';p.cells.forEach((c,j)=>{if(c.image)c.versions.push(c.image);c.status=i===3?'失败':i===1?'候选待采用':i===2||i===6?'待生成':'已生成';c.image=i===1||i===2||i===3||i===6?'':sampleArt(i,j);if(i===1)c.versions.push(sampleArt(i,1));c.relation=i===4?'待检查':i===5?'不匹配':'匹配';c.loadFault=false})});persist();refresh()}
 const novelFinalControls=nahanRender;
@@ -1492,7 +1505,7 @@ function layoutClip(s){return ({diagA:'polygon(0 0,100% 0,0 100%)',diagB:'polygo
 function layoutApply(k){layoutPush();let p=layoutPresets[k],borderColor=layoutDraft.borderColor||'#776197';layoutDraft={name:p[0],borderColor,regions:p[1].map((r,j)=>({x:r[0],y:r[1],w:r[2],h:r[3],shape:r[4],image:pages[layoutIndex].cells[j]?.id||null}))};layoutSelected=0;layoutRender()}
 function layoutEmpty(){layoutPush();layoutDraft={name:'自由构图',borderColor:layoutDraft.borderColor||'#776197',regions:[]};layoutSelected=-1;layoutRender()}
 function layoutColor(v){layoutPush();layoutDraft.borderColor=v;layoutRender()}
-function layoutRegionHTML(r,j,interactive=true){let c=pages[layoutIndex].cells.find(x=>x.id===r.image);let content=c?art(c):'<span>空区域 '+(j+1)+'</span>';return '<div class="layout-region '+(interactive&&j===layoutSelected?'selected':'')+'" data-region="'+j+'" style="left:'+r.x+'%;top:'+r.y+'%;width:'+r.w+'%;height:'+r.h+'%;z-index:'+(j+1)+'" '+(interactive?'onpointerdown="layoutPointer(event,'+j+')" ondragover="event.preventDefault()" ondrop="layoutDrop(event,'+j+')"':'')+'><div class="layout-region-content" style="clip-path:'+layoutClip(r.shape)+'">'+content+'</div>'+(interactive?'<span class="layout-resize" data-resize="1" title="调整区域大小"></span>':'')+'</div>'}
+function layoutRegionHTML(r,j,interactive=true){let c=pages[layoutIndex].cells.find(x=>x.id===r.image);let content=c?art(c):'<span>'+(fengboListActive()?'图片待生成':'空区域 '+(j+1))+'</span>';return '<div class="layout-region '+(interactive&&j===layoutSelected?'selected':'')+'" data-region="'+j+'" style="left:'+r.x+'%;top:'+r.y+'%;width:'+r.w+'%;height:'+r.h+'%;z-index:'+(j+1)+'" '+(interactive?'onpointerdown="layoutPointer(event,'+j+')" ondragover="event.preventDefault()" ondrop="layoutDrop(event,'+j+')"':'')+'><div class="layout-region-content" style="clip-path:'+layoutClip(r.shape)+'">'+content+'</div>'+(interactive?'<span class="layout-resize" data-resize="1" title="调整区域大小"></span>':'')+'</div>'}
 function layoutRender(){let p=pages[layoutIndex],r=layoutDraft.regions[layoutSelected];modal.innerHTML='<div class="editor-top"><strong>画格内部布局设计 · '+esc(p.title)+'</strong><span>第 01 章 · 狂人日记</span><select aria-label="布局画格" onchange="layoutSwitch(+this.value)">'+pages.map((v,i)=>'<option value="'+i+'" '+(i===layoutIndex?'selected':'')+'>画格 '+String(i+1).padStart(2,'0')+' · '+esc(v.title)+'</option>').join('')+'</select><button onclick="layoutHistory(-1)">撤销</button><button onclick="layoutHistory(1)">重做</button><button onclick="layoutClose()">取消</button><button class="primary" onclick="layoutSave()">保存布局</button></div><div class="layout-shell"><aside><h3>布局概念</h3><p class="layout-note">点击或拖入画布应用；之后仍可自由修改。</p>'+layoutPresets.map((p,i)=>'<button class="layout-thumb" draggable="true" ondragstart="event.dataTransfer.setData(\'text/preset\',\''+i+'\')" onclick="layoutApply('+i+')"><svg viewBox="0 0 100 100" preserveAspectRatio="none">'+p[1].map(a=>'<rect x="'+a[0]+'" y="'+a[1]+'" width="'+a[2]+'" height="'+a[3]+'" fill="none" stroke="#8066a7" stroke-width="2"/>').join('')+'</svg>'+p[0]+'</button>').join('')+'<p class="layout-note">以上是布局概念示意，并非已经确定的最终模板库。</p><button onclick="layoutEmpty()">从空白画布创作</button></aside><main class="layout-main"><p class="layout-note">拆分、移动和缩放提供基础操作。交互示意：当前为 UI 原型展示，完整编辑能力需在正式开发阶段实现。正式开发必须按照产品设计完整实现不规则顶点、斜线边界、复杂多边形拆合、图片裁切定位和高级图层控制，不得因原型暂未实现而删除或降级。</p><label>整体边框颜色 <input type="color" aria-label="整体边框颜色" value="'+(layoutDraft.borderColor||'#776197')+'" onchange="layoutColor(this.value)"></label><div class="layout-tools"><button onclick="layoutAdd()">新建区域</button><button onclick="layoutDelete()">删除区域</button><button onclick="layoutSplit()">拆分区域</button><button onclick="layoutMerge()">合并相邻区域</button><button onclick="layoutOrder(-1)">下移层级</button><button onclick="layoutOrder(1)">上移层级</button><button onclick="layoutReset()">重置布局</button><button onclick="layoutPreview()">预览排版</button></div><div class="layout-canvas" id="layoutCanvas" style="--layout-border:'+(layoutDraft.borderColor||'#776197')+'" ondragover="event.preventDefault()" ondrop="layoutDrop(event,-1)">'+layoutDraft.regions.map((r,j)=>layoutRegionHTML(r,j)).join('')+'</div><p class="layout-note">拖动区域移动；拖动右下角调整尺寸和分割比例。将素材拖到区域，拖到已有图片上可交换。</p>'+(r?'<label>区域形状 <select onchange="layoutShape(this.value)">'+[['rect','矩形'],['diagA','斜线左上'],['diagB','斜线右下'],['poly','不规则多边形'],['stepA','阶梯'],['stepB','反向阶梯']].map(a=>'<option value="'+a[0]+'" '+(r.shape===a[0]?'selected':'')+'>'+a[1]+'</option>').join('')+'</select></label> <label>分割线位置 <input type="range" min="10" max="90" value="'+Math.round(r.w)+'" onchange="layoutDivider(+this.value)"></label>':'<p>新建区域后放入图片。</p>')+'</main><aside><h3>当前画格素材 · '+p.cells.length+' 张</h3><p class="layout-note">图片保持顺序及原有文字层，布局不采用候选。</p>'+p.cells.map((c,j)=>'<div class="layout-asset" draggable="true" ondragstart="event.dataTransfer.setData(\'text/image\',\''+c.id+'\')">'+(c.image?'<img src="'+esc(c.image)+'" alt="图片 '+(j+1)+'">':'<span>待生成</span>')+'<span>图片 '+(j+1)+'<br>'+ (layoutDraft.regions.some(r=>r.image===c.id)?'已放置':'未放置')+'<br>文字层 '+(c.bubbles||[]).length+'</span></div>').join('')+'</aside></div>'}
 function layoutSwitch(i){layoutIndex=i;layoutDraft=layoutCopy(layoutGet(i)||layoutDefault(i));layoutSelected=0;layoutUndoStack=[];layoutRedoStack=[];layoutRender()}
 function layoutHistory(dir){let from=dir<0?layoutUndoStack:layoutRedoStack,to=dir<0?layoutRedoStack:layoutUndoStack;if(!from.length)return;to.push(layoutCopy(layoutDraft));layoutDraft=from.pop();layoutSelected=Math.min(layoutSelected,layoutDraft.regions.length-1);layoutRender()}
@@ -1538,7 +1551,7 @@ const costumeFacts={
 '妹妹':{gender:'女',text:'狂人的妹妹，去世时五岁。【十一】狂人回忆她“可爱可怜的样子”；【十二】转而怀疑自己无意中也曾参与伤害。死亡缘故与“被吃”是病中推测。原文没有提供发型、服装、五官或特殊身体特征。',scene:'【十一】通过狂人回忆妹妹五岁时去世及母亲哭泣出现；【十二】与家中饭菜及狂人的自责联系，属于回忆与反思内容。',clothes:'五岁女童身份来自原文；衣着、发型、配饰均未明确，等待视觉设计确认。'},
 '邻人和孩子':{gender:'群体',text:'保留现有集合分组，不等同于单个角色。【二】七八个人交头接耳，一伙孩子议论狂人并跑开；【三】街上女人打儿子，陈老五将狂人带走；【十】门外围观者面貌各异。部分描述带有狂人的主观夸张，不能当作固定身体特征。',scene:'【二】街巷中围观、议论与奔跑；【三】街上女人与孩子；【十】堂门外人群，随后被陈老五赶走。个体拆分尚未规划。',clothes:'【十】部分围观者“似乎用布蒙着”是狂人的不确定观察；不能统一套用全组。其余衣着、发型与配饰未明确。'}
 };
-function costumeFact(i){return costumeFacts[people[i]?.name]||{gender:'待确认',text:'现有人物身份待核对。',scene:'当前章节适用剧情待核对。',clothes:'原文服装信息待核对。'}}
+function costumeFact(i){const known=costumeFacts[people[i]?.name];if(known)return known;const person=people[i],look=looks.find(item=>item.owner===i);return {gender:person?.gender||'待确认',text:person?.bio||'现有人物身份待核对。',scene:look?.intro||'当前章节适用剧情待核对。',clothes:look?.desc||'原文服装信息待核对。'}}
 function costumeBoardKey(i){return 'narrapanel-person-board-v1:'+appState.active+':'+shoutChapter+':'+i}
 function costumeBoard(i){let b;try{b=JSON.parse(localStorage.getItem(costumeBoardKey(i)))}catch{}const f=costumeFact(i);return {...{name:people[i].name,gender:f.gender,description:f.text,scene:f.scene,images:{},color:0,version:0},...b,description:b?.description||f.text,scene:b?.scene||f.scene}}
 function costumeWrite(i,b){try{if(saveFault)throw Error();localStorage.setItem(costumeBoardKey(i),JSON.stringify(b));return true}catch{alert('设定板保存失败，输入已保留，请重试。');return false}}
@@ -1549,7 +1562,7 @@ function costumeDirty(i){by('costume-editor-'+i)?.querySelector('[role=status]')
 function costumePalette(i){return costumeSheetArt[people[i]?.name]||[]}
 function costumeSheet(i,b){const a=costumePalette(i);return b.sheet||(a.length?a[Math.max(0,Number(b.color)||0)%a.length]:'')}
 function costumeFields(i,b){return {name:by('costume-name-'+i)?.value.trim()||b.name,gender:by('costume-gender-'+i)?.value||b.gender,description:costumeClean(by('costume-description-'+i)?.innerHTML||b.description),scene:costumeClean(by('costume-scene-'+i)?.innerHTML||b.scene)}}
-wardrobe=function(open){if(appProject()?.id!=='nahan'||![2,3,9,10].includes(shoutChapter))return costumeReadingBase(open);
+wardrobe=function(open){if(appProject()?.id!=='nahan'||![2,3,8,9,10].includes(shoutChapter))return costumeReadingBase(open);
 const groups=people.map((p,i)=>{const f=costumeFact(i),items=looks.map((l,index)=>({l,index})).filter(x=>x.l.owner===i);return '<section class="wardrobe-group"><header><b>'+esc(p.name)+'</b><span class="costume-read-count">'+items.length+' 条造型记录</span></header><div class="wardrobe-grid">'+items.map(({l,index})=>{const intro=!l.intro||l.intro==='适用剧情待补充'?f.scene:l.intro,desc=!l.desc||l.desc==='服装、发型与配饰待补充'?f.clothes:l.desc;return '<article class="asset wardrobe-card"><h3 class="nahan-wardrobe-title">'+esc(l.name)+'</h3><div class="costume-read-image">'+(costumeLookReference(l)?'<img loading="lazy" decoding="async" src="'+esc(costumeLookReference(l))+'" alt="'+esc(p.name+' · '+l.name+'，AI原文改编参考图')+'">':'<span role="img" aria-label="造型参考图待补充"></span>')+'</div><div class="wardrobe-details"><label>适用剧情 / 介绍<p class="costume-excerpt" tabindex="0" title="'+esc(intro)+'">'+esc(intro)+'</p></label><label>服装 / 发型 / 配饰描述<p class="costume-excerpt" tabindex="0" title="'+esc(desc)+'">'+esc(desc)+'</p></label>'+(l.sourceLines?'<p class="costume-help" title="原文明确的服装与状态已列入描述；未写明的颜色、剪裁和面貌由 AI 作视觉演绎">原文 '+esc(l.sourceLines)+' · AI 改编参考图</p>':'')+'<span class="mini">用于 '+all().filter(c=>c.look===index).length+' 张画面</span></div></article>'}).join('')+'</div></section>'}).join('');
 const editors=people.map((p,i)=>{const b=costumeBoard(i),sheet=costumeSheet(i,b);return '<article id="costume-editor-'+i+'" class="costume-editor" data-board-owner="'+i+'"><button class="costume-thumb" aria-label="查看'+esc(p.name)+'独立设定板" onclick="costumeOpen('+i+')">'+(sheet?'<img loading="lazy" decoding="async" src="'+esc(sheet)+'" alt="'+esc(p.name)+' AI人物设定板试稿">':'<span role="img" aria-label="人物设定板待生成"></span>')+'</button><input class="costume-name" id="costume-name-'+i+'" aria-label="'+esc(p.name)+' 设定板姓名" value="'+esc(b.name)+'" oninput="costumeDirty('+i+')"><select id="costume-gender-'+i+'" aria-label="'+esc(p.name)+' 性别" onchange="costumeDirty('+i+')">'+['男','女','群体','待确认'].map(g=>'<option '+(g===b.gender?'selected':'')+'>'+g+'</option>').join('')+'</select>'+costumeRich(i,'description','人物基本特征',b.description)+costumeRich(i,'scene','场景描述',b.scene)+'<p role="status">'+(b.version?'已保存本地 v'+b.version:'原文整理 · 尚未保存编辑')+'</p><div class="actions"><button onclick="costumeSaveDescription('+i+')">保存描述</button><button onclick="costumeCancelDescription('+i+')">取消修改</button><button onclick="costumeOpen('+i+')">查看 / 重新立绘</button></div><details class="costume-look-actions"><summary>造型操作</summary>'+buttons('新增造型','addLook('+i+')')+looks.map((l,index)=>({l,index})).filter(x=>x.l.owner===i).map(({l,index})=>'<div class="actions" aria-label="'+esc(l.name)+'">'+buttons('查看 / 编辑 / 上传','look('+index+')')+buttons('复制为新造型','cloneAppearance('+index+')')+buttons('预览替换范围','impact('+index+')')+'</div>').join('')+'</details></article>'}).join('');
 return '<details id="looks" '+(open?'open':'')+'><summary>服装与造型 · '+looks.length+'</summary><div class="costume-reading">'+groups+'</div><section class="costume-editors">'+editors+'</section></details>'};
@@ -1557,7 +1570,7 @@ function costumeSaveDescription(i){const b=costumeBoard(i),fields=costumeFields(
 function costumeCancelDescription(i){const b=costumeBoard(i);by('costume-name-'+i).value=b.name;by('costume-gender-'+i).value=b.gender;by('costume-description-'+i).innerHTML=costumeClean(b.description);by('costume-scene-'+i).innerHTML=costumeClean(b.scene);by('costume-editor-'+i).querySelector('[role=status]').textContent='已取消修改'}
 let costumeOwner=0,costumeDraft=null;
 function costumeOpen(i){const b=costumeBoard(i);if(!modal.open&&JSON.stringify(costumeFields(i,b))!==JSON.stringify({name:b.name,gender:b.gender,description:costumeClean(b.description),scene:costumeClean(b.scene)})&&!confirm('有未保存的人物描述，放弃后打开已保存设定板？'))return;costumeOwner=i;costumeDraft=structuredClone(b);costumeRender()}
-function costumeRender(){const i=costumeOwner,p=people[i],sheet=costumeSheet(i,costumeDraft),hasColors=costumePalette(i).length>=5;dlg(esc(costumeDraft.name)+' · 独立人物设定板','<div class="board-nav"><button '+(i===0?'disabled':'')+' onclick="costumeSwitch(-1)">← 上一人物</button><b>'+esc(costumeDraft.name)+' · '+(i+1)+' / '+people.length+'</b><button '+(i===people.length-1?'disabled':'')+' onclick="costumeSwitch(1)">下一人物 →</button></div><figure class="board-artwork">'+(sheet?'<img src="'+esc(sheet)+'" alt="'+esc(p.name)+'整张设定板：左侧正面、侧面、背面，右侧头部与局部细节">':'<div class="board-missing">'+esc(p.name)+'的独立 AI 设定板尚未生成</div>')+'<figcaption>'+(hasColors?'AI 视觉试稿 · 服装与五官为设计演绎，尚未确认为正式设定。':'依据已整理的人物资料生成后展示整张设定板；不复用其他人物图片。')+'</figcaption></figure>'+(hasColors?'<div class="board-colors">'+(p.name==='狂人'?['#737780','#73543e','#586035','#373737','#733d49']:p.name==='大哥'?['#373737','#647888','#73543e','#687039','#733d49']:['#4e5267','#373737','#73543e','#687039','#733d49']).map((c,j)=>'<button class="board-swatch" style="background:'+c+'" aria-label="'+esc((p.name==='狂人'?['灰蓝','棕','橄榄绿','炭灰','暗红']:p.name==='大哥'?['炭灰','蓝','棕','橄榄绿','暗红']:['靛蓝','炭灰','棕','橄榄绿','暗红'])[j])+'色服装" aria-pressed="'+((Number(costumeDraft.color)||0)%costumePalette(i).length===j)+'" onclick="costumeColor('+j+')"></button>').join('')+'</div>':'')+'<p role="status" id="costume-status">'+(costumeDraft.pending?'配色待保存':costumeDraft.version?'已保存本地 v'+costumeDraft.version:'尚未保存设定板')+'</p><details class="costume-help"><summary>生成与保存说明</summary>点击色块切换预生成的 AI 配色图片；保存后只更新当前人物的设定板选择。在线重新立绘、任意颜色生成及云端版本管理为正式开发待实现能力，不覆盖已有造型与发布图片。</details><div class="actions"><button onclick="costumeCandidate()">重新立绘</button><button onclick="costumeSaveBoard()">保存设定板</button><button onclick="costumeCancelBoard()">取消 / 关闭</button></div>');trackForm(()=>costumeSaveBoard())}
+function costumeRender(){const i=costumeOwner,p=people[i],sheet=costumeSheet(i,costumeDraft),hasColors=costumePalette(i).length>=5;dlg(esc(costumeDraft.name),'<div class="board-nav"><button '+(i===0?'disabled':'')+' onclick="costumeSwitch(-1)">← 上一人物</button><b>'+esc(costumeDraft.name)+' · '+(i+1)+' / '+people.length+'</b><button '+(i===people.length-1?'disabled':'')+' onclick="costumeSwitch(1)">下一人物 →</button></div><figure class="board-artwork">'+(sheet?'<img src="'+esc(sheet)+'" alt="'+esc(p.name)+'整张设定板：左侧正面、侧面、背面，右侧头部与局部细节">':'<div class="board-missing">'+esc(p.name)+'的独立 AI 设定板尚未生成</div>')+'<figcaption>'+(hasColors?'AI 视觉试稿 · 服装与五官为设计演绎，尚未确认为正式设定。':'依据已整理的人物资料生成后展示整张设定板；不复用其他人物图片。')+'</figcaption></figure>'+(hasColors?'<div class="board-colors">'+(p.name==='狂人'?['#737780','#73543e','#586035','#373737','#733d49']:p.name==='大哥'?['#373737','#647888','#73543e','#687039','#733d49']:['#4e5267','#373737','#73543e','#687039','#733d49']).map((c,j)=>'<button class="board-swatch" style="background:'+c+'" aria-label="'+esc((p.name==='狂人'?['灰蓝','棕','橄榄绿','炭灰','暗红']:p.name==='大哥'?['炭灰','蓝','棕','橄榄绿','暗红']:['靛蓝','炭灰','棕','橄榄绿','暗红'])[j])+'色服装" aria-pressed="'+((Number(costumeDraft.color)||0)%costumePalette(i).length===j)+'" onclick="costumeColor('+j+')"></button>').join('')+'</div>':'')+'<p role="status" id="costume-status">'+(costumeDraft.pending?'配色待保存':costumeDraft.version?'已保存本地 v'+costumeDraft.version:'尚未保存设定板')+'</p><details class="costume-help"><summary>生成与保存说明</summary>点击色块切换预生成的 AI 配色图片；保存后只更新当前人物的设定板选择。在线重新立绘、任意颜色生成及云端版本管理为正式开发待实现能力，不覆盖已有造型与发布图片。</details><div class="actions"><button onclick="costumeCandidate()">重新立绘</button><button onclick="costumeSaveBoard()">保存设定板</button><button onclick="costumeCancelBoard()">取消 / 关闭</button></div>');trackForm(()=>costumeSaveBoard())}
 function costumeColor(j){if(!costumePalette(costumeOwner)[j])return;costumeDraft.color=j;costumeDraft.pending=true;costumeRender()}
 function costumeCandidate(){by('costume-status').textContent='当前为预生成 AI 试稿；在线重新立绘尚未接入，已有图片与描述保持不变。'}
 function costumeSwitch(delta){if(costumeDraft.pending&&!confirm('当前配色未保存，放弃后切换人物？'))return;const i=costumeOwner+delta;if(i>=0&&i<people.length)costumeOpen(i)}
@@ -1790,7 +1803,10 @@ function publicationCoverHTML(c){return '<section class="publication-cover" aria
 const publicationReleasedPanelBase=renderReleasedPanel;renderReleasedPanel=function(release,page,panel,pi,ci,options={}){if(!release.prototypeDemo)return publicationReleasedPanelBase(release,page,panel,pi,ci,options);return '<article class="publication-snapshot-panel" style="width:100%;aspect-ratio:620/520">'+publicationPanelSVG(panel,ci)+'</article>'};
 // One snapshot renderer for page thumbnails, Page, Webtoon and Guided.
 function publicationImageSVG(c,x,y,w,h){if(!c)return '';return '<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 800 1424" preserveAspectRatio="xMidYMid meet">'+(c.image?'<image href="'+esc(c.image)+'" width="800" height="1424"/>':'<text x="400" y="712" text-anchor="middle" fill="#51455c">图片待生成</text>')+((c.bubbles||[]).length?'<foreignObject width="800" height="1424"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:800px;height:1424px">'+c.bubbles.map((b,j)=>shapeMarkup({...b,w:b.w||48,h:b.h||30,size:b.size||18,font:b.font||'sans-serif',align:b.align||'center',color:b.color||'#272030',fill:b.fill||'#fff',stroke:b.stroke||'#302637',border:b.border??1.5,opacity:b.opacity??100},0,j,false)).join('')+'</div></foreignObject>':'')+'</svg>'}
-function publicationPanelSVG(panel,index){const data=releasePanel(panel),cells=data.cells||[],saved=data.composition,regions=saved?.regions||cells.map((c,j)=>({x:0,y:100*j/Math.max(1,cells.length),w:100,h:100/Math.max(1,cells.length),image:c.id,shape:'rect'}));return '<svg viewBox="0 0 620 520" width="100%" height="100%" data-panel-id="'+esc(panel.id||data.id||index)+'" role="img" aria-label="画格 '+(index+1)+' · '+esc(data.title||'画格')+'"><rect width="620" height="520" fill="#eee"/>'+regions.map((r,j)=>{const c=cells.find(c=>c.id===r.image),x=r.x*6.2,y=r.y*5.2,w=r.w*6.2,h=r.h*5.2;return '<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" style="clip-path:'+layoutClip(r.shape)+'"><rect width="100%" height="100%" fill="#eee"/>'+publicationImageSVG(c,0,0,w,h)+(saved?'<rect x="1" y="1" width="'+Math.max(0,w-2)+'" height="'+Math.max(0,h-2)+'" fill="none" stroke="'+esc(saved.borderColor||'#776197')+'" stroke-width="2"/>':'')+'</svg>'}).join('')+'<circle cx="23" cy="497" r="15" fill="#19151dcc"/><text x="23" y="502" text-anchor="middle" fill="white" font-size="13">'+(index+1)+'</text></svg>'}
+function publicationPanelSVG(panel,index){const data=releasePanel(panel),cells=data.cells||[],saved=data.composition,regions=saved?.regions||cells.map((c,j)=>({x:0,y:100*j/Math.max(1,cells.length),w:100,h:100/Math.max(1,cells.length),image:c.id,shape:'rect'}));return '<svg viewBox="0 0 620 520" width="100%" height="100%" data-panel-id="'+esc(panel.id||data.id||index)+'" role="img" aria-label="画格 '+(index+1)+' · '+esc(data.title||'画格')+'"><rect width="620" height="520" fill="#eee"/>'+regions.map((r,j)=>{const c=cells.find(c=>c.id===r.image),x=r.x*6.2,y=r.y*5.2,w=r.w*6.2,h=r.h*5.2;return '<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" style="clip-path:'+layoutClip(r.shape)+'"><rect width="100%" height="100%" fill="#eee"/>'+publicationImageSVG(c,0,0,w,h)+(c?'':'<text x="'+(w/2)+'" y="'+(h/2)+'" text-anchor="middle" dominant-baseline="middle" fill="#dcd4e8" font-size="16">图片待生成</text>')+(saved?'<rect x="1" y="1" width="'+Math.max(0,w-2)+'" height="'+Math.max(0,h-2)+'" fill="none" stroke="'+esc(saved.borderColor||'#776197')+'" stroke-width="2"/>':'')+'</svg>'}).join('')+'<circle cx="23" cy="497" r="15" fill="#19151dcc"/><text x="23" y="502" text-anchor="middle" fill="white" font-size="13">'+(index+1)+'</text></svg>'}
+// The Page thumbnail and the main canvas must render the same panel snapshot.
+const chapterReaderGridBase=readerGrid;
+readerGrid=function(){if(shoutChapter!==2)return chapterReaderGridBase();const r=releases[readerState.release],view=releaseView();return '<aside class="reader-grid" id="readerGrid" aria-label="漫画单元定位">'+view.flatMap((page,pi)=>page.panels.map((panel,ci)=>{const number=readerUnitNumber(pi,ci),current=pi===readerState.page&&ci===readerState.panel;return '<button class="reader-grid-unit '+(current?'selected':'')+'" data-reader-page="'+pi+'" data-reader-panel="'+ci+'" aria-label="跳到漫画单元 '+String(number).padStart(2,'0')+'" aria-pressed="'+current+'" onclick="readerSet('+pi+','+ci+',{scroll:readerState.mode===\'webtoon\'})"><span class="grid-page-preview">'+publicationPanelSVG(panel,number-1)+'</span><span class="grid-panel-number">'+String(number).padStart(2,'0')+'</span></button>'})).join('')+'</aside>'};
 function publicationPageSVG(page,{focus=-1}={}){const height=Math.max(1,page.panels.length)*520;return '<svg class="publication-page-art" data-page-id="'+esc(page.id)+'" viewBox="0 0 620 '+height+'" role="img" aria-label="分镜页 '+esc(page.id)+' · '+page.panels.length+' 个画格"><rect width="620" height="'+height+'" fill="#28232c"/>'+page.panels.map((panel,i)=>'<svg x="0" y="'+i*520+'" width="620" height="520" style="opacity:'+(focus<0||focus===i?1:.38)+'">'+publicationPanelSVG(panel,i)+'</svg>').join('')+'</svg>'}
 function publicationReaderGrid(view){return '<aside id="readerGrid" class="reader-grid publication-page-grid" aria-label="分镜页定位">'+view.map((page,pi)=>'<button class="reader-grid-unit '+(pi===readerState.page?'selected':'')+'" data-reader-page="'+pi+'" aria-label="跳到分镜页 '+esc(page.id)+'" aria-pressed="'+(pi===readerState.page)+'" onclick="readerSet('+pi+',0,{scroll:true})"><span class="publication-page-thumb">'+publicationPageSVG(page)+'</span><span>'+esc(page.id)+' · '+page.panels.length+' 格</span></button>').join('')+'</aside>'}
 let publicationReaderObserver=null;
@@ -1863,7 +1879,7 @@ if(appProject()?.id==='nahan'){publicationEnsure();if(!appProject().primarySampl
 .fengbo-layout-dialog .layout-canvas .layout-region-content .editor-picture,.fengbo-panel-composition .layout-region-content .editor-picture{background:#28232c}
 
 .fengbo-layout-dialog .layout-canvas .layout-region-content>.v7-art,.fengbo-panel-composition .layout-region-content>.v7-art,.fengbo-text-composition .layout-region-content>.v7-art{width:100%;height:100%;aspect-ratio:auto!important;container-type:size!important}
-.fengbo-layout-dialog .layout-canvas .layout-region-content>.v7-art>.editor-picture,.fengbo-text-composition .layout-region-content>.v7-art>.editor-picture{position:absolute;left:calc(50% + var(--fengbo-image-x,0%));top:calc(50% + var(--fengbo-image-y,0%));width:800px;height:1424px;transform:translate(-50%,-50%) scale(calc(max(calc(100cqw / 800px),calc(100cqh / 1424px)) * var(--fengbo-image-scale,1)))!important;transform-origin:center!important}
+.fengbo-layout-dialog .layout-canvas .layout-region-content>.v7-art>.editor-picture,.fengbo-text-composition .layout-region-content>.v7-art>.editor-picture{position:absolute;left:calc(50% + var(--fengbo-image-x,0%));top:calc(50% + var(--fengbo-image-y,0%));width:800px;height:1424px;transform:translate(-50%,-50%) scale(calc(min(calc(100cqw / 800px),calc(100cqh / 1424px)) * var(--fengbo-image-scale,1)))!important;transform-origin:center!important}
 .fengbo-panel-composition .layout-region-content>.v7-art>.editor-picture{position:absolute;left:50%;top:50%;width:800px;height:1424px;transform:translate(-50%,-50%) scale(calc(min(calc(100cqw / 800px),calc(100cqh / 1424px)) * var(--fengbo-image-scale,1)))!important;transform-origin:center!important}
 .fengbo-layout-dialog .layout-canvas .layout-region-content>.v7-art>.editor-picture>img,.fengbo-panel-composition .layout-region-content>.v7-art>.editor-picture>img,.fengbo-text-composition .layout-region-content>.v7-art>.editor-picture>img{width:800px;height:1424px;object-fit:contain}
 .storyboard-grid .fengbo-panel-composition,.storyboard-page-panel .fengbo-panel-composition{height:auto!important;width:100%;aspect-ratio:560/460;max-height:none}
@@ -1896,6 +1912,9 @@ publicationPanelSVG=function(panel,index){
  const adapted={...data,composition:{regions:cells.map((c,i)=>({image:c.id,shape:'rect',x:horizontal?100*i/cells.length:0,y:horizontal?0:100*i/cells.length,w:horizontal?100/cells.length:100,h:horizontal?100:100/cells.length})),borderColor:'#776197'}};
  return chapterReaderPanelSVGBase({id:panel.id,data:adapted},index);
 };
+
+const madmanSnapshotPanelSVGBase=publicationPanelSVG;
+publicationPanelSVG=function(panel,index){const html=madmanSnapshotPanelSVGBase(panel,index);return shoutChapter===2&&releases[readerState.release]?.id==='R2'?html.replaceAll('fill="#eee"','fill="#28232c"'):html};
 findReaderPosition=function(view,progress){
  if(!view.length)return {page:0,panel:0};
  const pi=view.findIndex(p=>p.id===progress?.pageId),ci=pi<0?-1:view[pi].panels.findIndex(p=>p.id===progress?.panelId);
@@ -1940,7 +1959,7 @@ readRelease=function(i){
 };
 switchPublishedRelease=function(i){readerSave();readRelease(i)};
 
-function chapterReaderWebtoonPanel(p,pi,ci){return '<article class="chapterReader-webtoon-panel" id="release-panel-'+pi+'-'+ci+'" data-reader-page="'+pi+'" data-reader-panel="'+ci+'">'+publicationPanelSVG(p,ci)+'</article>'}
+function chapterReaderWebtoonPanel(p,pi,ci){return '<article class="chapterReader-webtoon-panel released-panel" id="release-panel-'+pi+'-'+ci+'" data-reader-page="'+pi+'" data-reader-panel="'+ci+'">'+publicationPanelSVG(p,readerUnitNumber(pi,ci)-1)+'</article>'}
 function chapterReaderSyncPosition(v){
  by('readerPosition').textContent=readerPositionText(v);
  const selector=by('publishedReader').querySelector('[aria-label="页内画格定位"]');
@@ -1988,9 +2007,10 @@ renderPublishedReader=function(){
  document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';
  const activePanel=p.panels[s.panel],activeData=releasePanel(activePanel),activeLayout=(activeData.cells||[]).length<2?'single':resolvePanelLayout(r,p,activePanel);
  const pageDimensions=activeData.composition||r.prototypeDemo?{width:620,height:520}:readerPanelDimensions(activePanel,activeLayout);
- const content=s.mode==='webtoon'?'<div class="reader-current" id="readerCurrent">'+v.map((page,pi)=>readerSheet(r,page,pi,{heading:false})).join('')+'</div>':s.mode==='guided'?'<div class="reader-guided-stage" onclick="readerStageClick(event)">'+renderGuidedPage(r,p,s.page,s.panel,s.image||0)+(s.guidedComplete?'<p class="reader-guided-end" role="status">The end — Esc to close</p>':'')+'</div>':'<div class="reader-page-stage"><div class="reader-page-fit" data-panel-width="'+pageDimensions.width+'" data-panel-height="'+pageDimensions.height+'" style="--reader-panel-width:'+pageDimensions.width+'px;--reader-panel-height:'+pageDimensions.height+'px">'+readerSheet(r,p,s.page,{only:s.panel,heading:false})+'<span class="reader-page-number" aria-label="画格 '+String(s.panel+1).padStart(2,'0')+'">'+String(s.panel+1).padStart(2,'0')+'</span></div></div>';
+ const madmanPanel=s.mode==='page'&&shoutChapter===2;
+ const content=s.mode==='webtoon'?'<div class="reader-current" id="readerCurrent">'+(shoutChapter===2?v.map((page,pi)=>page.panels.map((panel,ci)=>chapterReaderWebtoonPanel(panel,pi,ci)).join('')).join(''):v.map((page,pi)=>readerSheet(r,page,pi,{heading:false})).join(''))+'</div>':s.mode==='guided'?'<div class="reader-guided-stage" onclick="readerStageClick(event)">'+renderGuidedPage(r,p,s.page,s.panel,0)+(s.guidedComplete?'<p class="reader-guided-end" role="status">The end — Esc to close</p>':'')+'</div>':'<div class="reader-page-stage"><div class="reader-page-fit" data-panel-width="'+(madmanPanel?620:pageDimensions.width)+'" data-panel-height="'+(madmanPanel?520:pageDimensions.height)+'" style="--reader-panel-width:'+(madmanPanel?620:pageDimensions.width)+'px;--reader-panel-height:'+(madmanPanel?520:pageDimensions.height)+'px">'+(madmanPanel?publicationPanelSVG(activePanel,readerUnitNumber(s.page,s.panel)-1):readerSheet(r,p,s.page,{only:s.panel,heading:false}))+'<span class="reader-page-number" aria-label="画格 '+String(readerUnitNumber(s.page,s.panel)).padStart(2,'0')+'">'+String(readerUnitNumber(s.page,s.panel)).padStart(2,'0')+'</span></div></div>';
  const title='《'+(r.prototypeDemo?String(r.chapter||'呐喊').split(' · ').at(-1):shoutChapter>=2?shoutNovel.chapters[shoutChapter-2].name.split('：')[0]:r.cover?.title||projectTitle)+'》';
- host.innerHTML='<div class="reader-top"><button onclick="closePublishedReader()" aria-label="退出阅读">✕ 返回</button><strong>'+esc(title)+' · '+esc(r.id)+'</strong><label>版本 <select aria-label="阅读版本" onchange="switchPublishedRelease(+this.value)">'+releases.map((x,i)=>'<option value="'+i+'" '+(i===s.release?'selected':'')+'>'+esc(x.id)+'</option>').join('')+'</select></label>'+[['page','📖 Page'],['webtoon','📜 Webtoon'],['guided','🎬 Guided']].map(([key,label])=>'<button aria-pressed="'+(s.mode===key)+'" onclick="readerMode(\''+key+'\')">'+label+'</button>').join('')+'<button aria-label="切换阅读方向" onclick="readerDirection()">'+s.direction+'</button><span id="readerPosition" class="reader-position" role="status">'+readerPositionText(v)+'</span><button aria-label="分镜页网格" aria-expanded="'+s.grid+'" onclick="readerToggleGrid()">▦ 分镜页网格</button></div><div class="reader-stage" id="readerStage">'+content+'</div>'+(s.grid?readerGrid():'')+'<div class="reader-bottom"><button onclick="readerStep(-1)">'+'上一格'+'</button><span>'+(saved?'阅读位置已保存':'位置保存失败')+' · AIGC · '+esc(r.id)+(saved?'':' <button onclick="renderPublishedReader()">重试保存</button>')+'</span><button onclick="readerStep(1)">'+'下一格'+'</button></div>';
+ host.innerHTML='<div class="reader-top"><button onclick="closePublishedReader()" aria-label="退出阅读">✕ 返回</button><strong>'+esc(title)+' · '+esc(r.id)+'</strong><label>版本 <select aria-label="阅读版本" onchange="switchPublishedRelease(+this.value)">'+releases.map((x,i)=>'<option value="'+i+'" '+(i===s.release?'selected':'')+'>'+esc(x.id)+'</option>').join('')+'</select></label>'+[['page','📖 Page'],['webtoon','📜 Webtoon'],['guided','🎬 Guided']].map(([key,label])=>'<button aria-pressed="'+(s.mode===key)+'" onclick="readerMode(\''+key+'\')">'+label+'</button>').join('')+'<button aria-label="切换阅读方向" onclick="readerDirection()">'+s.direction+'</button><span id="readerPosition" class="reader-position" role="status">'+readerPositionText(v)+'</span><button aria-label="分镜页网格" aria-expanded="'+s.grid+'" onclick="readerToggleGrid()">▦ 分镜页网格</button></div><div class="reader-stage" id="readerStage">'+content+'</div>'+(s.grid?readerGrid():'')+'<div class="reader-bottom"><button onclick="readerStep(-1)">上一格</button><span>'+(saved?'阅读位置已保存':'位置保存失败')+' · AIGC · '+esc(r.id)+(saved?'':' <button onclick="renderPublishedReader()">重试保存</button>')+'</span><button onclick="readerStep(1)">下一格</button></div>';
  publicationReaderObserver?.disconnect();guidedResizeObserver?.disconnect();if(s.mode==='guided')bindGuidedCamera(by('readerStage'));else if(s.mode==='page'){publicationReaderObserver=new ResizeObserver(chapterReaderFitReader);publicationReaderObserver.observe(by('readerStage'));chapterReaderFitReader()}
  if(s.mode==='webtoon')chapterReaderBindWebtoon(by('readerCurrent'),v);else bindReaderGestures(by('readerStage'))
 };
@@ -2016,7 +2036,21 @@ buildReadingRelease=function(id){
  return result;
 };
 // Fengbo uses the current chapter-list controls without changing releases or reader code.
-function fengboListActive(){return appProject()?.id==='nahan'&&shoutChapter===8}
+function fengboListActive(){return appProject()?.id==='nahan'&&(shoutChapter===8||shoutChapter===2)}
+const chapterLayoutDefaultBase=layoutDefault;
+layoutDefault=function(i){
+ if(!fengboListActive())return chapterLayoutDefaultBase(i);
+ const cells=pages[i]?.cells||[];
+ if(cells.length===1){
+  const frames=[[0,0,100,100],[7,0,86,100],[0,8,100,84],[9,6,82,88]],frame=frames[i%frames.length];
+  return {name:['完整画面','居中竖幅','横幅留边','画面内框'][i%frames.length],borderColor:'#776197',regions:[{x:frame[0],y:frame[1],w:frame[2],h:frame[3],shape:'rect',image:cells[0].id}]};
+ }
+ if(cells.length===2){
+  const pairs=[[[0,0,50,100],[50,0,50,100]],[[0,0,100,50],[0,50,100,50]],[[0,0,60,100],[60,0,40,100]],[[0,0,100,58],[0,58,100,42]]],pair=pairs[i%pairs.length];
+  return {name:['横向双图','纵向双图','主辅双图','上下分幅'][i%pairs.length],borderColor:'#776197',regions:pair.map((frame,j)=>({x:frame[0],y:frame[1],w:frame[2],h:frame[3],shape:'rect',image:cells[j].id}))};
+ }
+ return chapterLayoutDefaultBase(i);
+};
 function fengboListPrepare(list){
  let changed=false;
  list.forEach((p,i)=>{
@@ -2027,12 +2061,43 @@ function fengboListPrepare(list){
  return changed;
 }
 const fengboListEnsureBase=nahanEnsureChapterState;
-nahanEnsureChapterState=function(index){const state=fengboListEnsureBase(index);if(index===nahanFengboIndex)fengboListPrepare(state.pages);return state};
+nahanEnsureChapterState=function(index){const state=fengboListEnsureBase(index);if(index===nahanFengboIndex)fengboListPrepare(state.pages);if(index===0){if(!state.madmanIllustrationsV1){state.pages.forEach((panel,i)=>panel.cells.forEach((image,j)=>{if(!image.image||image.image.startsWith('data:image/svg+xml')&&image.image.includes('%E4%BA%A4%E4%BA%92')){image.image=sampleArt(i,j);image.status='已生成';image.loadFault=false}}));state.madmanIllustrationsV1=true;appPersist()}if(!state.madmanReaderFixturesV1){if(!state.releases?.length){const groups=new Map();state.pages.forEach((panel,i)=>{const id=panel.sheetId||'T-01';if(!groups.has(id))groups.set(id,[]);groups.get(id).push({id:panel.id||'T-panel-'+(i+1),data:structuredClone(panel)})});const releasePages=[...groups].map(([id,panels])=>({id,title:'狂人日记 · '+id,panels}));state.releases=['R1','R2'].map((id,i)=>({id,date:new Date(Date.now()+i*1000).toISOString(),chapter:'第01章 · 狂人日记',pages:structuredClone(releasePages),cover:structuredClone(state.cover),settings:structuredClone(state.config),settingVersion:state.settingVersion||1,aigc:true,source:'《狂人日记》本地原型发布快照；非云端发布'}))}state.madmanReaderFixturesV1=true;appPersist()}}return state};
+const madmanCandidateEnsureBase=nahanEnsureChapterState;
+nahanEnsureChapterState=function(index){const state=madmanCandidateEnsureBase(index);if(index!==0||state.madmanCandidatesV1)return state;
+ const first=state.pages?.[0]?.cells?.[0],second=state.pages?.[0]?.cells?.[1];
+ if(first&&second&&second.image===first.image)second.image=sampleArt(0,1);
+ state.pages?.forEach((panel,i)=>panel.cells.forEach((image,j)=>{const candidate=sampleArt(i,j+2);image.versions||=[];if(!image.versions.includes(candidate)&&candidate!==image.image)image.versions.push(candidate)}));
+ state.madmanCandidatesV1=true;appPersist();return state;
+};
+// Replace the chapter's early vector sketches with scene-specific artwork. Released
+// snapshots remain untouched; only the editable chapter and its candidate pool change.
+const madmanArtworkEnsureBase=nahanEnsureChapterState;
+nahanEnsureChapterState=function(index){const state=madmanArtworkEnsureBase(index);if(index!==0||state.madmanArtworkV2)return state;
+ const artwork=['image-1.jpg','image-2.jpg','image-3.jpg','image-4.jpg','image-5.jpg','image-6.jpg','image-7.jpg','image-8.jpg','image-9.jpg'];let n=0;
+ state.pages?.forEach((panel,i)=>panel.cells.forEach((cell,j)=>{const src='assets/madman-panels/'+artwork[n++];if(!src)return;
+  if(!cell.image||cell.image.startsWith('data:image/svg+xml')){cell.image=src;cell.status='已生成';cell.relation='匹配';cell.loadFault=false}
+  cell.versions=(cell.versions||[]).filter(v=>!v.startsWith('data:image/svg+xml'));
+ }));
+ state.madmanArtworkV2=true;appPersist();return state;
+};
+const madmanPresetEnsureBase=nahanEnsureChapterState;
+nahanEnsureChapterState=function(index){const state=madmanPresetEnsureBase(index);if(index!==0||state.madmanEightLayoutsV1)return state;
+ const next={...layoutSaved};state.pages?.slice(0,8).forEach((panel,i)=>{const preset=layoutPresets[i],key='nahan:2:'+(panel.id||panel.title||i);
+  next[key]={name:preset[0],borderColor:'#776197',regions:preset[1].map((r,j)=>({x:r[0],y:r[1],w:r[2],h:r[3],shape:r[4],image:panel.cells[j]?.id||null}))};
+ });
+ try{localStorage.setItem(layoutKey,JSON.stringify(next));layoutSaved=next;state.madmanEightLayoutsV1=true;appPersist()}catch(e){appNotice('布局保存失败；请检查浏览器存储空间')}
+ return state;
+};
+const madmanRealCandidateEnsureBase=nahanEnsureChapterState;
+nahanEnsureChapterState=function(index){const state=madmanRealCandidateEnsureBase(index);if(index!==0||state.madmanRealCandidatesV1)return state;
+ state.pages?.slice(0,8).forEach((panel,i)=>{const image=panel.cells[0],src='assets/madman-panels/candidate-'+(i+1)+'.jpg';image.versions=image.versions||[];if(image.image!==src&&!image.versions.includes(src))image.versions.push(src)});
+ state.madmanRealCandidatesV1=true;appPersist();return state;
+};
 const fengboListPanelKeyBase=flowPanelKey;
 flowPanelKey=function(p){return fengboListActive()?(p.id||p.flowPanelId):fengboListPanelKeyBase(p)};
 const fengboListLegacySourceBase=flowLegacySource;
 flowLegacySource=function(p){
- if(!fengboListActive())return fengboListLegacySourceBase(p);
+ if(!fengboListActive()||shoutChapter===2)return fengboListLegacySourceBase(p);
  const excerpt=p.cells.map(c=>c.source).filter(Boolean).join('；');
  return {textKey:'original',analysisId:1,eventId:null,eventTitle:'既有画格来源，解析事件关联待核对',excerpt,anchor:'《风波》既有来源摘录；精确行号及解析事件关联待核对',legacy:true};
 };
@@ -2158,24 +2223,24 @@ layoutPointer=function(e,j){
  target.onpointerup=()=>{target.onpointermove=null;target.onpointerup=null;layoutRender()};
  target.onpointercancel=()=>{target.onpointermove=null;layoutRender()};
 };
-function fengboEditorComposition(i,cells){
- const composition=layoutGet(i)||layoutDefault(i);
+function fengboEditorComposition(i,cells,override){
+ const composition=override||layoutGet(i)||layoutDefault(i);
  return '<div class="layout-preview fengbo-panel-composition fengbo-editor-composition" style="--layout-border:'+(composition.borderColor||'#776197')+'">'+composition.regions.map((r,j)=>{
   const c=cells.find(c=>c.id===r.image);
-  return '<div class="layout-region" data-composition-image="'+(r.image??'')+'" style="'+fengboImageVars(r,j)+'left:'+r.x+'%;top:'+r.y+'%;width:'+r.w+'%;height:'+r.h+'%;z-index:'+(j+1)+'"><div class="layout-region-content" style="clip-path:'+layoutClip(r.shape)+'">'+(c?(c.loadFault?'<span>图片加载异常，请重试加载</span>':art(c)):(cells.some(c=>c.bubbles.some(b=>b.layoutRegion===j))?'':'<span>空区域 '+(j+1)+'</span>'))+fengboRegionText(cells,j)+'</div></div>';
+  return '<div class="layout-region" data-slot="'+j+'" data-composition-image="'+(r.image??'')+'" style="'+fengboImageVars(r,j)+'left:'+r.x+'%;top:'+r.y+'%;width:'+r.w+'%;height:'+r.h+'%;z-index:'+(j+1)+'"><div class="layout-region-content" style="clip-path:'+layoutClip(r.shape)+'">'+(c?(c.loadFault?'<span>图片加载异常，请重试加载</span>':art(c)):'<span class="fengbo-empty-state">图片待生成</span>')+fengboRegionText(cells,j)+'</div></div>';
  }).join('')+'</div>';
 }
 // Region text is stored in the existing cancellable bubble draft, without creating images.
 function fengboRegionText(cells,j,editable=false){
  return '<div class="fengbo-region-text"><div class="editor-picture">'+cells.flatMap((c,ci)=>c.bubbles.map((b,bi)=>b.layoutRegion===j?shapeMarkup(b,ci,bi,editable):'')).join('')+'</div></div>';
 }
-function fengboTextTarget(j){editor.fengboTargetRegion=j;const target=by('editorTarget');if(target)target.value='region:'+j}
+function fengboTextTarget(j){editor.fengboTargetRegion=j;const region=(editor.fengboLayoutDraft||layoutGet(editor.index)||layoutDefault(editor.index)).regions[j];if(region?.image==null&&shoutChapter===2){editor.fengboSlot=j;editor.fengboMode='images';renderEditor();return}const target=by('editorTarget');if(target)target.value='region:'+j}
 function fengboRegionHit(x,y){return document.elementsFromPoint(x,y).map(n=>n.closest?.('[data-editor-region]')).find(Boolean)}
 function fengboComposeTextEditor(){
  const paper=modal.querySelector('.editor-paper');if(!paper)return;
- const pictures=[...paper.querySelectorAll('.editor-picture')],composition=layoutGet(editor.index)||layoutDefault(editor.index);
+ const pictures=[...paper.querySelectorAll('.editor-picture')],composition=editor.fengboLayoutDraft||layoutGet(editor.index)||layoutDefault(editor.index);
  paper.classList.add('fengbo-text-composition');paper.classList.remove('editor-panel-paper');paper.style.width='620px';paper.style.height='520px';paper.style.setProperty('--layout-border',composition.borderColor||'#776197');
- paper.innerHTML=composition.regions.map((r,j)=>'<div class="layout-region" style="'+fengboImageVars(r,j)+'left:'+r.x+'%;top:'+r.y+'%;width:'+r.w+'%;height:'+r.h+'%;z-index:'+(j+1)+'"><div class="layout-region-content" data-editor-region="'+j+'" onclick="fengboTextTarget('+j+')" style="clip-path:'+layoutClip(r.shape)+'"><div class="v7-art" data-editor-image="'+(r.image??'')+'"></div>'+fengboRegionText(editor.cells,j,true)+'</div></div>').join('');
+ paper.innerHTML=composition.regions.map((r,j)=>'<div class="layout-region" style="'+fengboImageVars(r,j)+'left:'+r.x+'%;top:'+r.y+'%;width:'+r.w+'%;height:'+r.h+'%;z-index:'+(j+1)+'"><div class="layout-region-content" data-editor-region="'+j+'" onclick="fengboTextTarget('+j+')" style="clip-path:'+layoutClip(r.shape)+'"><div class="v7-art" data-editor-image="'+(r.image??'')+'"></div>'+(r.image==null?'<span class="fengbo-empty-state">图片待生成 · 点击生成候选</span>':'')+fengboRegionText(editor.cells,j,true)+'</div></div>').join('');
  paper.querySelectorAll('[data-editor-image]').forEach(host=>{const ci=editor.cells.findIndex(c=>String(c.id)===host.dataset.editorImage);if(ci>=0&&pictures[ci]){pictures[ci].querySelectorAll('.edit-layer').forEach((layer,bi)=>{if(editor.cells[ci].bubbles[bi].layoutRegion!=null)layer.remove()});host.append(pictures[ci])}});
  const target=by('editorTarget'),selected=selectedLayer();
  if(selected)editor.fengboTargetRegion=selected.layoutRegion??composition.regions.findIndex(r=>r.image===editor.cells[editor.selected[0]].id);
@@ -2186,7 +2251,7 @@ function fengboComposeTextEditor(){
  modal.querySelectorAll('.editor-templates button').forEach(button=>{button.style.touchAction='none';button.onpointerdown=e=>fengboTemplatePointer(e,button.getAttribute('aria-label')?.replace(/气泡$/,'')||button.textContent)});
 }
 const fengboRegionSelectLayerBase=selectLayer;
-selectLayer=function(ci,bi){fengboRegionSelectLayerBase(ci,bi);if(fengboListActive()&&editor&&modal.querySelector('.fengbo-text-composition')){const b=selectedLayer(),regions=(layoutGet(editor.index)||layoutDefault(editor.index)).regions;fengboTextTarget(b.layoutRegion??regions.findIndex(r=>r.image===editor.cells[ci].id))}};
+selectLayer=function(ci,bi){fengboRegionSelectLayerBase(ci,bi);if(fengboListActive()&&editor&&modal.querySelector('.fengbo-text-composition')){const b=selectedLayer(),regions=(editor.fengboLayoutDraft||layoutGet(editor.index)||layoutDefault(editor.index)).regions;fengboTextTarget(b.layoutRegion??regions.findIndex(r=>r.image===editor.cells[ci].id))}};
 const fengboAddLayerBase=addEditorLayer;
 addEditorLayer=function(style){
  if(!fengboListActive()||!modal.querySelector('.fengbo-text-composition'))return fengboAddLayerBase(style);
@@ -2217,7 +2282,15 @@ const fengboListLayoutRenderBase=layoutRender;
 layoutRender=function(){
  modal.classList.toggle('fengbo-layout-dialog',fengboListActive());
  fengboListLayoutRenderBase();if(!fengboListActive())return;fengboScaleSliding=false;
- modal.querySelector('.editor-top>span').textContent='第 07 章 · 风波';
+ modal.querySelector('.editor-top>span').textContent=shoutChapter===2?'第 01 章 · 狂人日记':'第 07 章 · 风波';
+ modal.querySelector('.layout-shell>aside:first-child h3').textContent='布局';
+ modal.querySelectorAll('.layout-thumb').forEach((button,k)=>{if(k>=8)button.hidden=true});
+ modal.querySelector('.layout-shell>aside:first-child button[onclick="layoutEmpty()"]')?.remove();
+ modal.querySelector('.layout-tools')?.remove();
+ modal.querySelectorAll('.layout-shell>aside:first-child .layout-note').forEach(note=>note.remove());
+ modal.querySelectorAll('.layout-main>.layout-note,.layout-main>label').forEach(node=>node.remove());
+ modal.querySelector('[aria-label="布局拖动操作"] option[value="region"]')?.remove();
+ fengboLayoutMoveMode='image';
  const selected=fengboLayoutPresetIndex(layoutDraft),count=pages[layoutIndex].cells.length;
  modal.querySelectorAll('.layout-thumb').forEach((button,k)=>{
   button.setAttribute('aria-pressed',String(k===selected));
@@ -2235,6 +2308,8 @@ layoutRender=function(){
   asset.onclick=()=>{if(region>=0)fengboLayoutSelect(region)};
   asset.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();asset.onclick()}};
  });
+ modal.querySelector('[aria-label="布局拖动操作"] option[value="region"]')?.remove();
+ modal.querySelector('.fengbo-image-controls p:last-child')?.remove();
 
 };
 // Saved D07 compositions use the same image/text coordinate canvas as the editor.
@@ -2252,6 +2327,7 @@ flowPanelHistory=function(i){
 // D07 list previews preserve the complete panel; image selection belongs to its editor.
 const fengboShotDrafts={};
 function fengboSingleImage(c){return c?.loadFault?'<div class="empty">图片加载异常，请在编辑画格中重试加载。</div>':c?.image?'<div class="comic-stack single" style="--image-count:1">'+art(c)+'</div>':'<div class="empty">'+(c?unifiedPicture(c):'暂无内部图片')+' · 请在编辑画格中处理</div>'}
+document.head.insertAdjacentHTML('beforeend','<style>.fengbo-image-editor main>.comic-stack.single{display:block;height:520px;background:#28232c}.fengbo-image-editor main>.comic-stack.single>.novel-picture{display:block;width:100%!important;max-width:none!important;height:100%!important;aspect-ratio:auto!important;container-type:size!important}.fengbo-image-editor main>.comic-stack.single>.novel-picture>div{left:50%!important;top:50%!important;transform:scale(min(calc(100cqw / 800px),calc(100cqh / 1424px))) translate(-50%,-50%)!important}</style>');
 function fengboTextKind(b){return b?.style==='对白'?'对白':'旁白'}
 function fengboTextSummary(cells){return cells.flatMap((c,ci)=>(c.bubbles||[]).map((b,bi)=>'<li><span class="fengbo-text-kind fengbo-text-kind-'+(fengboTextKind(b)==='对白'?'dialogue':'narration')+'">'+fengboTextKind(b)+'</span><span>'+esc(b.text||'')+'</span><small>图片 '+(ci+1)+'</small></li>')).join('')}
 function fengboFullPanel(i){
@@ -2270,7 +2346,7 @@ function fengboShotSave(i,confirm=false){
 }
 function fengboConfirmFromList(i){const p=pages[i],draft=fengboShotDrafts[flowPanelKey(p)];if(draft!==undefined&&draft!==(p.shot||''))return fengboShotSave(i,true);unifiedConfirm(i)}
 function fengboListCard(p,i){
- const number=unifiedSheets().find(s=>s.items.some(x=>x.i===i)).items.findIndex(x=>x.i===i)+1,shot=fengboShotDrafts[flowPanelKey(p)]??p.shot??'',dirty=shot!==(p.shot||'');
+ const number=shoutChapter===2?i+1:unifiedSheets().find(s=>s.items.some(x=>x.i===i)).items.findIndex(x=>x.i===i)+1,shot=fengboShotDrafts[flowPanelKey(p)]??p.shot??'',dirty=shot!==(p.shot||'');
  return '<article id="novel-panel-'+i+'" class="page comic-panel"><div class="fengbo-card-heading"><h3>画格 '+String(number).padStart(2,'0')+'•'+esc(p.title)+'</h3><span class="fengbo-plan-status">规划：'+esc(p.plan||'待确认')+'</span></div><div class="fengbo-list-preview">'+fengboFullPanel(i)+'</div><div class="fengbo-shot-field"><label for="fengboShot'+i+'">景别与构图</label><textarea id="fengboShot'+i+'" rows="3" placeholder="填写本画格的景别与构图" oninput="fengboShotInput('+i+',this.value)">'+esc(shot)+'</textarea><div id="fengboShotActions'+i+'" class="actions" '+(dirty?'':'hidden')+'>'+buttons('保存景别与构图','fengboShotSave('+i+')')+buttons('取消修改','fengboShotCancel('+i+')')+'</div></div><div class="panel-card-actions">'+buttons('编辑画格','editPage('+i+')')+buttons('图片与剧情','manageComicImages('+i+')')+buttons(p.plan==='待规划'?'规划此格':'修改规划','unifiedPlanEditor('+i+')')+(p.plan!=='已确认'?buttons(p.plan==='需重新检查'?'重新确认规划':'确认规划','fengboConfirmFromList('+i+')'):'')+buttons('设计画格内部布局','layoutOpen('+i+')')+buttons('预览','preview('+i+')')+'</div><div class="flow-sources">'+(p.flowTextPlan?'<details><summary>本次文字规划草稿（未写入气泡）</summary><div class="flow-evidence">'+esc(p.flowTextPlan)+'</div></details>':'')+flowButton('查看规划及来源历史','flowPanelHistory('+i+')')+'</div></article>';
 }
 // Both image management and the accepted text editor work on one cancellable editor draft.
@@ -2299,6 +2375,24 @@ function fengboEditorMode(mode){
 }
 function fengboEditorSelect(id){if(!editor.cells.some(c=>c.id===id))return;editor.fengboImageId=id;editor.fengboConfirmGeneration=false;renderEditor()}
 function fengboEditorCell(){return editor.cells.find(c=>c.id===editor.fengboImageId)||editor.cells[0]}
+const madmanSlotImages={1:{1:'p2-r2'},2:{1:'p3-r2',2:'p3-r3',3:'p3-r4'},3:{1:'p4-r2',2:'p4-r3'},4:{1:'p5-r2',2:'p5-r3'},5:{1:'p6-r2'},6:{1:'p7-r2'},7:{1:'p8-r2'}};
+const madmanSlotDescriptions={1:{1:'街巷尽头，邻人从门窗注视狂人。'},2:{1:'油灯下翻开的古书与手。',2:'狂人夜读时的疑虑神情。',3:'夜间书房与独自研究的狂人。'},3:{1:'桌上的蒸鱼与饭食。',2:'陈老五端饭入屋，狂人在后注视。'},4:{1:'医生的神情与药囊。',2:'狂人观察医生的举动。'},5:{1:'黑暗门外吠叫的狗。'},6:{1:'窗外人影与狂人的揣测。'},7:{1:'被劝说者的反应。'}};
+function madmanSlotSource(i,j){const name=madmanSlotImages[i]?.[j];return name?'assets/madman-panels/slot-'+name+'.jpg':null}
+function madmanSlotSelect(j){editor.fengboSlot=j;editor.fengboConfirmGeneration=false;renderEditor()}
+function madmanSlotGenerate(){const j=editor.fengboSlot,source=madmanSlotSource(editor.index,j);if(!source)return appNotice('当前区域尚无对应候选图');editor.fengboSlotCandidates||={};editor.fengboSlotCandidates[j]=source;renderEditor()}
+function madmanSlotAdopt(){const j=editor.fengboSlot,source=editor.fengboSlotCandidates?.[j],region=editor.fengboLayoutDraft?.regions[j];if(!source||!region||region.image!=null)return;
+ checkpoint();const base=editor.cells[0],id=nextCell++;
+ editor.cells.push({id,title:pages[editor.index].title+' · 内部图片 '+(j+1),desc:madmanSlotDescriptions[editor.index]?.[j]||pages[editor.index].cells[0]?.desc||'',look:base?.look??0,asset:base?.asset??0,status:'已生成',image:source,versions:[],relation:'匹配',bubbles:[]});
+ region.image=id;editor.fengboImageId=id;delete editor.fengboSlotCandidates[j];renderEditor();
+}
+function fengboPrototypeCandidate(c){
+ const panelIndex=editor.index,version=(c.versions?.length||0)+2;
+ if(shoutChapter===2)return sampleArt(panelIndex,version);
+ const source=c.image||paint('panel',c.id,version);
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1424" viewBox="0 0 800 1424"><defs><filter id="variant"><feColorMatrix type="hueRotate" values="'+(25+version*13)+'"/></filter></defs><image width="800" height="1424" href="'+esc(source)+'" filter="url(#variant)"/></svg>';
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function fengboFinishCandidate(c){c.versions||=[];let candidate=fengboPrototypeCandidate(c);if(candidate===c.image)candidate=fengboPrototypeCandidate({...c,versions:[...c.versions,c.image]});c.versions.push(candidate);c.status='候选待采用';editor.fengboHistory=true}
 function fengboEditorChange(action,value){
  const c=fengboEditorCell();if(!c)return;
  if(action==='history'){editor.fengboHistory=!editor.fengboHistory;return renderEditor()}
@@ -2308,10 +2402,9 @@ function fengboEditorChange(action,value){
  }
  if(action==='cancel-generation'){editor.fengboConfirmGeneration=false;return renderEditor()}
  checkpoint();
- if(action==='queue'){c.status='排队中';editor.fengboConfirmGeneration=false}
+ if(action==='queue'){fengboFinishCandidate(c);editor.fengboConfirmGeneration=false}
  if(action==='advance'){
-  if(c.status==='排队中')c.status='生成中';
-  else if(c.image){c.versions.push(c.image);c.status='候选待采用'}else c.status='失败';
+  fengboFinishCandidate(c);
  }
  if(action==='adopt'){
   const next=c.versions[value];if(!next)return;
@@ -2357,7 +2450,19 @@ layerPointer=function(e,ci,bi){
  element.onpointerup=ev=>finish(ev);element.onpointercancel=ev=>finish(ev,true);renderProperties();
 };
 const fengboRenderEditorBase=renderEditor;
+function madmanSlotEditorRender(){
+ const p=pages[editor.index],composition=editor.fengboLayoutDraft||layoutGet(editor.index)||layoutDefault(editor.index),slot=Math.max(0,Math.min(composition.regions.length-1,editor.fengboSlot??0));editor.fengboSlot=slot;
+ const region=composition.regions[slot],image=editor.cells.find(c=>c.id===region.image),candidate=editor.fengboSlotCandidates?.[slot],source=madmanSlotSource(editor.index,slot);
+ if(image)editor.fengboImageId=image.id;
+ const slots=composition.regions.map((r,j)=>{const item=editor.cells.find(c=>c.id===r.image);return '<button class="fengbo-image-choice" aria-pressed="'+(j===slot)+'" onclick="madmanSlotSelect('+j+')">区域 '+(j+1)+' · '+(item?'图 '+(editor.cells.indexOf(item)+1):'图片待生成')+'<small>'+(item?'已采用':'待生成')+'</small></button>'}).join('');
+ const history=image&&editor.fengboHistory?'<section class="fengbo-editor-history"><h3>本图候选与历史</h3>'+(image.versions?.length?image.versions.map((src,v)=>'<figure><img src="'+esc(src)+'" alt="候选图 '+(v+1)+'">'+buttons('采用版本 '+(v+1),"fengboEditorChange('adopt',"+v+")")+'</figure>').join(''):'<p>暂无候选。</p>')+'</section>':'';
+ const action=image?buttons('候选与历史',"fengboEditorChange('history')")+buttons('检查为匹配',"fengboEditorChange('relation','匹配')"):source?buttons('生成当前区域候选','madmanSlotGenerate()')+(candidate?'<figure class="madman-slot-candidate"><img src="'+esc(candidate)+'" alt="区域 '+(slot+1)+' 的新候选图">'+buttons('采用并回填本格','madmanSlotAdopt()')+'</figure>':''):'<p>当前区域暂无候选图。</p>';
+ modal.innerHTML='<div class="editor-top"><strong>编辑画格 · '+esc(p.title)+'</strong>'+buttons('撤销','editorUndo()')+buttons('重做','editorRedo()')+buttons('取消','closeEditor(false)')+'<button class="primary" onclick="closeEditor(true)">保存</button></div><div class="fengbo-editor-tabs"><span aria-current="page">内部图片管理</span>'+buttons('文字与气泡',"fengboEditorMode('text')")+'</div><div class="fengbo-image-editor madman-slot-editor"><aside><h3>布局区域</h3>'+slots+'</aside><main><h3>区域 '+(slot+1)+' · '+(image?'图 '+(editor.cells.indexOf(image)+1)+' 已采用':'图片待生成')+'</h3><div class="fengbo-slot-stage">'+fengboEditorComposition(editor.index,editor.cells,composition)+'</div><p>画面描述：'+esc(image?.desc||madmanSlotDescriptions[editor.index]?.[slot]||'待规划')+'</p></main><aside><h3>当前区域操作</h3><p>本地原型会载入本轮预先生成的对应画面；采用并保存后，才会新增内部图片并回填该区域。</p><div class="actions">'+action+'</div>'+history+'</aside></div>';
+ modal.querySelectorAll('.fengbo-slot-stage [data-slot]').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','选择区域 '+(+el.dataset.slot+1));el.setAttribute('aria-pressed',String(+el.dataset.slot===slot));el.onclick=()=>madmanSlotSelect(+el.dataset.slot);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();madmanSlotSelect(+el.dataset.slot)}}});
+ if(!modal.open)modal.showModal();modal.oncancel=e=>{e.preventDefault();closeEditor(false)};
+}
 renderEditor=function(){
+ if(shoutChapter===2&&fengboListActive()&&editor?.fengboMode==='images')return madmanSlotEditorRender();
  if(!fengboListActive()||!editor||editor.fengboMode!=='images'){
   fengboRenderEditorBase();if(fengboListActive()&&editor){fengboComposeTextEditor()}if(fengboListActive()&&editor)modal.querySelector('.editor-top').insertAdjacentHTML('afterend','<div class="fengbo-editor-tabs">'+buttons('内部图片管理',"fengboEditorMode('images')")+'<span aria-current="page">文字与气泡</span></div>');return;
  }
@@ -2365,30 +2470,126 @@ renderEditor=function(){
  modal.innerHTML='<div class="editor-top"><strong>编辑画格 · '+esc(p.title)+'</strong>'+buttons('撤销','editorUndo()')+buttons('重做','editorRedo()')+buttons('取消','closeEditor(false)')+'<button class="primary" onclick="closeEditor(true)">保存</button></div><div class="fengbo-editor-tabs"><span aria-current="page">内部图片管理</span>'+buttons('文字与气泡',"fengboEditorMode('text')")+'</div><div class="fengbo-image-editor"><aside><h3>内部图片</h3>'+editor.cells.map((image,k)=>'<button class="fengbo-image-choice" aria-pressed="'+(image.id===c?.id)+'" onclick="fengboEditorSelect('+image.id+')">图 '+(k+1)+' · '+esc(image.title||'内部图片')+'<small>'+unifiedPicture(image)+'</small></button>').join('')+'</aside><main><h3>内部图片 '+(j+1)+' · 生成：'+gen+' · 规划关系：'+(c?.image?esc(c.relation||'待检查'):'不适用')+'</h3>'+fengboSingleImage(c)+'<p>画面描述：'+esc(c?.desc||'待补充')+'</p></main><aside><h3>本图操作</h3><p>本次修改仅在点击“保存”后提交；取消可放弃。</p>'+(c?'<div class="actions">'+(busy?buttons('推进本图任务',"fengboEditorChange('advance')"):'<button class="ghost" '+(confirmed?'':'disabled')+' onclick="fengboEditorChange(\'generate\')">'+(gen==='失败'?'仅重试此图':'生成本图候选')+'</button>')+buttons('候选与历史',"fengboEditorChange('history')")+(c.image?buttons('检查为匹配',"fengboEditorChange('relation','匹配')")+buttons('检查为不匹配',"fengboEditorChange('relation','不匹配')")+buttons(c.loadFault?'重试加载':'模拟加载异常',"fengboEditorChange('load')"):'')+'</div>':'')+(!confirmed?'<p role="status">规划'+esc(p.plan||'待确认')+'，请先在列表补充并确认规划后生成。现有图片仍可检查和编辑。</p>':'')+(editor.fengboConfirmGeneration?'<section class="issue"><p>仅为本图建立本地演示候选，费用 ¥0；使用现有底图副本，不调用模型，不自动采用，图片及文字保留。</p>'+buttons('确认并排队',"fengboEditorChange('queue')")+buttons('取消生成',"fengboEditorChange('cancel-generation')")+'</section>':'')+(editor.fengboHistory?'<section class="fengbo-editor-history"><h3>本图候选与历史</h3><p>采用后旧图保留；点击弹窗“保存”才提交。</p>'+(c?.versions.length?c.versions.map((src,v)=>'<figure><img src="'+esc(src)+'" alt="本图候选或历史 '+(v+1)+'">'+buttons('采用版本 '+(v+1),"fengboEditorChange('adopt',"+v+")")+'</figure>').join(''):'<p>暂无候选或历史图片。</p>')+'</section>':'')+'</aside></div>';
  if(!modal.open)modal.showModal();modal.oncancel=e=>{e.preventDefault();closeEditor(false)};
 };
+const madmanSlotEditPageBase=editPage;
+editPage=function(i){madmanSlotEditPageBase(i);if(!fengboListActive()||shoutChapter!==2)return;editor.fengboLayoutDraft=structuredClone(layoutGet(i)||layoutDefault(i));editor.fengboSlot=0;editor.fengboLayoutUndo=[];editor.fengboLayoutRedo=[];renderEditor()};
+const madmanSlotCheckpointBase=checkpoint;
+checkpoint=function(){if(shoutChapter===2&&editor?.fengboLayoutDraft){editor.fengboLayoutUndo.push(structuredClone(editor.fengboLayoutDraft));editor.fengboLayoutRedo=[]}return madmanSlotCheckpointBase()};
+const madmanSlotUndoBase=editorUndo;
+editorUndo=function(){if(shoutChapter===2&&editor?.undo.length&&editor.fengboLayoutUndo?.length){editor.fengboLayoutRedo.push(structuredClone(editor.fengboLayoutDraft));editor.fengboLayoutDraft=editor.fengboLayoutUndo.pop()}return madmanSlotUndoBase()};
+const madmanSlotRedoBase=editorRedo;
+editorRedo=function(){if(shoutChapter===2&&editor?.redo.length&&editor.fengboLayoutRedo?.length){editor.fengboLayoutUndo.push(structuredClone(editor.fengboLayoutDraft));editor.fengboLayoutDraft=editor.fengboLayoutRedo.pop()}return madmanSlotRedoBase()};
+const madmanSlotCloseEditorBase=closeEditor;
+closeEditor=function(save){const draft=save&&shoutChapter===2&&editor?.fengboLayoutDraft?structuredClone(editor.fengboLayoutDraft):null,index=editor?.index;const result=madmanSlotCloseEditorBase(save);if(draft&&editor===null){const next={...layoutSaved,[layoutId(index)]:draft};try{localStorage.setItem(layoutKey,JSON.stringify(next));layoutSaved=next;persist();refresh()}catch(e){appNotice('布局保存失败；请检查浏览器存储空间')}}return result};
 window.addEventListener('beforeunload',e=>{if(fengboListActive()&&pages.some(p=>{const draft=fengboShotDrafts[flowPanelKey(p)];return draft!==undefined&&draft!==(p.shot||'')})){e.preventDefault();e.returnValue=''}});
 function chapterReadingPresentList(){
  if(appProject()?.id!=='nahan'||appState.route!=='workbench')return;
  const section=by('pages')?.querySelector('.chapter-section');if(!section)return;
- if(shoutChapter===8){
+ if(shoutChapter===8||shoutChapter===2){
   if(fengboListPrepare(pages))persist();
   section.querySelectorAll(':scope > .shout-empty,:scope > .storyboard-sheet').forEach(el=>el.remove());
   const sheets=unifiedSheets();
-  section.insertAdjacentHTML('beforeend',sheets.map(s=>'<section class="storyboard-sheet"><header class="storyboard-sheet-head"><div class="actions">'+buttons('检查本页 '+s.id,"unifiedPageCheck('"+s.id+"')")+buttons('整页预览 '+s.id,"unifiedPreview('"+s.id+"')")+appButton('已发布版本',"appGo('versions')")+'</div></header><div class="storyboard-grid">'+s.items.map(({p,i})=>fengboListCard(p,i)).join('')+'</div></section>').join('')+'<div class="shout-empty">其余剧情尚未建立正式页格；不复制现有图片补齐后续剧情。</div>');
+  section.insertAdjacentHTML('beforeend',shoutChapter===2?'<section class="storyboard-sheet"><header class="storyboard-sheet-head"><div class="actions">'+buttons('整页预览',"unifiedPreview('T-01')")+appButton('已发布版本',"appGo('versions')")+'</div></header><div class="storyboard-grid">'+sheets.flatMap(s=>s.items).map(({p,i})=>fengboListCard(p,i)).join('')+'</div></section>':sheets.map(s=>'<section class="storyboard-sheet"><header class="storyboard-sheet-head"><div class="actions">'+buttons('检查本页 '+s.id,"unifiedPageCheck('"+s.id+"')")+buttons('整页预览 '+s.id,"unifiedPreview('"+s.id+"')")+appButton('已发布版本',"appGo('versions')")+'</div></header><div class="storyboard-grid">'+s.items.map(({p,i})=>fengboListCard(p,i)).join('')+'</div></section>').join('')+'<div class="shout-empty">其余剧情尚未建立正式页格；不复制现有图片补齐后续剧情。</div>');
+  section.querySelectorAll(':scope > .storyboard-sheet').forEach(sheet=>sheet.classList.add('fengbo-list-sheet'));
   const status=[...section.children].find(el=>el.classList.contains('app-note')&&el.textContent.startsWith('规划：'));
   if(status)status.textContent='规划：'+unifiedPlan(sheets.flatMap(s=>s.items))+'，其余剧情待规划 · 图片采用：'+all().filter(c=>unifiedPicture(c)==='已采用').length+'/'+all().length+' 张 · 发布：'+(releases.length?releases.length+' 个本章版本':'未发布');
-  by('counts').textContent='第07章 · 风波 · '+sheets.length+' 张分镜页 / '+pages.length+' 个画格 / '+all().length+' 张内部图片';
+  by('counts').textContent=(shoutChapter===8?'第07章 · 风波':'第01章 · 狂人日记')+' · '+sheets.length+' 张分镜页 / '+pages.length+' 个画格 / '+all().length+' 张内部图片';
  }else{
   by('pages').querySelectorAll('.storyboard-sheet-head .actions').forEach(actions=>{if(!actions.querySelector('[data-chapter-versions]')){actions.insertAdjacentHTML('beforeend',appButton('已发布版本',"appGo('versions')"));actions.lastElementChild.dataset.chapterVersions='true'}});
  }
 }
+const chapterReadingPreviewBase=unifiedPreview;
+unifiedPreview=function(id,mode='panels'){
+ if(shoutChapter!==2)return chapterReadingPreviewBase(id,mode);
+ const items=unifiedSheets().flatMap(sheet=>sheet.items);
+ dlg('整页预览 · '+(mode==='page'?'整页模式':'画格模式'),'<div class="actions">'+buttons('画格模式',"unifiedPreview('T-01','panels')")+buttons('整页模式',"unifiedPreview('T-01','page')")+'</div><div class="'+(mode==='page'?'storyboard-page-browser':'storyboard-panel-browser')+'">'+items.map(({p,i})=>'<section class="storyboard-page-panel"><span class="storyboard-panel-number">'+(i+1)+'</span>'+(layoutPanel(i)||fengboEditorComposition(i,p.cells))+'</section>').join('')+'</div>');
+};
+document.head.insertAdjacentHTML('beforeend','<style>.storyboard-panel-browser .storyboard-page-panel{margin-top:0!important;align-self:start}.storyboard-page-browser .storyboard-page-panel{margin-top:0!important}.product-frame.workbench-layout .main #boards .fengbo-list-sheet .storyboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))!important;grid-auto-rows:1fr;gap:18px}.fengbo-list-sheet .storyboard-grid>.comic-panel{grid-column:auto!important;height:100%}.fengbo-list-sheet .fengbo-list-preview{height:320px}.fengbo-list-sheet .fengbo-list-preview .fengbo-panel-composition{height:100%!important;aspect-ratio:auto!important}@media(max-width:700px){.product-frame.workbench-layout .main #boards .fengbo-list-sheet .storyboard-grid{grid-template-columns:minmax(0,1fr)!important}}</style>');
 const chapterReadingRenderBase=nahanRender;
 nahanRender=function(){const result=chapterReadingRenderBase();chapterReadingPresentList();return result};
 const chapterReadingAppRenderBase=appRender;
 appRender=function(){chapterReadingAppRenderBase();chapterReadingPresentList()};
+// D01 now uses its own chapter release list, never the separate DEMO publication store.
+const madmanPublishEntryBase=appPublish,madmanVersionsEntryBase=appVersions;
+appPublish=function(){return appProject()?.id==='nahan'&&shoutChapter===2?publicationAppPublishBase():madmanPublishEntryBase()};
+appVersions=function(){return appProject()?.id==='nahan'&&shoutChapter===2?publicationAppVersionsBase().replace('阅读版本与工作区内容隔离。','R1/R2 为《狂人日记》的本地原型发布快照，非云端 ReadingRelease；版本内容与阅读进度独立保存。'):madmanVersionsEntryBase()};
 const chapterReadingCloseBase=closePublishedReader;
 closePublishedReader=function(){readerSave();publicationReaderObserver?.disconnect();guidedResizeObserver?.disconnect();try{sessionStorage.removeItem('narrapanel-reader-session-v1')}catch{}chapterReadingCloseBase()};
 window.addEventListener('pagehide',()=>{if(by('publishedReader'))readerSave()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&by('publishedReader'))readerSave()});
+ // Keep person, outfit card and outfit editor on the same chapter-scoped reference.
+ const chapterCharacterBoards={
+  0:{'狂人':'madman.jpg','大哥':'elder-brother.jpg','赵贵翁':'zhao-guiweng.jpg','老五':'chen-laowu-board.svg','医生':'doctor-board.svg','母亲':'mother-board.svg','妹妹':'younger-sister-board.svg','邻人和孩子':'neighbors-children-board.svg'},
+  6:{'七斤':'qijin-board.svg','九斤老太':'jiujin-grandmother-board.svg','七斤嫂':'qijin-wife-board.svg','六斤':'liujin-board.svg','赵七爷':'zhao-qiye-board.svg','村人':'villagers-board.svg'}
+ };
+ const chapterCharacterSlugs={'老五':'chen-laowu','医生':'doctor','母亲':'mother','妹妹':'younger-sister','邻人和孩子':'neighbors-children','七斤':'qijin','九斤老太':'jiujin-grandmother','七斤嫂':'qijin-wife','六斤':'liujin','赵七爷':'zhao-qiye','村人':'villagers'};
+ const characterBoardPath=name=>'assets/character-boards/'+name;
+ const chapterCostumePaletteBase=costumePalette;
+ costumePalette=function(i){
+  const original=chapterCostumePaletteBase(i);
+  if(original.length>=5||appProject()?.id!=='nahan'||![2,8].includes(shoutChapter))return original;
+  const slug=chapterCharacterSlugs[people[i]?.name];
+  return slug?['','-2','-3','-4','-5'].map(suffix=>characterBoardPath(slug+'-board'+suffix+'.svg')):original;
+ };
+ const chapterSwatchColors={
+  '老五':'#73665e','医生':'#575a61','母亲':'#71645e','妹妹':'#9a8675','邻人和孩子':'#777467',
+  '七斤':'#68726d','九斤老太':'#7a6757','七斤嫂':'#8b765f','六斤':'#8b7969','赵七爷':'#64635e','村人':'#6d746a'
+ };
+ const chapterCostumeRenderBase=costumeRender;
+ costumeRender=function(){
+  chapterCostumeRenderBase();
+  const name=people[costumeOwner]?.name,first=chapterSwatchColors[name];if(!first)return;
+  const colors=[first,'#765a4a','#596343','#363a40','#70505e'];
+  document.querySelectorAll('dialog[open] .board-colors .board-swatch').forEach((swatch,j)=>{
+   swatch.style.background=colors[j];swatch.setAttribute('aria-label','配色 '+(j+1));
+  });
+ };
+ const chapterVisualReferenceBase=nahanHasVerifiedImageReference;
+ nahanHasVerifiedImageReference=function(ref){return chapterVisualReferenceBase(ref)||typeof ref==='string'&&ref.startsWith('assets/character-boards/')&&/\.svg$/i.test(ref)};
+ const chapterCostumeSheetBase=costumeSheet;
+ costumeSheet=function(i,b){
+  if(b.sheet)return b.sheet;
+  if(Number(b.color)>0&&costumePalette(i).length)return chapterCostumeSheetBase(i,b);
+  const look=looks.find(item=>item.owner===i&&nahanHasVerifiedImageReference(item.ref));
+  return look?.ref||chapterCostumeSheetBase(i,b)||((shoutChapter===2||shoutChapter===8)?people[i]?.ref||'':'');
+ };
+ const chapterVisualEnsureBase=nahanEnsureChapterState;
+ nahanEnsureChapterState=function(index){
+  const state=chapterVisualEnsureBase(index),boards=chapterCharacterBoards[index];if(!boards)return state;
+  let changed=false;
+  state.people.forEach((person,owner)=>{
+   const board=boards[person.name],slug=chapterCharacterSlugs[person.name];if(!board)return;
+   if(!person.ref){person.ref=characterBoardPath(board);changed=true}
+   if(slug&&(!person.views||person.views.length<3)){person.views=['front','side','back'].map(view=>characterBoardPath(slug+'-'+view+'.svg'));changed=true}
+   state.looks.filter(look=>look.owner===owner).forEach(look=>{
+    if(!look.ref){look.ref=characterBoardPath(board);look.ready=true;changed=true}
+    if(look.ref.startsWith('assets/character-boards/')&&!look.ready){look.ready=true;changed=true}
+    if(slug&&(!look.views||look.views.length<3)){look.views=['front','side','back'].map(view=>characterBoardPath(slug+'-'+view+'.svg'));changed=true}
+    if((!look.views||look.views.length<3)&&person.views?.length>=3){look.views=structuredClone(person.views.slice(0,3));changed=true}
+    if(look.name===person.name+' · 造型待规划'){look.name=person.name+' · 基础造型视觉草稿';changed=true}
+   });
+  });
+  if(changed)appPersist();return state;
+ };
+ // Keep R1 intact; refresh the acceptance R2 once from the saved D01 layout.
+ const madmanR2Source='《狂人日记》当前画格布局验收快照';
+ function madmanCaptureCurrentR2(){
+  if(appProject()?.id!=='nahan'||shoutChapter!==2||nahanLoadedChapterIndex!==0)return;
+  const index=releases.findIndex(r=>r.id==='R2');
+  if(index<0||releases[index].source===madmanR2Source)return;
+  const groups=new Map();
+  pages.forEach((panel,i)=>{
+   const id=panel.sheetId||'T-01';if(!groups.has(id))groups.set(id,[]);
+   const data=structuredClone(panel),composition=layoutGet(i);
+   if(composition)data.composition=structuredClone(composition);
+   groups.get(id).push({id:panel.id||'T-panel-'+(i+1),data});
+  });
+  const previous=releases[index];
+  releases[index]={...previous,pages:[...groups].map(([id,panels])=>({id,title:'狂人日记 · '+id,panels})),cover:structuredClone(cover),settings:structuredClone(config),settingVersion,source:madmanR2Source};
+  persist();
+ }
+ const madmanCaptureActivateBase=nahanActivateChapter;
+ nahanActivateChapter=function(index){madmanCaptureActivateBase(index);if(index===0)madmanCaptureCurrentR2()};
+ madmanCaptureCurrentR2();
 // Return to the same normal published-version entry after refresh.
 try{
  const last=JSON.parse(sessionStorage.getItem('narrapanel-reader-session-v1')||'null');
@@ -2397,7 +2598,7 @@ try{
   else{const i=publicationStore()?.releases.findIndex(r=>r.id===last.id&&(!last.date||r.date===last.date));if(i>=0)publicationRead(i)}
  }
 }catch{}
-if(appProject()?.id==='nahan'&&!by('publishedReader')){if(shoutChapter===8&&!pages.length){nahanLoadedChapterIndex=null;nahanActivateChapter(6)}nahanRender();appTop();appInspector()}
+if(appProject()?.id==='nahan'&&!by('publishedReader')){if(shoutChapter===8&&!pages.length){nahanLoadedChapterIndex=null;nahanActivateChapter(6)}if(shoutChapter===2){const state=appProject().novelChapterWorkspaces?.['0'];if(state&&!state.releases?.length)state.madmanReaderFixturesV1=false;nahanLoadedChapterIndex=null;nahanActivateChapter(0)}nahanRender();appTop();appInspector()}
 
 </script>
 
@@ -2415,4 +2616,14 @@ if(appProject()?.id==='nahan'&&!by('publishedReader')){if(shoutChapter===8&&!pag
 
 <style>
 .reader-full .released-canvas .shape-layer{font-size:44px!important;overflow:visible!important}
+.fengbo-panel-composition .fengbo-empty-state,.fengbo-text-composition .fengbo-empty-state,.fengbo-layout-dialog .layout-region-content>span{position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;color:#dcd4e8;background:#28232c;font-size:clamp(12px,1.2vw,16px);font-weight:600}
+.fengbo-text-composition .fengbo-empty-state{cursor:pointer;pointer-events:auto}
+.madman-slot-editor .fengbo-slot-stage{height:520px}
+.madman-slot-editor .fengbo-slot-stage .fengbo-panel-composition{height:100%;aspect-ratio:auto}
+.madman-slot-editor .fengbo-slot-stage [data-slot]{cursor:pointer}
+.madman-slot-editor .fengbo-slot-stage [data-slot][aria-pressed="true"]{outline:3px solid #eacb35;outline-offset:-3px}
+.madman-slot-candidate img{display:block;max-width:100%;max-height:300px;object-fit:contain;margin:10px auto}
+.fengbo-layout-dialog .layout-region-content>.novel-picture,.fengbo-panel-composition .layout-region-content>.novel-picture,.fengbo-text-composition .layout-region-content>.novel-picture{position:absolute!important;left:calc(50% + var(--fengbo-image-x,0%))!important;top:calc(50% + var(--fengbo-image-y,0%))!important;width:auto!important;height:100%!important;max-width:none!important;aspect-ratio:800/1424!important;transform:translate(-50%,-50%) scale(var(--fengbo-image-scale,1))!important;transform-origin:center!important}
+.fengbo-panel-composition .layout-region-content>.v7-art>.editor-picture{left:calc(50% + var(--fengbo-image-x,0%))!important;top:calc(50% + var(--fengbo-image-y,0%))!important}
+.fengbo-layout-dialog .layout-resize{display:none!important}
 </style>
