@@ -6,7 +6,7 @@
 - 治理阶段状态：阶段 1A、1B 已完成；阶段 1C 的当前 PRD 审查已按用户指令临时暂停，优先完成 Web 分镜页单项 UI 修正；长期 AI 协作治理阶段 2、3、4 尚未开始。
 - 当前 OpenSpec change：`establish-ui-design-baseline`。
 - 当前 OpenSpec 生命周期：实施中；整体人工验收尚未进行，change 尚未归档。
-- 当前允许实施的 OpenSpec 任务项：无；`3.4` 已完成，等待用户人工验收。
+- 当前允许实施的 OpenSpec 任务项：`3.5`，移动端草稿保存与跨端接续专项；`3.4` 已完成，等待用户人工验收。
 - 当前阶段 1C 单文件处理对象：原计划第 3 项 `docs/product/narrapanel-prd.html`（临时暂停，未修改）。
 - 本轮授权对象：`docs/product/ui/web-prototype.html` 的完整 Web 产品 UI 模拟交互原型扩展；任务 `3.4` 已完成，不授权生产代码或 `4.1–4.3`。
 - 当前 UI 设计的既定优先验证范围仍为 Web 分镜工作台与 Flutter App 书架；该范围不表示已授权启动任务 `4.1–4.3`。

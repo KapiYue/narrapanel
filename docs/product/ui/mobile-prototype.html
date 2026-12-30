@@ -34,6 +34,7 @@ dialog{color:var(--ink);background:var(--card);border:1px solid var(--line);widt
 <div id="toast" role="status"></div>
 </div>
 <dialog id="prompt" aria-labelledby="prompt-title"></dialog>
+<script src="draft-store.js"></script>
 <script>
 const icons = {
   shelf:'<path d="M4 5h5v14H4zM9 5h5v14H9zM15 6l4-1 4 13-4 1z"/>',
@@ -142,6 +143,8 @@ const key = 'narrapanel-mobile-3.3';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch {}
 const drafts = saved.drafts || [];
+const sharedStore = NarrapanelDraftStore.create(localStorage);
+let editing = null, savingDraft = false;
 let activeVersion = saved.version === 2 ? 2 : 1;
 // The previous local demo used F-01 images under R1/R2. Its positions do not map to these snapshots.
 const progress = saved.readingSchema === 2 ? saved.progress || {1:0, 2:0} : {1:0, 2:0};
@@ -166,9 +169,11 @@ const prompt = document.querySelector('#prompt');
 function persist() {
   try { localStorage.setItem(key, JSON.stringify({drafts, version:activeVersion, progress, positions, readingSchema:2})); } catch { toast('阅读位置未能保存，请检查浏览器存储'); }
 }
+const sharedProjects = () => { try { return sharedStore.list().map(x => ({...x, status:x.status === 'creating' ? 'working' : 'draft', words:count(x.source), step:1, progress:'已在 Web 开始正式创作'})); } catch { return []; } };
 const projects = () => [
-  ...drafts.filter(draft => !samples.some(sample => sample.id === draft.id)),
-  ...samples.map(sample => drafts.find(draft => draft.id === sample.id) || sample)
+  ...sharedProjects(),
+  ...drafts.filter(draft => !sharedProjects().some(x => x.id === draft.id)).filter(draft => !samples.some(sample => sample.id === draft.id)),
+  ...samples.filter(sample => !sharedProjects().some(x => x.id === sample.id)).map(sample => drafts.find(draft => draft.id === sample.id) || sample)
 ];
 const project = id => projects().find(item => item.id === id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -198,6 +203,11 @@ function badge(item) {
 function go(next) {
   if (route.screen === 'shelf') shelfScroll = main.scrollTop;
   route = next;
+  if (next.screen === 'new' || next.screen === 'edit') {
+    const item = next.id ? project(next.id) : null;
+    const snapshot = next.id ? sharedStore.read(next.id) : null;
+    editing = {id:next.id || 'draft-' + crypto.randomUUID(), baseVersion:snapshot?.version || 0, name:item?.name || '', source:item?.source || '', savedAt:snapshot?.updatedAt || null, status:'未修改'};
+  }
   render();
   main.focus({preventScroll:true});
 }
@@ -252,6 +262,7 @@ function detail(item) {
   const reading = '<section class="box"><h2>阅读版本</h2>' + (released
     ? '<p>' + versionText(activeVersion) + ' · ' + release().pages.length + ' 个分镜页</p><p class="meta">阅读位置 · 分镜页 ' + (currentPage() + 1) + '</p><div class="actions">' + button('go-read', '继续阅读', 'text-button') + button('versions', '全部已发布版本', 'text-button') + (hasUpdate() ? button('show-update', '查看新版本') : '') + '</div>'
     : '<p class="muted">等待在 Web 发布。</p>') + '</section>';
+  if (sharedStore.read(item.id)?.status === 'creating') return '<section class="box"><p>该项目已在 Web 端开始正式创作，当前创作内容请前往 Web 端继续编辑。</p>' + button('edit','查看创作内容','primary') + '</section>' + reading;
   if (item.status === 'draft') {
     return '<section class="box"><div class="row"><h2>原始输入</h2>' + badge(item) + '</div><p>' + numeral(item.words) + ' 字 · 草稿已保存</p><p class="meta">' + draftNote(item.words) + '</p><div class="actions">' + button('edit', '编辑草稿', 'primary') + button('web', '前往 Web') + '</div></section>' + reading;
   }
@@ -267,9 +278,11 @@ function detail(item) {
   return '<section class="box"><div class="row"><h2>创作进度</h2>' + badge(item) + '</div><p>' + (item.progress || '已发布阅读版本') + '</p><div class="progress" aria-hidden="true">' + bars + '</div><ul class="steps">' + rows + '</ul>' + (item.status === 'working' ? '<p class="meta">离开后任务继续运行，可从书架或任务恢复查看。</p>' : '') + '</section>' + alert + settings(item) + reading;
 }
 function draftForm(item) {
-  const source = item?.source || '';
-  const name = item?.name || '';
-  return '<section class="box"><form id="draft-form" novalidate><label for="draft-name">作品名称</label><input id="draft-name" name="name" maxlength="50" required value="' + esc(name) + '"><p class="error" id="name-error" role="alert" hidden></p><label for="draft-text">小说原文</label><textarea id="draft-text" name="source" aria-describedby="draft-count draft-error" placeholder="粘贴小说原文">' + esc(source) + '</textarea><label for="draft-file">或选择 TXT</label><input id="draft-file" type="file" accept=".txt,text/plain"><p class="meta" id="draft-count" aria-live="polite">' + numeral(count(source)) + ' 字 · ' + draftNote(count(source)) + '</p><p class="error" id="draft-error" role="alert" hidden></p><p class="meta">固定画风 · 写实摄影感</p><div class="actions"><button type="submit" class="primary">保存草稿</button>' + button('back', '取消') + '</div></form></section>';
+  const source = editing?.source ?? item?.source ?? '';
+  const name = editing?.name ?? item?.name ?? '';
+  const latest = sharedStore.read(editing.id);
+  const locked = latest?.status === 'creating';
+  return '<section class="box"><p class="meta">本机同源模拟共享数据，非云端或跨设备同步。<a href="draft-continuity-web.html" target="_blank" rel="noopener">打开 Web 接续模拟</a></p><p id="draft-status" role="status">' + esc(editing.status) + ' · 编辑依据 v' + editing.baseVersion + ' · 最近成功保存：' + esc(editing.savedAt || '无') + '</p>' + (locked ? '<p class="notice">该项目已在 Web 端开始正式创作，当前创作内容请前往 Web 端继续编辑。</p>' : '') + '<form id="draft-form" novalidate><label for="draft-name">作品名称</label><input id="draft-name" name="name" maxlength="50" required ' + (locked ? 'readonly' : '') + ' value="' + esc(name) + '"><p class="error" id="name-error" role="alert" hidden></p><label for="draft-text">小说原文</label><textarea id="draft-text" name="source" aria-describedby="draft-count draft-error" placeholder="粘贴小说原文" ' + (locked ? 'readonly' : '') + '>' + esc(source) + '</textarea><label for="draft-file">或选择 TXT</label><input id="draft-file" type="file" accept=".txt,text/plain" ' + (locked ? 'disabled' : '') + '><p class="meta" id="draft-count" aria-live="polite">' + numeral(count(source)) + ' 字 · ' + draftNote(count(source)) + '</p><p class="error" id="draft-error" role="alert" hidden></p><p class="meta">固定画风 · 写实摄影感</p><label for="draft-fault">故障模拟（仅下次保存）</label><select id="draft-fault"><option value="">正常保存</option><option value="quota">空间不足</option><option value="unavailable">存储不可用</option><option value="exception">写入异常</option></select><div class="actions"><button type="submit" class="primary" ' + (locked ? 'disabled' : '') + '>保存草稿</button>' + button('back', '取消') + '</div></form></section>';
 }
 function grid() {
   syncWebReleases();
@@ -415,22 +428,53 @@ function fieldError(id, message) {
 }
 function isDirty() {
   const form = document.querySelector('#draft-form');
-  if (!form) return false;
-  const item = project(route.id);
-  return form.elements.name.value !== (item?.name || '') || form.elements.source.value !== (item?.source || '');
+  return !!form && (form.elements.name.value !== editing.name || form.elements.source.value !== editing.source);
 }
 let exitTarget;
 function leave(next) {
+  if (savingDraft || prompt.open) return;
   if (route.screen === next.screen && route.id === next.id) return;
   if (!isDirty()) return go(next);
   exitTarget = next;
-  ask('离开草稿？', '还有修改未保存。', button('dismiss','继续编辑') + button('discard','放弃修改','primary'));
+  ask('离开草稿？', '还有修改未保存。', button('save-leave','保存并离开','primary') + button('discard','放弃修改') + button('dismiss','继续编辑'));
+}
+async function saveDraft(leaveAfter = false) {
+  if (savingDraft) return;
+  const form = document.querySelector('#draft-form');
+  const name = form.elements.name.value.trim(), source = form.elements.source.value, words = count(source);
+  fieldError('name-error', name ? '' : '请输入作品名称。');
+  fieldError('draft-error', words >= 500 ? '' : '请输入至少 500 字，或选择符合字数要求的 TXT。');
+  if (!name || words < 500) return;
+  savingDraft = true;
+  document.querySelector('#draft-status').textContent = '保存中…';
+  await new Promise(resolve => setTimeout(resolve, 50));
+  let result;
+  try {
+    const fault = document.querySelector('#draft-fault');
+    if (demo.saveError || fault.value) { sharedStore.injectFailure(fault.value || 'exception'); demo.saveError = false; fault.value = ''; }
+    result = await sharedStore.save({id:editing.id,name,source,baseVersion:editing.baseVersion,actor:'App'});
+  } catch (error) { result = {ok:false,reason:'storage',message:error.message}; }
+  savingDraft = false;
+  if (!result.ok) {
+    editing.status = result.reason === 'conflict' ? '版本冲突，当前输入未保存' : result.reason === 'readonly' ? '已进入正式创作，App 不可保存' : '保存失败，请重试';
+    document.querySelector('#draft-status').textContent = editing.status + ' · 编辑依据 v' + editing.baseVersion + ' · 最新 v' + (result.current?.version || editing.baseVersion) + ' · 最近成功保存：' + (editing.savedAt || '无');
+    fieldError('draft-error', result.reason === 'conflict' ? '项目内容已在另一端更新。为避免覆盖最新内容，本次修改尚未保存。' : result.reason === 'readonly' ? '该项目已在 Web 端开始正式创作，当前创作内容请前往 Web 端继续编辑。' : '保存失败，输入已保留：' + (result.message || '存储不可用') + '。请重试。');
+    if (result.reason === 'conflict') ask('版本冲突', '项目内容已在另一端更新。为避免覆盖最新内容，本次修改尚未保存。', button('latest','查看最新内容') + button('dismiss','保留当前输入','primary'));
+    return;
+  }
+  editing = {...editing, baseVersion:result.snapshot.version,name,source,savedAt:result.snapshot.updatedAt,status:'保存成功'};
+  document.querySelector('#draft-status').textContent = '保存成功 · 编辑依据 v' + editing.baseVersion + ' · 最近成功保存：' + editing.savedAt;
+  demo.empty = false;
+  if (leaveAfter) return go(exitTarget);
+  toast('草稿已保存');
 }
 document.addEventListener('click', event => {
   const control = event.target.closest('button[data-action]');
   if (!control) return;
   const action = control.dataset.action;
   if (action === 'dismiss') return prompt.close();
+  if (action === 'save-leave') { prompt.close(); return saveDraft(true); }
+  if (action === 'latest') { const latest = sharedStore.read(editing.id); return ask('最新已保存内容', '版本 v' + latest.version + ' · ' + esc(latest.name) + '<br>' + esc(latest.source), button('dismiss','保留当前输入','primary')); }
   if (action === 'discard') { prompt.close(); return go(exitTarget); }
   if (action === 'back') return leave(route.back || {screen:'shelf'});
   if (['shelf','new','tasks','me'].includes(action)) return leave({screen:action});
@@ -470,6 +514,7 @@ document.addEventListener('click', event => {
 });
 main.addEventListener('input', event => {
   if (event.target.id === 'draft-name') fieldError('name-error', '');
+  if (['draft-name','draft-text'].includes(event.target.id)) document.querySelector('#draft-status').textContent = (isDirty() ? '有未保存修改' : '未修改') + ' · 编辑依据 v' + editing.baseVersion + ' · 最近成功保存：' + (editing.savedAt || '无');
   if (event.target.id !== 'draft-text') return;
   fieldError('draft-error', '');
   const words = count(event.target.value);
@@ -499,32 +544,21 @@ main.addEventListener('change', async event => {
 main.addEventListener('submit', event => {
   if (event.target.id !== 'draft-form') return;
   event.preventDefault();
-  const form = event.target;
-  const name = form.elements.name.value.trim();
-  const source = form.elements.source.value;
-  const words = count(source);
-  fieldError('name-error', name ? '' : '请输入作品名称。');
-  fieldError('draft-error', words >= 500 ? '' : '请输入至少 500 字，或选择符合字数要求的 TXT。');
-  if (!name || words < 500) {
-    (name ? form.elements.source : form.elements.name).focus();
-    return;
-  }
-  if (demo.saveError) {
-    demo.saveError = false;
-    fieldError('draft-error', '暂时未能保存，输入已保留。请重试保存。');
-    return;
-  }
-  const id = route.id || 'draft-' + Date.now();
-  const draft = {id, name, source, words, status:'draft'};
-  const index = drafts.findIndex(item => item.id === id);
-  if (index < 0) drafts.unshift(draft);
-  else drafts[index] = draft;
-  demo.empty = false;
-  persist();
-  toast('草稿已保存');
-  go(route.screen === 'edit' ? route.back : {screen:'shelf'});
+  saveDraft();
 });
-window.addEventListener('storage',event=>{if(event.key==='narrapanel-web-product-ui-v2'&&['versions','grid','reader'].includes(route.screen))render()});
+window.addEventListener('storage',event=>{
+  if(event.key==='narrapanel-web-product-ui-v2'&&['versions','grid','reader'].includes(route.screen)) render();
+  if(editing && event.key===NarrapanelDraftStore.prefix+editing.id && document.querySelector('#draft-form')) {
+    const latest=sharedStore.read(editing.id), form=document.querySelector('#draft-form');
+    if(latest?.status==='creating') {
+      form.elements.name.readOnly=true; form.elements.source.readOnly=true; form.elements['draft-file'].disabled=true;
+      form.querySelector('[type=submit]').disabled=true;
+      fieldError('draft-error','该项目已在 Web 端开始正式创作，当前创作内容请前往 Web 端继续编辑。当前未保存输入仍保留在页面。');
+    }
+    document.querySelector('#draft-status').textContent='共享快照已更新 · 编辑依据 v'+editing.baseVersion+' · 最新 v'+latest.version+' · 最近成功保存：'+(editing.savedAt||'无');
+  }
+});
+window.addEventListener('beforeunload',event=>{if(isDirty()){event.preventDefault();event.returnValue='';}});
 render();
 </script>
 <style>
