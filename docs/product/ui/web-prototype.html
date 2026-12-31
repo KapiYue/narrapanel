@@ -2776,4 +2776,17 @@ const previousTaskView = appTasks;
 appTasks = function(){return NarrapanelTaskDemo.markup('web') + previousTaskView()};
 if (new URLSearchParams(location.search).has('taskDemo')) { appGo('tasks'); const id=new URLSearchParams(location.search).get('taskDemo'); document.querySelectorAll('[data-task]').forEach(el=>{if(el.dataset.task===id)el.scrollIntoView()}); }
 </script>
+<script src="trash-demo.js"></script>
+<script>
+// Independent demo store; the existing novel initialization and workspace remain untouched.
+const trashDemoStore=NarrapanelTrashDemo.create(localStorage);
+function trashDemoRead(){try{return trashDemoStore.read()}catch(e){return null}}
+function trashDemoAction(action,id){try{trashDemoStore[action](id);discardDialog();appRender();appNotice(action==='move'?'演示作品已移入回收站':action==='restore'?'演示作品已恢复':'演示作品已永久删除')}catch(e){appNotice('演示数据操作失败，状态未更改；请检查本机存储。')}}
+function trashDemoConfirm(id){const p=trashDemoRead()?.projects.find(p=>p.id===id);if(!p)return appNotice('演示作品不可用');dlg('移入回收站','<p>《'+esc(p.name)+'》是原型演示数据。移入属于软删除，不是永久删除；作品将从正常作品库移出，内容暂时保留，可在回收站恢复。</p><p>正式产品保留期限为 7 天；此原型不自动清理。</p>'+appButton('取消','discardDialog()')+appButton('确认移入',"trashDemoAction('move','"+id+"')",'danger'))}
+function trashDemoConfirmPurge(id){const p=trashDemoRead()?.trash.find(e=>e.project.id===id)?.project;if(!p)return appNotice('演示作品不可用');dlg('永久删除演示作品','<p>确认永久删除《'+esc(p.name)+'》？其独立演示数据将被删除，无法恢复；不会删除《呐喊》或其他真实作品。</p>'+appButton('取消','discardDialog()')+appButton('确认永久删除',"trashDemoAction('purge','"+id+"')",'danger'))}
+const trashDemoBaseProjects=appProjects;
+appProjects=function(){const state=trashDemoRead();const cards=state?state.projects.map(p=>'<article class="web-card"><span class="app-pill">原型演示数据</span><h2>《'+esc(p.name)+'》</h2><p>专用于回收站流程和数据状态验证，不代表真实用户作品。</p>'+appButton('移入回收站',"trashDemoConfirm('"+p.id+"')",'danger')+'</article>').join(''):'<p role="alert">演示数据读取失败，请检查本机存储。</p>';return trashDemoBaseProjects()+'<h2>回收站功能演示</h2><div class="web-cards">'+cards+'</div>'};
+appTrashPage=function(){const state=trashDemoRead();if(!state)return appSection('回收站','<div role="alert">演示数据读取失败，请检查本机存储后重试。</div>');const entries=state.trash.map(e=>'<div class="app-row"><div><b>《'+esc(e.project.name)+'》</b><br><small>原型演示数据 · 移入时间：'+esc(new Date(e.deletedAt).toLocaleString('zh-CN'))+'</small></div><div>'+appButton('恢复作品',"trashDemoAction('restore','"+e.project.id+"')")+appButton('永久删除',"trashDemoConfirmPurge('"+e.project.id+"')",'danger')+'</div></div>').join('');return appSection('回收站',entries?'<div class="web-card">'+entries+'</div>':'<div class="app-empty">回收站为空。移入的演示作品会在这里出现。</div>','仅显示独立演示数据。正式产品保留 7 天；本原型不自动清理，也不连接跨端服务。')};
+if(appState.route==='projects'||appState.route==='trash')appRender();
+</script>
 </body></html>
