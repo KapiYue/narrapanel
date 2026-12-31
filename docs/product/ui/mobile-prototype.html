@@ -155,7 +155,10 @@ for (const version of [1, 2]) {
   const value = positions[version];
   positions[version] = {page:Math.max(0,Math.min(releases[version].pages.length-1,Number(value?.page ?? old) || 0)), panel:Math.max(0,Math.min(3,Number(value?.panel) || 0)), mode:value?.mode === 'page' ? 'page' : 'continuous'};
 }
-let route = {screen:'shelf'};
+const sessionKey = 'narrapanel-mobile-session-v1';
+let signedOut = false;
+try { signedOut = localStorage.getItem(sessionKey) === 'signed-out'; } catch {}
+let route = {screen:signedOut ? 'signedout' : 'shelf'};
 let shelfScroll = 0;
 let demo = {empty:false, syncError:false, offline:false, cached:true, saveError:false};
 let syncBusy = false;
@@ -176,7 +179,14 @@ const projects = () => [
   ...drafts.filter(draft => !sharedProjects().some(x => x.id === draft.id)).filter(draft => !samples.some(sample => sample.id === draft.id)),
   ...samples.filter(sample => !sharedProjects().some(x => x.id === sample.id)).map(sample => drafts.find(draft => draft.id === sample.id) || sample)
 ];
-const project = id => projects().find(item => item.id === id);
+const trashKey = 'narrapanel-mobile-trash-v1';
+let trashState;
+try { trashState = JSON.parse(localStorage.getItem(trashKey) || '{}'); } catch { trashState = {}; }
+trashState = {items:trashState.items || {}, purged:trashState.purged || {}};
+function saveTrash(next) { try { localStorage.setItem(trashKey, JSON.stringify(next)); trashState = next; return true; } catch { toast('本机存储失败，操作未生效，请检查浏览器存储'); return false; } }
+const allProjects = projects;
+const visibleProjects = () => allProjects().filter(item => !trashState.items[item.id] && !trashState.purged[item.id]);
+const project = id => visibleProjects().find(item => item.id === id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const count = value => Array.from(value.replace(/\s/g, '')).length;
 const numeral = n => n.toLocaleString('zh-CN');
@@ -235,7 +245,7 @@ function cover(item) {
   return button('detail','<span class="cover-copy'+kind+'"><span class="cover-demo">'+kicker+'</span><small>'+subtitle+'</small><span class="cover-title">'+esc(item.name)+'</span></span>', 'cover', 'data-id="' + item.id + '" aria-label="查看《' + esc(item.name) + '》详情"');
 }
 function shelf() {
-  const items = demo.empty ? [] : projects();
+  const items = demo.empty ? [] : visibleProjects();
   const spot = items.find(item => item.id === 'storm');
   let notice = '';
   if (syncBusy) notice = '<div class="notice" role="status">正在同步书架…</div>';
@@ -305,8 +315,18 @@ function reader() {
     (mode === 'page' ? '<div class="reader-navigation">' + button('previous-page','上一页','secondary',pageIndex === 0 ? 'disabled' : '') + '<span>' + (pageIndex + 1) + ' / ' + release().pages.length + '</span>' + button('next-page','下一页','secondary',pageIndex === release().pages.length-1 ? 'disabled' : '') + '</div>' : '');
 }
 function tasks() { return NarrapanelTaskDemo.markup('mobile'); }
+function trashList() {
+  const entries = Object.values(trashState.items);
+  return '<section class="notice">本机模拟回收站；保留期示例为 30 天，到期不会自动删除。未连接服务端，其他设备及云端数据不会改变。</section>' + (entries.length ? entries.map(entry => '<section class="box"><strong>' + esc(entry.item.name) + '</strong><p class="meta">删除时间：' + esc(new Date(entry.deletedAt).toLocaleString('zh-CN')) + ' · 剩余 ' + Math.max(0, Math.ceil((entry.deletedAt + 30*86400000 - Date.now()) / 86400000)) + ' 天（模拟）</p>' + button('trash-detail','查看详情','secondary','data-id="' + esc(entry.item.id) + '"') + '</section>').join('') : '<section class="box"><h2>回收站为空</h2><p>移入回收站的作品会显示在这里。</p></section>');
+}
+function trashDetail(id) {
+ const entry = trashState.items[id];
+ if (!entry) return '<section class="notice">作品不存在，可能已恢复或永久删除。</section>' + button('trash','返回回收站');
+ const item = entry.item;
+ return '<section class="notice">回收站作品 · 无法阅读、编辑或进入工作台。恢复后可继续使用。</section><section class="box"><h2>' + esc(item.name) + '</h2><p>原状态：' + esc(statusNames[item.status] || item.status) + ' · ' + numeral(item.words || 0) + ' 字</p><p>' + esc(item.world || (item.status !== 'draft' ? item.progress : '') || '作品及关联数据保留在本机模拟来源中。') + '</p>' + (item.source ? '<details><summary>查看原文</summary><p>' + esc(item.source) + '</p></details>' : '') + '<p class="meta">删除时间：' + esc(new Date(entry.deletedAt).toLocaleString('zh-CN')) + ' · 剩余 ' + Math.max(0,Math.ceil((entry.deletedAt+30*86400000-Date.now())/86400000)) + ' 天（模拟）</p><div class="actions">' + button('restore','恢复作品','primary','data-id="'+esc(id)+'"') + button('purge','永久删除','secondary','data-id="'+esc(id)+'"') + '</div></section>';
+}
 function profile() {
-  return '<section class="box"><h2>原型演示</h2><p class="meta">以下场景只影响本页的模拟数据。</p>' +
+  return '<section class="box"><h2>数据与账户</h2><p class="meta">本原型仅保存本机模拟状态，不连接账户或云端服务。</p><div class="actions">' + button('trash','回收站') + button('clear-cache','清理本地缓存') + button('logout','退出登录') + button('account-delete','注销账户') + '</div></section>' + '<section class="box"><h2>原型演示</h2><p class="meta">以下场景只影响本页的模拟数据。</p>' +
     '<label class="setting"><input type="checkbox" data-demo="empty"' + (demo.empty ? ' checked' : '') + '> 空书架</label>' +
     '<label class="setting"><input type="checkbox" data-demo="syncError"' + (demo.syncError ? ' checked' : '') + '> 书架首次同步失败</label>' +
     '<label class="setting"><input type="checkbox" data-demo="offline"' + (demo.offline ? ' checked' : '') + '> 阅读网络不可用</label>' +
@@ -314,20 +334,23 @@ function profile() {
     '<label class="setting"><input type="checkbox" data-demo="saveError"' + (demo.saveError ? ' checked' : '') + '> 草稿首次保存失败</label></section>';
 }
 function render() {
+  if (route.id && ['detail','edit','versions','grid','reader','blocked'].includes(route.screen) && !project(route.id)) {
+    route = {screen:'unavailable', back:{screen:'shelf'}};
+  }
   const token = ++renderToken;
   syncWebReleases();
   const {screen, id} = route;
   const item = project(id);
-  const titles = {shelf:'书架', new:'新建草稿', edit:'编辑草稿', tasks:'任务', me:'我的', detail:item?.name, versions:'发布版本', grid:'呐喊', reader:'呐喊', blocked:'呐喊'};
+  const titles = {trash:'回收站', 'trash-detail':'回收站作品', signedout:'已退出', unavailable:'作品不可用', shelf:'书架', new:'新建草稿', edit:'编辑草稿', tasks:'任务', me:'我的', detail:item?.name, versions:'发布版本', grid:'呐喊', reader:'呐喊', blocked:'呐喊'};
   const home = ['shelf','new','tasks','me'].includes(screen);
   let tools = '';
-  if (screen === 'detail') tools = tool('go-grid','网格','grid') + tool('go-read','阅读','read');
+  if (screen === 'detail' && item) tools = tool('go-grid','网格','grid') + tool('go-read','阅读','read');
   if (screen === 'grid') tools = tool('go-read','阅读','read');
   if (screen === 'reader') tools = tool('go-grid','网格','grid');
-  topBar.innerHTML = (screen === 'shelf' ? '<img class="mark" src="' + brand + '" alt="叙漫">' : !home || screen === 'new' ? tool('back','返回','back') : '') +
+  topBar.innerHTML = (screen === 'shelf' ? '<img class="mark" src="' + brand + '" alt="叙漫">' : screen !== 'signedout' && (!home || screen === 'new') ? tool('back','返回','back') : '') +
     '<h1 class="' + (screen === 'shelf' ? 'brand-title' : '') + '">' + esc(titles[screen]) + '</h1>' + tools;
   main.dataset.screen = screen;
-  const screens = {shelf, detail:() => detail(item), versions, grid, reader, new:() => draftForm(null), edit:() => draftForm(item), tasks, me:profile,
+  const screens = {unavailable:() => '<section class="notice" role="alert">作品不可用，可能已移入回收站或永久删除。</section>' + button('shelf','返回书架'), trash:trashList, 'trash-detail':() => trashDetail(id), signedout:() => '<section class="box"><h2>已退出模拟登录</h2><p>作品数据未删除。此原型没有真实账户会话。</p>' + button('sign-in','重新进入','primary') + '</section>', shelf, detail:() => item ? detail(item) + '<section class="box">' + button('delete-project','移入回收站') + '</section>' : '<section class="notice">作品不可用，可能已移入回收站或永久删除。</section>' , versions, grid, reader, new:() => draftForm(null), edit:() => draftForm(item), tasks, me:profile,
     blocked:() => '<section class="notice" role="alert"><h2>暂时无法读取漫画</h2><p>网络不可用，且当前阅读版本没有完整缓存。</p><div class="actions">' + button('read-retry','重试读取','primary') + button('back','返回') + '</div></section>'};
   main.innerHTML = screens[screen]();
   bottom.hidden = !home;
@@ -377,6 +400,7 @@ main.addEventListener('scroll', () => {
 });
 function openRead(page, mode = 'continuous', panel = 0) {
   const item = project(route.id || 'storm');
+  if (!item) { toast('作品不可用，请检查回收站'); return; }
   if (item.status !== 'published') {
     ask('等待在 Web 发布', '发布后就能在 App 查看编号网格，也可以从书架继续阅读。', button('dismiss','知道了','primary'));
     return;
@@ -389,6 +413,7 @@ function openRead(page, mode = 'continuous', panel = 0) {
 }
 function openGrid() {
   const item = project(route.id || 'storm');
+  if (!item) { toast('作品不可用，请检查回收站'); return; }
   if (item.status !== 'published') return openRead();
   if (demo.offline && (!demo.cached || activeVersion !== 1)) return openRead();
   if (route.screen === 'reader' && route.back.screen === 'grid') return go(route.back);
@@ -472,6 +497,20 @@ document.addEventListener('click', event => {
   if (!control) return;
   const action = control.dataset.action;
   if (action === 'dismiss') return prompt.close();
+  if (action === 'trash') return go({screen:'trash',back:route});
+  if (action === 'trash-detail') return go({screen:'trash-detail',id:control.dataset.id,back:route});
+  if (action === 'delete-project') { const item = project(route.id); if (!item) return toast('作品已不可用'); return ask('移入回收站？','《'+esc(item.name)+'》将移入回收站，不会立即永久删除。此操作只改变本机模拟状态。',button('confirm-delete','确认移入','primary','data-id="'+esc(item.id)+'"') + button('dismiss','取消')); }
+  if (action === 'confirm-delete') { const id=control.dataset.id, item=project(id); prompt.close(); if (!item) return toast('作品已移入回收站或不可用'); if (saveTrash({...trashState,items:{...trashState.items,[id]:{item,deletedAt:Date.now()}}})) { go({screen:'shelf'}); toast('已移入回收站'); } return; }
+  if (action === 'restore') { const id=control.dataset.id; if (!trashState.items[id]) return toast('作品已恢复或不可用'); const items={...trashState.items}; delete items[id]; if (saveTrash({...trashState,items})) { go({screen:'trash',back:{screen:'me'}}); toast('作品已恢复到书架'); } return; }
+  if (action === 'purge') { const entry=trashState.items[control.dataset.id]; if (!entry) return toast('作品已恢复或删除'); return ask('永久删除作品？','《'+esc(entry.item.name)+'》将从本机模拟回收站永久移除，无法通过原型恢复。此操作不删除云端或其他来源的数据。',button('confirm-purge','确认永久删除','primary','data-id="'+esc(control.dataset.id)+'"') + button('dismiss','取消')); }
+  if (action === 'confirm-purge') { const id=control.dataset.id; prompt.close(); if (!trashState.items[id]) return toast('作品已恢复或删除'); const items={...trashState.items}; delete items[id]; if(saveTrash({...trashState,items,purged:{...trashState.purged,[id]:true}})) { go({screen:'trash',back:{screen:'me'}}); toast('已从本机模拟回收站永久移除'); } return; }
+  if (action === 'clear-cache') return ask('清理本地缓存？','仅清理本原型的模拟阅读缓存标记，不删除作品、回收站或云端数据。',button('confirm-cache','清理缓存','primary')+button('dismiss','取消'));
+  if (action === 'confirm-cache') { demo.cached=false; prompt.close(); toast('模拟缓存标记已清理；作品数据未删除'); return; }
+  if (action === 'logout') return ask('退出登录？','仅退出本机模拟会话，不删除作品或注销账户。',button('confirm-logout','退出','primary')+button('dismiss','取消'));
+  if (action === 'confirm-logout') { try { localStorage.setItem(sessionKey,'signed-out'); } catch { prompt.close(); return toast('模拟登录状态未能保存，请检查浏览器存储'); } prompt.close(); return go({screen:'signedout'}); }
+  if (action === 'sign-in') { try { localStorage.removeItem(sessionKey); } catch { return toast('模拟登录状态未能保存，请检查浏览器存储'); } return go({screen:'shelf'}); }
+  if (action === 'account-delete') return ask('注销账户风险提示','注销属于账户级操作：正式流程需要先处理未完成任务，确认账户及关联作品、数据的处理与不可恢复风险。本原型未连接账户或服务端，无法提交注销或删除真实数据。',button('dismiss','知道了','primary'));
+
   if (action === 'save-leave') { prompt.close(); return saveDraft(true); }
   if (action === 'latest') { const latest = sharedStore.read(editing.id); return ask('最新已保存内容', '版本 v' + latest.version + ' · ' + esc(latest.name) + '<br>' + esc(latest.source), button('dismiss','保留当前输入','primary')); }
   if (action === 'discard') { prompt.close(); return go(exitTarget); }
@@ -546,6 +585,10 @@ main.addEventListener('submit', event => {
   saveDraft();
 });
 window.addEventListener('storage',event=>{
+  if(event.key===trashKey) {
+    try { const next=JSON.parse(event.newValue || '{}'); trashState={items:next.items || {},purged:next.purged || {}}; } catch { return; }
+    if (!document.querySelector('#draft-form')) render();
+  }
   if(event.key==='narrapanel-web-product-ui-v2'&&['versions','grid','reader'].includes(route.screen)) render();
   if(editing && event.key===NarrapanelDraftStore.prefix+editing.id && document.querySelector('#draft-form')) {
     const latest=sharedStore.read(editing.id), form=document.querySelector('#draft-form');
