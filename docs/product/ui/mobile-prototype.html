@@ -35,6 +35,7 @@ dialog{color:var(--ink);background:var(--card);border:1px solid var(--line);widt
 </div>
 <dialog id="prompt" aria-labelledby="prompt-title"></dialog>
 <script src="draft-store.js"></script>
+<script src="task-status-demo.js"></script>
 <script>
 const icons = {
   shelf:'<path d="M4 5h5v14H4zM9 5h5v14H9zM15 6l4-1 4 13-4 1z"/>',
@@ -275,7 +276,7 @@ function detail(item) {
   const alert = item.status === 'partial'
     ? '<section class="notice"><strong>部分结果已保留</strong><p>画面生成阶段有 2 格请求超时。已完成的 4 格可以在 Web 查看，失败画格可在 Web 单独重试。</p>' + button('web', '前往 Web 处理', 'text-button') + '</section>'
     : '';
-  return '<section class="box"><div class="row"><h2>创作进度</h2>' + badge(item) + '</div><p>' + (item.progress || '已发布阅读版本') + '</p><div class="progress" aria-hidden="true">' + bars + '</div><ul class="steps">' + rows + '</ul>' + (item.status === 'working' ? '<p class="meta">离开后任务继续运行，可从书架或任务恢复查看。</p>' : '') + '</section>' + alert + settings(item) + reading;
+  return '<section class="box"><div class="row"><h2>创作进度</h2>' + badge(item) + '</div><p>' + (item.progress || '已发布阅读版本') + '</p><div class="progress" aria-hidden="true">' + bars + '</div><ul class="steps">' + rows + '</ul>' + (item.status === 'working' ? '<p class="meta">此处为静态作品示例；任务模拟状态请在任务页查看。</p>' : '') + '</section>' + alert + settings(item) + reading;
 }
 function draftForm(item) {
   const source = editing?.source ?? item?.source ?? '';
@@ -303,11 +304,7 @@ function reader() {
       page.panels.map((panel, panelIndex) => {const number=panelNumber(index,panelIndex);return '<figure class="reader-panel" id="panel-' + index + '-' + panelIndex + '" data-page="' + index + '" data-panel="' + panelIndex + '" aria-label="画格 ' + number + ' · ' + esc(panel.title) + '">' + panelComposition(panel,number) + '<figcaption class="panel-number">' + number + '</figcaption></figure>'}).join('') + '</section>').join('') +
     (mode === 'page' ? '<div class="reader-navigation">' + button('previous-page','上一页','secondary',pageIndex === 0 ? 'disabled' : '') + '<span>' + (pageIndex + 1) + ' / ' + release().pages.length + '</span>' + button('next-page','下一页','secondary',pageIndex === release().pages.length-1 ? 'disabled' : '') + '</div>' : '');
 }
-function tasks() {
-  return '<div class="section-heading"><h2>创作任务</h2></div>' + projects().filter(item => ['working', 'partial', 'ready'].includes(item.status)).map(item =>
-    '<section class="box"><div class="row"><strong>' + item.name + '</strong>' + badge(item) + '</div><p class="meta">' + item.progress + '</p>' +
-    button('detail', summaries[item.status], 'text-button', 'data-id="' + item.id + '"') + '</section>').join('');
-}
+function tasks() { return NarrapanelTaskDemo.markup('mobile'); }
 function profile() {
   return '<section class="box"><h2>原型演示</h2><p class="meta">以下场景只影响本页的模拟数据。</p>' +
     '<label class="setting"><input type="checkbox" data-demo="empty"' + (demo.empty ? ' checked' : '') + '> 空书架</label>' +
@@ -469,6 +466,8 @@ async function saveDraft(leaveAfter = false) {
   toast('草稿已保存');
 }
 document.addEventListener('click', event => {
+  const taskProject = event.target.closest('[data-task-project]');
+  if (taskProject) return go({screen:'detail', id:taskProject.dataset.taskProject, back:route});
   const control = event.target.closest('button[data-action]');
   if (!control) return;
   const action = control.dataset.action;

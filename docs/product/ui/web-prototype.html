@@ -2770,4 +2770,10 @@ renderProperties=function(){panelRenderPropertiesBase();const b=selectedLayer(),
 </style>
 <script src="panel-geometry.js"></script>
 <script src="panel-dynamic.js"></script>
+<script src="task-status-demo.js"></script>
+<script>
+const previousTaskView = appTasks;
+appTasks = function(){return NarrapanelTaskDemo.markup('web') + previousTaskView()};
+if (new URLSearchParams(location.search).has('taskDemo')) { appGo('tasks'); const id=new URLSearchParams(location.search).get('taskDemo'); document.querySelectorAll('[data-task]').forEach(el=>{if(el.dataset.task===id)el.scrollIntoView()}); }
+</script>
 </body></html>
